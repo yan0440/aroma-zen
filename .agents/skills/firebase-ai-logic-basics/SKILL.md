@@ -67,7 +67,7 @@ More info in
 > [!WARNING] **CRITICAL: Use current model names:** Always check the
 > [Firebase AI Logic Models documentation](https://firebase.google.com/docs/ai-logic/models.md.txt)
 > for the currently supported model names. Do NOT use `gemini-2.0-pro` or
-> `gemini-2.0-flash` or other older models that are shutdown.
+> `gemini-3.5-flash-lite` or other older models that are shutdown.
 
 ### Text-Only Generation
 
@@ -196,7 +196,7 @@ without deploying new client code. See
 > [!WARNING] **CRITICAL: Use current model names:** Always check the
 > [Firebase AI Logic Models documentation](https://firebase.google.com/docs/ai-logic/models.md.txt)
 > for the currently supported model names. Do NOT use `gemini-2.0-pro` or
-> `gemini-2.0-flash` or other older models that are shutdown.
+> `gemini-3.5-flash-lite` or other older models that are shutdown.
 
 ## References
 
