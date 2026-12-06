@@ -1,8 +1,8 @@
-export const APP_VERSION = "v2026-12-06-14-34-43";
+export const APP_VERSION = "v2026-12-06-14-37-45";
 
 export const APP_RELEASE = {
-  "version": "v2026-12-06-14-34-43",
-  "publishedAt": "2026-12-06T14:34:43.902Z",
+  "version": "v2026-12-06-14-37-45",
+  "publishedAt": "2026-12-06T14:37:45.492Z",
   "title": "重新設計程式UI，內容更新",
   "changes": [
     "登入狀態改為跟著分頁保存。回到前台瀏覽百科不會再被登出，重新整理頁面也維持登入。",
