@@ -5,24 +5,29 @@
     const wrapEl = document.getElementById('wrap');
     let raf = 0, tm = 0;
 
-    function cull() {
+        function cull() {
       if (S.k < 1.6) return;
       const r = wrapEl.getBoundingClientRect();
-      const a = toSvg(r.left, r.top), b = toSvg(r.right, r.bottom);
+      const a = toSvg(Math.max(0, r.left), Math.max(0, r.top));
+      const b = toSvg(Math.min(window.innerWidth, r.right), Math.min(window.innerHeight, r.bottom));
       const x0 = (a.x - S.tx) / S.k, x1 = (b.x - S.tx) / S.k;
       const y0 = (a.y - S.ty) / S.k, y1 = (b.y - S.ty) / S.k;
-      const mx = (x1 - x0) * 0.6, my = (y1 - y0) * 0.6;
+      const mx = (x1 - x0) * 0.2, my = (y1 - y0) * 0.2;
+      let before = 0, after = 0;
       ['pts', 'labels'].forEach(id => {
         const g = document.getElementById(id);
         if (!g) return;
         Array.from(g.children).forEach(el => {
-          if (el.classList.contains('ring') || el.classList.contains('sel')) return;
+          before++;
+          if (el.classList.contains('ring') || el.classList.contains('sel')) { after++; return; }
           const x = parseFloat(el.getAttribute('cx') ?? el.getAttribute('x'));
           const y = parseFloat(el.getAttribute('cy') ?? el.getAttribute('y'));
-          if (isNaN(x) || isNaN(y)) return;
+          if (isNaN(x) || isNaN(y)) { after++; return; }
           if (x < x0 - mx || x > x1 + mx || y < y0 - my || y > y1 + my) el.remove();
+          else after++;
         });
       });
+      window.__cull = { k: S.k, tx: S.tx, ty: S.ty, x0, x1, y0, y1, before, after };
     }
 
     function flush() {
