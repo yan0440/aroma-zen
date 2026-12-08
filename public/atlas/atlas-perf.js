@@ -2,12 +2,34 @@
   'use strict';
   try {
     const _render = window.render;
+    const wrapEl = document.getElementById('wrap');
     let raf = 0, tm = 0;
+
+    function cull() {
+      if (S.k < 1.6) return;
+      const r = wrapEl.getBoundingClientRect();
+      const a = toSvg(r.left, r.top), b = toSvg(r.right, r.bottom);
+      const x0 = (a.x - S.tx) / S.k, x1 = (b.x - S.tx) / S.k;
+      const y0 = (a.y - S.ty) / S.k, y1 = (b.y - S.ty) / S.k;
+      const mx = (x1 - x0) * 0.6, my = (y1 - y0) * 0.6;
+      ['pts', 'labels'].forEach(id => {
+        const g = document.getElementById(id);
+        if (!g) return;
+        Array.from(g.children).forEach(el => {
+          if (el.classList.contains('ring') || el.classList.contains('sel')) return;
+          const x = parseFloat(el.getAttribute('cx') ?? el.getAttribute('x'));
+          const y = parseFloat(el.getAttribute('cy') ?? el.getAttribute('y'));
+          if (isNaN(x) || isNaN(y)) return;
+          if (x < x0 - mx || x > x1 + mx || y < y0 - my || y > y1 + my) el.remove();
+        });
+      });
+    }
 
     function flush() {
       raf = 0;
       if (tm) { clearTimeout(tm); tm = 0; }
       _render();
+      cull();
     }
     window.render = function () {
       if (tm) { clearTimeout(tm); tm = 0; }
@@ -38,6 +60,9 @@
       later();
     };
 
+    wrapEl.addEventListener('pointerup', () => { if (S.k > 1) later(); });
+    wrapEl.addEventListener('pointercancel', () => { if (S.k > 1) later(); });
+
     function memo(name, keyFn) {
       const f = window[name];
       let last = null;
@@ -56,7 +81,7 @@
     st.textContent =
       '@media (pointer:coarse){' +
         '.pt{stroke:none}.mline{opacity:.35}' +
-        '.mapwrap.drag #lines,.mapwrap.drag #labels{visibility:hidden}' +
+        '.mapwrap.drag #lines{visibility:hidden}' +
         '.mapwrap.drag svg{shape-rendering:optimizeSpeed}' +
       '}';
     document.head.appendChild(st);
