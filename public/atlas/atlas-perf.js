@@ -18,6 +18,13 @@
       tm = setTimeout(flush, 140);
     }
 
+    const _applyT = window.applyT;
+    let at = 0;
+    window.applyT = function () {
+      if (at) return;
+      at = requestAnimationFrame(() => { at = 0; _applyT(); });
+    };
+
     window.zoomAt = function (f, cx, cy) {
       const nk = Math.min(8, Math.max(1, S.k * f));
       const fn = nk / S.k;
@@ -27,7 +34,7 @@
       S.ty = p.y - (p.y - S.ty) * fn;
       S.k = nk;
       if (S.k === 1) { S.tx = 0; S.ty = 0; }
-      applyT();
+      window.applyT();
       later();
     };
 
@@ -46,7 +53,12 @@
     memo('renderTabs', () => S.view + '|' + S.sex);
 
     const st = document.createElement('style');
-    st.textContent = '@media (pointer:coarse){.pt{stroke:none}.mline{opacity:.35}}';
+    st.textContent =
+      '@media (pointer:coarse){' +
+        '.pt{stroke:none}.mline{opacity:.35}' +
+        '.mapwrap.drag #lines,.mapwrap.drag #labels{visibility:hidden}' +
+        '.mapwrap.drag svg{shape-rendering:optimizeSpeed}' +
+      '}';
     document.head.appendChild(st);
   } catch (e) {
     console.warn('atlas-perf 套用失敗：', e);
