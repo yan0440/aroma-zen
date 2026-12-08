@@ -5,8 +5,32 @@
     const _applyT = window.applyT;
     const wrapEl = document.getElementById('wrap');
     const svgEl = document.getElementById('map');
-    let raf = 0, tm = 0, at = 0;
-    let cTx = S.tx, cTy = S.ty;
+    let raf = 0, tm = 0, at = 0, zooming = false;
+    let cTx = S.tx, cTy = S.ty, cK = S.k, bm = null;
+
+    function measure() {
+      const m = svgEl.getScreenCTM();
+      const r = svgEl.getBoundingClientRect();
+      bm = { a: m.a, e: m.e, f: m.f, ox: m.e - r.left, oy: m.f - r.top };
+    }
+
+    function visual() {
+      if (!svgEl.style.transform) measure();
+      const s = S.k / cK;
+      const ttx = S.tx - s * cTx, tty = S.ty - s * cTy;
+      const X = bm.a * ttx + bm.ox * (1 - s);
+      const Y = bm.a * tty + bm.oy * (1 - s);
+      svgEl.style.transformOrigin = '0 0';
+      svgEl.style.transform = 'translate3d(' + X + 'px,' + Y + 'px,0) scale(' + s + ')';
+    }
+
+    function commit() {
+      if (tm) { clearTimeout(tm); tm = 0; }
+      zooming = false;
+      if (svgEl.style.transform) svgEl.style.transform = '';
+      cTx = S.tx; cTy = S.ty; cK = S.k;
+      _applyT();
+    }
 
     function cull() {
       if (S.k < 1.6) return;
@@ -31,7 +55,7 @@
 
     function flush() {
       raf = 0;
-      if (tm) { clearTimeout(tm); tm = 0; }
+      commit();
       _render();
       cull();
     }
@@ -45,44 +69,40 @@
     }
 
     window.applyT = function () {
-      if (wrapEl.classList.contains('drag') && S.k > 1) {
-        const m = svgEl.getScreenCTM();
-        const sc = m ? m.a : 1;
-        svgEl.style.transform =
-          'translate3d(' + ((S.tx - cTx) * sc) + 'px,' + ((S.ty - cTy) * sc) + 'px,0)';
-        return;
-      }
+      if (zooming || (wrapEl.classList.contains('drag') && S.k > 1)) { visual(); return; }
       if (at) return;
       at = requestAnimationFrame(() => {
         at = 0;
-        svgEl.style.transform = '';
-        cTx = S.tx; cTy = S.ty;
+        if (svgEl.style.transform) svgEl.style.transform = '';
+        cTx = S.tx; cTy = S.ty; cK = S.k;
         _applyT();
       });
     };
-
-    function commit() {
-      if (!svgEl.style.transform) return;
-      svgEl.style.transform = '';
-      cTx = S.tx; cTy = S.ty;
-      _applyT();
-      later();
-    }
-    wrapEl.addEventListener('pointerup', commit);
-    wrapEl.addEventListener('pointercancel', commit);
 
     window.zoomAt = function (f, cx, cy) {
       const nk = Math.min(8, Math.max(1, S.k * f));
       const fn = nk / S.k;
       if (fn === 1) return;
-      const p = toSvg(cx, cy);
+      if (!svgEl.style.transform) measure();
+      const p = { x: (cx - bm.e) / bm.a, y: (cy - bm.f) / bm.a };
       S.tx = p.x - (p.x - S.tx) * fn;
       S.ty = p.y - (p.y - S.ty) * fn;
       S.k = nk;
       if (S.k === 1) { S.tx = 0; S.ty = 0; }
-      window.applyT();
+      zooming = true;
+      visual();
       later();
     };
+
+    wrapEl.addEventListener('pointerdown', () => {
+      if (svgEl.style.transform) { commit(); later(); }
+    }, true);
+    const end = () => {
+      if (svgEl.style.transform) { commit(); later(); }
+      else if (S.k > 1) later();
+    };
+    wrapEl.addEventListener('pointerup', end);
+    wrapEl.addEventListener('pointercancel', end);
 
     function memo(name, keyFn) {
       const f = window[name];
