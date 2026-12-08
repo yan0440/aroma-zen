@@ -83,11 +83,12 @@
     memo('renderTabs', () => S.view + '|' + S.sex);
 
     const st = document.createElement('style');
-    st.textContent =
+        st.textContent =
       '@media (pointer:coarse){' +
         '.pt{stroke:none}.mline{opacity:.35}' +
-        '.mapwrap.drag #lines{visibility:hidden}' +
+        '.mapwrap.drag #lines,.mapwrap.drag #labels{visibility:hidden}' +
         '.mapwrap.drag svg{shape-rendering:optimizeSpeed}' +
+        '.plabel{stroke-width:2px}' +
       '}';
     document.head.appendChild(st);
   } catch (e) {
