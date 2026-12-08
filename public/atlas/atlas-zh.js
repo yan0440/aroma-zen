@@ -182,7 +182,14 @@
   const missing = (window.__missing = window.__missing || new Set());
 
 
+    const cache = new Map();
   function translate(raw, el) {
+    const key = (el && el.classList && el.classList.contains('acts') ? 'A:' : '') + raw;
+    let v = cache.get(key);
+    if (v === undefined) { v = translate0(raw, el); cache.set(key, v); }
+    return v;
+  }
+  function translate0(raw, el) {
     const s = raw.trim();
     if (!s) return raw;
     let out = DL[s.toLowerCase()];
