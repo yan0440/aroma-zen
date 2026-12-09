@@ -201,7 +201,7 @@ const MER = {}; DATA.meridians.forEach(m => MER[m.code] = m);
 ;(window.applyAtlasExtras || function () {})(DATA);
 const PTS = DATA.points.map(a => ({id:a[0],mer:a[1],num:a[2],py:a[3],pyp:a[4],zs:a[5],zt:a[6],area:a[7],who:a[8],ok:a[9],preg:a[10],safety:a[11],notes:a[12],bi:a[13],plf:a[14].map(p=>({v:p[0],x:p[1],y:p[2]})),plm:a[15].map(p=>({v:p[0],x:p[1],y:p[2]})),loc:a[16],anat:a[17],ben:a[18],en:a[19]||"",get pl(){return S.sex==="m"?this.plm:this.plf;}}));
 const ASSETS = window.ATLAS_ASSETS;
-const SRC = {"acukg": {"id": "acukg", "label": "Traditional indication — AcuKG knowledge graph (Li et al., JAMIA 2025), compiled from the WHO standard and Acufinder.com", "url": "https://doi.org/10.1093/jamia/ocaf179"}, "textbook": {"id": "textbook", "label": "Traditional indication (standard textbooks: Deadman, A Manual of Acupuncture; 经络腧穴学)", "url": ""}, "acukg-actions": {"id": "acukg-actions", "label": "TCM actions — AcuKG knowledge graph (Li et al., JAMIA 2025)", "url": "https://doi.org/10.1093/jamia/ocaf179"}, "pubmed": {"id": "pubmed", "label": "Clinical studies indexed in PubMed that used this point for the condition (from AcuKG); a study is not proof of benefit", "url": "https://pubmed.ncbi.nlm.nih.gov/"}, "ear-standard": {"id": "ear-standard", "label": "Auricular points — names and zones per GB/T 13734 耳穴名称与定位 (China national standard); indications from standard auricular acupuncture textbooks", "url": ""}};
+const SRC = {"acukg": {"id": "acukg", "label": "Traditional indication — AcuKG knowledge graph (Li et al., JAMIA 2025), compiled from the WHO standard and Acufinder.com", "url": "https://doi.org/10.1093/jamia/ocaf179"}, "textbook": {"id": "textbook", "label": "Traditional indication (standard textbooks: Deadman, A Manual of Acupuncture; 经络腧穴学)", "url": ""}, "acukg-actions": {"id": "acukg-actions", "label": "TCM actions — AcuKG knowledge graph (Li et al., JAMIA 2025)", "url": "https://doi.org/10.1093/jamia/ocaf179"}, "pubmed": {"id": "pubmed", "label": "PubMed 收錄的臨床研究使用了這一點來治療該疾病（來自 AcuKG）；一項研究並不能證明其療效。", "url": "https://pubmed.ncbi.nlm.nih.gov/"}, "ear-standard": {"id": "ear-standard", "label": "Auricular points — names and zones per GB/T 13734 耳穴名称与定位 (China national standard); indications from standard auricular acupuncture textbooks", "url": ""}};
 const BYID = {}; PTS.forEach(p => BYID[p.id] = p);
 const VIEWS = [
   {id:"front",en:"Front",zh:"正面",h:1000,g:"Body"},{id:"back",en:"Back",zh:"背面",h:1000,g:"Body"},{id:"side",en:"Side",zh:"侧面",h:1000,g:"Body"},
@@ -278,7 +278,7 @@ function render(){
   $("map").setAttribute("viewBox",`0 0 400 ${H}`);
   drawFigure(v);
   const gl=$("lines"), gp=$("pts"), gt=$("labels"); gl.replaceChildren(); gp.replaceChildren(); gt.replaceChildren();
-  const inView=PTS.filter(p=>shown(p)&&p.pl.some(s=>s.v===v));
+  const inView=PTS.filter(p=> shown(p)&&p.pl.some(s=>s.v===v));
   // meridian lines: consecutive numbers within this view
   if(S.lines){
     const byM={}; inView.forEach(p=>{ if(p.mer==="EX-HN"||p.mer==="EAR"||DETAILV.has(v)) return; (byM[p.mer]=byM[p.mer]||[]).push(p); });
@@ -340,7 +340,7 @@ function renderList(inView){
     b.onclick=()=>select(p.id,true); L.appendChild(b);
   });
   if(S.q){ // points matching elsewhere
-    const other=PTS.filter(p=>shown(p)&&active(p)&&!p.pl.some(s=>s.v===S.view)).slice(0,40);
+    const other=PTS.filter(p=> shown(p)&&active(p)&&!p.pl.some(s=>s.v===S.view)).slice(0,40);
     if(other.length){
       const h=document.createElement("div"); h.className="lbl"; h.style.padding="10px 6px 4px"; h.textContent="In other views"; L.appendChild(h);
       other.forEach(p=>{ const b=document.createElement("button"); b.className="row";
