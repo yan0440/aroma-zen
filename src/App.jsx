@@ -7,9 +7,7 @@ import React, {
   useCallback,
 } from 'react';
 
-
 import './styles/appearance.css';
-
 
 import {
   collection,
@@ -18,7 +16,6 @@ import {
   onSnapshot,
 } from 'firebase/firestore';
 
-
 import { db } from './firebase';
 import { oilData } from './data/oilData.js';
 import { acuData } from './data/acuData.js';
@@ -26,19 +23,11 @@ import { herbData } from './data/herbData.js';
 import { formulaData } from './data/formulaData.js';
 import { bookData } from './data/bookData.js';
 
-
-import {
-  loadFirstEntriesPage,
-  loadNextEntriesPage,
-} from './services/entryService';
-
-
 import OtherCategoryView from './components/OtherCategoryView';
 import DataCard from './components/DataCard';
 import Sprig from './components/Sprig';
 import AppearanceSettings from './components/AppearanceSettings';
 import EntryListItem from './components/EntryListItem';
-
 
 import {
   EmptyState,
@@ -47,13 +36,11 @@ import {
   StatusMessage,
 } from './components/AppStatus';
 
-
 import {
   CATEGORIES,
   getCategoryLabel,
   getCategoryTheme,
 } from './config/categories';
-
 
 import {
   OTHER_CATEGORY_VALUES,
@@ -65,76 +52,60 @@ import {
   normalizeCategory,
 } from './utils/entryData';
 
-
 import { normalizeText } from './utils/text';
-
 
 import useAppearance from './hooks/useAppearance';
 import useAdminAuth from './hooks/useAdminAuth';
-
 
 const LoginPage = lazy(
   () => import('./components/LoginPage.jsx')
 );
 
-
 const EncyclopediaViewer = lazy(
   () => import('./components/EncyclopediaViewer.jsx')
 );
-
 
 const CardViewer = lazy(
   () => import('./components/CardViewer.jsx')
 );
 
-
 const OilModal = lazy(
   () => import('./components/OilModal')
 );
-
 
 const AcuModal = lazy(
   () => import('./components/AcuModal')
 );
 
-
 const HerbModal = lazy(
   () => import('./components/HerbModal')
 );
-
 
 const FormulaModal = lazy(
   () => import('./components/FormulaModal')
 );
 
-
 const BookModal = lazy(
   () => import('./components/BookModal')
 );
-
 
 const AdminPage = lazy(
   () => import('./pages/AdminPage.jsx')
 );
 
-
 const OtherDetailPage = lazy(
   () => import('./components/OtherDetailPage')
 );
-
 
 const AddEntryPage = lazy(
   () => import('./features/entries/pages/AddEntryPage.jsx')
 );
 
-
 const AcupointAtlasPage = lazy(
   () => import('./components/AcupointAtlasPage.jsx')
 );
 
-
 const PAGE_SIZE = 20;
-
 
 const MODAL_COMPONENTS = {
   精油: OilModal,
@@ -146,10 +117,8 @@ const MODAL_COMPONENTS = {
   名詞材料: OtherDetailPage,
 };
 
-
 const getAcuCode = (item) =>
   String(item?.acuTable?.code || item?.code || '').trim();
-
 
 export default function App() {
   const {
@@ -158,28 +127,22 @@ export default function App() {
     updateAppearance,
   } = useAppearance();
 
-
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-
 
   const closeSettings = useCallback(() => {
     setIsSettingsOpen(false);
   }, []);
 
-
   const [dbData, setDbData] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
-
 
   const [
     debouncedSearchQuery,
     setDebouncedSearchQuery,
   ] = useState('');
 
-
   const [selectedCategory, setSelectedCategory] =
     useState('書籍');
-
 
   const [activeItem, setActiveItem] = useState(null);
   const [atlasOpen, setAtlasOpen] = useState(null);
@@ -188,28 +151,14 @@ export default function App() {
   const [sessionNotice, setSessionNotice] = useState('');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
-
   const [isOnline, setIsOnline] = useState(
     typeof navigator !== 'undefined'
       ? navigator.onLine
       : true
   );
 
-
   const [dataError, setDataError] = useState('');
   const [isLoading, setIsLoading] = useState(true);
-
-
-  const [isLoadingMore, setIsLoadingMore] =
-    useState(false);
-
-
-  const [hasMore, setHasMore] = useState(false);
-
-
-  const [lastDocument, setLastDocument] =
-    useState(null);
-
 
   const handleIdleLogout = useCallback(() => {
     setAdminAction(null);
@@ -219,13 +168,11 @@ export default function App() {
     setSessionNotice('閒置超過五分鐘，已自動登出。');
   }, []);
 
-
   const {
     isAdminAuthenticated,
     authReady,
     logout,
   } = useAdminAuth({ onIdleLogout: handleIdleLogout });
-
 
   useEffect(() => {
     if (authReady && !isAdminAuthenticated) {
@@ -235,19 +182,15 @@ export default function App() {
     }
   }, [authReady, isAdminAuthenticated]);
 
-
   useEffect(() => {
     if (!sessionNotice) return undefined;
-
 
     const timer = window.setTimeout(() => {
       setSessionNotice('');
     }, 6000);
 
-
     return () => window.clearTimeout(timer);
   }, [sessionNotice]);
-
 
   const staticData = useMemo(
     () => [
@@ -259,141 +202,6 @@ export default function App() {
     ],
     []
   );
-
-
-  const loadFirstPage = useCallback(
-    async (signal) => {
-      setIsLoading(true);
-      setDataError('');
-      setLastDocument(null);
-      setHasMore(false);
-      setVisibleCount(PAGE_SIZE);
-
-
-      try {
-        const result = await loadFirstEntriesPage({
-          category: selectedCategory,
-          pageSize: 200,
-        });
-
-
-        if (signal?.cancelled) return;
-
-
-        setLastDocument(result?.lastDocument || null);
-        setHasMore(Boolean(result?.hasMore));
-      } catch (error) {
-        if (signal?.cancelled) return;
-
-
-        console.error('Firestore 第一頁讀取錯誤：', error);
-
-
-        setDataError(
-          `百科資料讀取失敗：${
-            error?.code ||
-            error?.message ||
-            '未知錯誤'
-          }`
-        );
-
-
-        setLastDocument(null);
-        setHasMore(false);
-      } finally {
-        if (!signal?.cancelled) {
-          setIsLoading(false);
-        }
-      }
-    },
-    [selectedCategory]
-  );
-
-
-  const loadMoreEntries = useCallback(async () => {
-    if (
-      isLoading ||
-      isLoadingMore ||
-      !hasMore ||
-      !lastDocument
-    ) {
-      return;
-    }
-
-
-    setIsLoadingMore(true);
-    setDataError('');
-
-
-    try {
-      const result = await loadNextEntriesPage({
-        category: selectedCategory,
-        pageSize: 200,
-        lastDocument,
-      });
-
-
-      const nextEntries =
-        result?.entries ||
-        result?.data ||
-        [];
-
-
-      setDbData((previous) => {
-        const map = new Map();
-
-
-        [...previous, ...nextEntries].forEach((item) => {
-          addItemToMap(map, item, 'firestore');
-        });
-
-
-        return Array.from(map.values());
-      });
-
-
-      setLastDocument(result?.lastDocument || lastDocument);
-      setHasMore(Boolean(result?.hasMore));
-
-
-      setVisibleCount(
-        (previous) => previous + PAGE_SIZE
-      );
-    } catch (error) {
-      console.error('Firestore 載入更多資料錯誤：', error);
-
-
-      setDataError(
-        `更多百科資料載入失敗：${
-          error?.code ||
-          error?.message ||
-          '未知錯誤'
-        }`
-      );
-    } finally {
-      setIsLoadingMore(false);
-    }
-  }, [
-    hasMore,
-    isLoading,
-    isLoadingMore,
-    lastDocument,
-    selectedCategory,
-  ]);
-
-
-  useEffect(() => {
-    const signal = { cancelled: false };
-
-
-    loadFirstPage(signal);
-
-
-    return () => {
-      signal.cancelled = true;
-    };
-  }, [loadFirstPage]);
-
 
   useEffect(() => {
     const unsubscribe = onSnapshot(
@@ -408,13 +216,11 @@ export default function App() {
           }))
         );
 
-
         setDataError('');
         setIsLoading(false);
       },
       (error) => {
         console.error('展示區即時同步失敗：', error);
-
 
         setDataError(
           `展示區資料同步失敗：${
@@ -424,15 +230,12 @@ export default function App() {
           }`
         );
 
-
         setIsLoading(false);
       }
     );
 
-
     return unsubscribe;
   }, []);
-
 
   useEffect(() => {
     const online = () => {
@@ -440,15 +243,12 @@ export default function App() {
       setDataError('');
     };
 
-
     const offline = () => {
       setIsOnline(false);
     };
 
-
     window.addEventListener('online', online);
     window.addEventListener('offline', offline);
-
 
     return () => {
       window.removeEventListener('online', online);
@@ -456,36 +256,29 @@ export default function App() {
     };
   }, []);
 
-
   useEffect(() => {
     const timer = setTimeout(
       () => setDebouncedSearchQuery(searchQuery),
       250
     );
 
-
     return () => clearTimeout(timer);
   }, [searchQuery]);
-
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
   }, [selectedCategory, debouncedSearchQuery]);
 
-
   const allData = useMemo(() => {
     const map = new Map();
-
 
     staticData.forEach((item) => {
       addItemToMap(map, item, 'static');
     });
 
-
     dbData.forEach((item) => {
       addItemToMap(map, item, 'firestore');
     });
-
 
     return Array.from(map.values())
       .filter(
@@ -498,11 +291,9 @@ export default function App() {
         const timeA = getCreatedTime(a);
         const timeB = getCreatedTime(b);
 
-
         if (timeA !== timeB) {
           return timeB - timeA;
         }
-
 
         return String(a.name).localeCompare(
           String(b.name),
@@ -512,7 +303,6 @@ export default function App() {
       .map((item) => {
         const cleanItem = { ...item };
         delete cleanItem._source;
-
 
         return {
           ...cleanItem,
@@ -524,17 +314,13 @@ export default function App() {
       });
   }, [staticData, dbData]);
 
-
   const filteredData = useMemo(() => {
     const q = normalizeText(debouncedSearchQuery);
-
 
     return allData.filter((item) => {
       if (!item || !item.name) return false;
 
-
       const category = normalizeCategory(item.category);
-
 
       if (selectedCategory === '其他') {
         if (
@@ -547,7 +333,6 @@ export default function App() {
         return false;
       }
 
-
       return (
         !q ||
         (item._searchText || '').includes(q)
@@ -559,55 +344,42 @@ export default function App() {
     selectedCategory,
   ]);
 
-
   const visibleData = useMemo(
     () => filteredData.slice(0, visibleCount),
     [filteredData, visibleCount]
   );
 
-
   const categoryCounts = useMemo(() => {
     const counts = {};
-
 
     allData.forEach((item) => {
       const key = normalizeCategory(item.category);
 
-
       counts[key] = (counts[key] || 0) + 1;
     });
-
 
     return counts;
   }, [allData]);
 
-
-  const canLoadMore =
-    visibleCount < filteredData.length ||
-    hasMore;
-
+  const canLoadMore = visibleCount < filteredData.length;
 
   const handleSelectItem = useCallback((item) => {
     setActiveItem(item);
   }, []);
 
-
   const handleCloseDetail = useCallback(() => {
     setActiveItem(null);
   }, []);
-
 
   const handleEnterAdmin = useCallback(() => {
     setIsSettingsOpen(false);
     setIsAdminMode(true);
   }, []);
 
-
   const handleLeaveAdmin = useCallback(() => {
     setIsAdminMode(false);
     setAdminAction(null);
   }, []);
-
 
   const handleLogout = useCallback(async () => {
     await logout();
@@ -617,7 +389,6 @@ export default function App() {
     setIsAdminMode(false);
   }, [logout]);
 
-
   const handleCategoryChange = useCallback((category) => {
     setSelectedCategory(category);
     setSearchQuery('');
@@ -626,96 +397,63 @@ export default function App() {
     setVisibleCount(PAGE_SIZE);
   }, []);
 
-
-  const handleLoadMore = useCallback(async () => {
-    if (visibleCount < filteredData.length) {
-      setVisibleCount(
-        (previous) => previous + PAGE_SIZE
-      );
-
-
-      return;
-    }
-
-
-    if (hasMore && lastDocument) {
-      await loadMoreEntries();
-    }
-  }, [
-    filteredData.length,
-    hasMore,
-    lastDocument,
-    loadMoreEntries,
-    visibleCount,
-  ]);
-
+  const handleLoadMore = useCallback(() => {
+    setVisibleCount((previous) => previous + PAGE_SIZE);
+  }, []);
 
   const openAdminAction = useCallback((type, item) => {
     if (type !== 'add' && !item) return;
-
 
     setAdminAction({ type, item });
     setActiveItem(null);
     setIsAdminMode(false);
   }, []);
 
-
   const handleAdminView = useCallback(
     (item) => openAdminAction('view', item),
     [openAdminAction]
   );
-
 
   const handleAdminCard = useCallback(
     (item) => openAdminAction('card', item),
     [openAdminAction]
   );
 
-
   const handleAdminEdit = useCallback(
     (item) => openAdminAction('edit', item),
     [openAdminAction]
   );
-
 
   const handleAdminAdd = useCallback(
     () => openAdminAction('add'),
     [openAdminAction]
   );
 
-
   const handleAdminDelete = useCallback(async (item) => {
     if (!item) return;
-
 
     const documentId =
       item.documentId ||
       item.firestoreId ||
       item.id;
 
-
     if (!documentId) {
       window.alert('找不到要刪除的資料 ID。');
       return;
     }
 
-
     const confirmed = window.confirm(
       `確定要刪除「${item.name || '未命名'}」嗎？`
     );
 
-
     if (!confirmed) return;
-
 
     try {
       await deleteDoc(doc(db, 'entries', documentId));
 
-
       window.alert('資料已成功刪除！');
     } catch (error) {
       console.error('刪除資料失敗：', error);
-
 
       window.alert(
         `刪除資料失敗：${
@@ -727,32 +465,27 @@ export default function App() {
     }
   }, []);
 
-
   const returnToAdmin = useCallback(() => {
     setActiveItem(null);
     setAdminAction(null);
     setIsAdminMode(true);
   }, []);
 
-
   const renderLoadMoreButton = () => {
     if (!canLoadMore) return null;
-
 
     return (
       <div className="mt-8 text-center">
         <button
           type="button"
           onClick={handleLoadMore}
-          disabled={isLoadingMore}
-          className="appearance-button rounded-full px-7 py-3 text-[15px] font-medium disabled:cursor-not-allowed disabled:opacity-60"
+          className="appearance-button rounded-full px-7 py-3 text-[15px] font-medium"
         >
-          {isLoadingMore ? '載入中...' : '載入更多'}
+          載入更多
         </button>
       </div>
     );
   };
-
 
   if (atlasOpen) {
     return (
@@ -766,18 +499,14 @@ export default function App() {
     );
   }
 
-
   if (adminAction?.type === 'view') {
     const viewItem = adminAction.item;
-
 
     const viewCategory = normalizeCategory(
       viewItem?.category
     );
 
-
     const ViewComponent = MODAL_COMPONENTS[viewCategory];
-
 
     if (ViewComponent) {
       return (
@@ -794,7 +523,6 @@ export default function App() {
       );
     }
 
-
     return (
       <Suspense fallback={<PageLoading />}>
         <EncyclopediaViewer
@@ -807,7 +535,6 @@ export default function App() {
       </Suspense>
     );
   }
-
 
   if (adminAction?.type === 'card') {
     return (
@@ -822,7 +549,6 @@ export default function App() {
     );
   }
 
-
   if (adminAction?.type === 'edit') {
     return (
       <Suspense fallback={<PageLoading />}>
@@ -836,7 +562,6 @@ export default function App() {
     );
   }
 
-
   if (adminAction?.type === 'add') {
     return (
       <Suspense fallback={<PageLoading />}>
@@ -849,11 +574,9 @@ export default function App() {
     );
   }
 
-
   if (isAdminMode && !authReady) {
     return <PageLoading />;
   }
-
 
   if (isAdminMode && !isAdminAuthenticated) {
     return (
@@ -868,7 +591,6 @@ export default function App() {
     );
   }
 
-
   if (isAdminMode) {
     return (
       <Suspense fallback={<PageLoading />}>
@@ -876,7 +598,6 @@ export default function App() {
           isOnline={isOnline}
           dataError={dataError}
         />
-
 
         <AdminPage
           allData={allData}
@@ -892,15 +613,12 @@ export default function App() {
     );
   }
 
-
   if (activeItem) {
     const activeCategory = normalizeCategory(
       activeItem.category
     );
 
-
     const ModalComponent = MODAL_COMPONENTS[activeCategory];
-
 
     if (ModalComponent) {
       return (
@@ -914,14 +632,13 @@ export default function App() {
             backLabel="返回列表"
           />
 
-
           {activeCategory === '穴道' && (
             <button
               type="button"
               onClick={() =>
                 setAtlasOpen({ code: getAcuCode(activeItem) })
               }
-            className="appearance-button fixed bottom-6 right-6 z-[9999] px-5 py-3 text-[15px] shadow-lg"
+              className="appearance-button fixed bottom-6 right-6 z-[9999] px-5 py-3 text-[15px] shadow-lg"
             >
               在地圖中查看
             </button>
@@ -929,7 +646,6 @@ export default function App() {
         </Suspense>
       );
     }
-
 
     return (
       <div
@@ -944,7 +660,6 @@ export default function App() {
           dataError={dataError}
         />
 
-
         <div className="mx-auto max-w-6xl px-4 pt-8">
           <button
             type="button"
@@ -954,7 +669,6 @@ export default function App() {
             返回列表
           </button>
         </div>
-
 
         <div className="px-4 pb-12">
           <div
@@ -972,15 +686,11 @@ export default function App() {
     );
   }
 
-
   const trimmedQuery = debouncedSearchQuery.trim();
-
 
   const categoryLabel = getCategoryLabel(selectedCategory);
 
-
   const selectedTheme = getCategoryTheme(selectedCategory);
-
 
   return (
     <div
@@ -994,15 +704,12 @@ export default function App() {
         onChange={updateAppearance}
       />
 
-
       <StatusMessage
         isOnline={isOnline}
         dataError={dataError}
       />
 
-
       <SessionNotice message={sessionNotice} />
-
 
       <header className="hero-wash relative isolate overflow-hidden">
         <div
@@ -1010,25 +717,21 @@ export default function App() {
           className="hero-pattern pointer-events-none absolute inset-0 -z-10"
         />
 
-
         <Sprig
           aria-hidden="true"
           className="pointer-events-none absolute -right-10 top-0 -z-10 h-[300px] w-[214px] rotate-6 text-[#4c7a3a]/55 md:right-[5%] md:h-[430px] md:w-[307px]"
         />
-
 
         <Sprig
           aria-hidden="true"
           className="pointer-events-none absolute right-[24%] top-28 -z-10 hidden h-[250px] w-[179px] -rotate-12 text-[#6c4f95]/45 md:block"
         />
 
-
         <div className="relative mx-auto max-w-6xl px-5 md:px-8">
           <div className="flex items-center justify-between gap-3 py-5">
             <span className="shrink-0 text-[15px] font-semibold tracking-[0.12em] text-leaf-deep">
               本草百科
             </span>
-
 
             <div className="flex items-center gap-2">
               <button
@@ -1044,7 +747,6 @@ export default function App() {
                 設定
               </button>
 
-
               <button
                 type="button"
                 onClick={handleEnterAdmin}
@@ -1055,7 +757,6 @@ export default function App() {
             </div>
           </div>
 
-
           <div className="pb-12 pt-14 md:pb-16 md:pt-24">
             <h1 className="text-[40px] font-light leading-[1.22] tracking-[0.06em] text-leaf-deep md:text-[66px]">
               本草與芳香
@@ -1063,11 +764,9 @@ export default function App() {
               數位百科
             </h1>
 
-
             <p className="mt-6 max-w-sm text-[15px] leading-7 text-ink/60 md:text-[16px]">
               從東方經絡到西方芳療，收錄精油、穴道、中藥與方劑。
             </p>
-
 
             <div className="relative mt-10 max-w-xl">
               <svg
@@ -1083,7 +782,6 @@ export default function App() {
                 <path d="M20 20l-3.5-3.5" />
               </svg>
 
-
               <input
                 type="text"
                 aria-label="搜尋百科"
@@ -1094,7 +792,6 @@ export default function App() {
                 }}
                 className="w-full rounded-full bg-white py-4 pl-[52px] pr-12 text-[16px] text-ink shadow-[0_1px_2px_rgba(27,42,34,0.05),0_14px_32px_-18px_rgba(27,42,34,0.2)] outline-none ring-1 ring-line placeholder:text-ink/40 focus-visible:ring-2 focus-visible:ring-leaf"
               />
-
 
               {searchQuery && (
                 <button
@@ -1124,7 +821,6 @@ export default function App() {
         </div>
       </header>
 
-
       <nav
         aria-label="百科分類"
         className="sticky top-0 z-40 border-y border-line bg-paper/90 backdrop-blur"
@@ -1133,25 +829,20 @@ export default function App() {
           {CATEGORIES.map((category) => {
             const isActive = selectedCategory === category;
 
-
             const count =
               categoryCounts[normalizeCategory(category)] || 0;
 
-
             const theme = getCategoryTheme(category);
-
 
             const activeColor =
               resolvedTheme === 'dark'
                 ? '#E0EBD9'
                 : theme?.deep || '#405E4C';
 
-
             const activeBackground =
               resolvedTheme === 'dark'
                 ? '#304A39'
                 : theme?.tint || '#EEF2EA';
-
 
             const indicatorColor =
               resolvedTheme === 'dark' && isActive
@@ -1159,7 +850,6 @@ export default function App() {
                 : isActive
                   ? theme?.deep || '#405E4C'
                   : theme?.mid || '#9AAE9F';
-
 
             return (
               <button
@@ -1189,16 +879,13 @@ export default function App() {
                   style={{ backgroundColor: indicatorColor }}
                 />
 
-
                 {getCategoryLabel(category)}
-
 
                 {count > 0 && (
                   <span className="text-[11px] font-normal tabular-nums opacity-60">
                     {count}
                   </span>
                 )}
-
 
                 {isActive && (
                   <span
@@ -1213,7 +900,6 @@ export default function App() {
         </div>
       </nav>
 
-
       <div className="mx-auto max-w-6xl px-5 pb-24 md:px-8">
         {selectedCategory === '穴道' && (
           <div className="flex justify-end pt-8">
@@ -1226,7 +912,6 @@ export default function App() {
             </button>
           </div>
         )}
-
 
         <div className="flex items-baseline justify-between gap-4 pb-6 pt-10 text-[14px]">
           <p
@@ -1243,14 +928,12 @@ export default function App() {
               : categoryLabel}
           </p>
 
-
           <p className="shrink-0 tabular-nums text-ink/45">
             {isLoading && filteredData.length === 0
               ? '讀取中'
               : `${filteredData.length} 筆`}
           </p>
         </div>
-
 
         <main>
           {filteredData.length === 0 ? (
@@ -1290,7 +973,6 @@ export default function App() {
                   ))}
                 </div>
               )}
-
 
               {renderLoadMoreButton()}
             </>
