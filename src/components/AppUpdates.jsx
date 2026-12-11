@@ -135,7 +135,7 @@ export function AppUpdateProvider({ children }) {
           String(Date.now())
         );
 
-        const response = await fetch(`/version.json?t=${Date.now()}`, {
+        const response = await fetch(url.toString(), {
           cache: 'no-store',
           signal: controller.signal,
           headers: {
@@ -297,7 +297,11 @@ export function AppUpdateSettings() {
   } = useAppUpdates();
 
   const [showNotes, setShowNotes] = useState(false);
-
+  useEffect(() => {
+    if (hasUpdate) {
+      setShowNotes(true);
+    }
+  }, [hasUpdate]);
   const releaseToShow =
     hasUpdate ? remoteRelease : currentRelease;
 
@@ -367,7 +371,7 @@ export function AppUpdateSettings() {
         </p>
       )}
 
-      {(showNotes || hasUpdate) && (
+            {showNotes && (
         <ReleaseNotes release={releaseToShow} />
       )}
 
