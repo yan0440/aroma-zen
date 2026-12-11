@@ -13,7 +13,7 @@ import {
   collection,
   deleteDoc,
   doc,
-  onSnapshot,
+  getDocs,
 } from 'firebase/firestore';
 
 import { db } from './firebase';
@@ -203,39 +203,38 @@ export default function App() {
     []
   );
 
-  useEffect(() => {
-    const unsubscribe = onSnapshot(
-      collection(db, 'entries'),
-      (snapshot) => {
-        setDbData(
-          snapshot.docs.map((entryDoc) => ({
-            ...entryDoc.data(),
-            id: entryDoc.id,
-            documentId: entryDoc.id,
-            firestoreId: entryDoc.id,
-          }))
-        );
+  const loadEntries = useCallback(async () => {
+    try {
+      const snapshot = await getDocs(collection(db, 'entries'));
 
-        setDataError('');
-        setIsLoading(false);
-      },
-      (error) => {
-        console.error('展示區即時同步失敗：', error);
+      setDbData(
+        snapshot.docs.map((entryDoc) => ({
+          ...entryDoc.data(),
+          id: entryDoc.id,
+          documentId: entryDoc.id,
+          firestoreId: entryDoc.id,
+        }))
+      );
 
-        setDataError(
-          `展示區資料同步失敗：${
-            error?.code ||
-            error?.message ||
-            '未知錯誤'
-          }`
-        );
+      setDataError('');
+    } catch (error) {
+      console.error('百科資料讀取失敗：', error);
 
-        setIsLoading(false);
-      }
-    );
-
-    return unsubscribe;
+      setDataError(
+        `百科資料讀取失敗：${
+          error?.code ||
+          error?.message ||
+          '未知錯誤'
+        }`
+      );
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    loadEntries();
+  }, [loadEntries]);
 
   useEffect(() => {
     const online = () => {
@@ -451,6 +450,15 @@ export default function App() {
     try {
       await deleteDoc(doc(db, 'entries', documentId));
 
+      setDbData((previous) =>
+        previous.filter(
+          (entry) =>
+            (entry.documentId ||
+              entry.firestoreId ||
+              entry.id) !== documentId
+        )
+      );
+
       window.alert('資料已成功刪除！');
     } catch (error) {
       console.error('刪除資料失敗：', error);
@@ -470,6 +478,11 @@ export default function App() {
     setAdminAction(null);
     setIsAdminMode(true);
   }, []);
+
+  const handleSaved = useCallback(() => {
+    loadEntries();
+    returnToAdmin();
+  }, [loadEntries, returnToAdmin]);
 
   const renderLoadMoreButton = () => {
     if (!canLoadMore) return null;
@@ -556,7 +569,7 @@ export default function App() {
           editingItem={adminAction.item}
           closeLabel="返回開發者專區"
           onClose={returnToAdmin}
-          onSaved={returnToAdmin}
+          onSaved={handleSaved}
         />
       </Suspense>
     );
@@ -568,7 +581,7 @@ export default function App() {
         <AddEntryPage
           closeLabel="返回開發者專區"
           onClose={returnToAdmin}
-          onSaved={returnToAdmin}
+          onSaved={handleSaved}
         />
       </Suspense>
     );
