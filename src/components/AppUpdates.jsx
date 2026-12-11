@@ -135,7 +135,7 @@ export function AppUpdateProvider({ children }) {
           String(Date.now())
         );
 
-        const response = await fetch(url, {
+        const response = await fetch(`/version.json?t=${Date.now()}`, {
           cache: 'no-store',
           signal: controller.signal,
           headers: {
