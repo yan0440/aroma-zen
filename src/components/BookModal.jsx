@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { loadBookChapters } from '../features/entries/services/addEntryFirestore';
+import PrintSelectDialog from './PrintSelectDialog';
 
 const LEVEL_TYPES = ['篇', '章', '節', '目', '子目'];
 const CONTENT_TYPE = '內文';
@@ -64,6 +65,13 @@ const BOOK_STYLES = `
     padding: 16px 24px;
   }
 
+  .book-detail .book-header-actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 10px;
+  }
+
   .book-detail .book-eyebrow {
     color: var(--book-accent);
     font-size: 10px;
@@ -83,7 +91,8 @@ const BOOK_STYLES = `
     white-space: nowrap;
   }
 
-  .book-detail .book-back {
+  .book-detail .book-back,
+  .book-detail .book-print {
     display: inline-flex;
     min-height: 42px;
     flex-shrink: 0;
@@ -103,12 +112,14 @@ const BOOK_STYLES = `
       border-color 160ms ease;
   }
 
-  .book-detail .book-back:hover {
+  .book-detail .book-back:hover,
+  .book-detail .book-print:hover {
     border-color: var(--book-accent);
     background: var(--book-soft);
   }
 
-  .book-detail .book-back:focus-visible {
+  .book-detail .book-back:focus-visible,
+  .book-detail .book-print:focus-visible {
     outline: 2px solid var(--book-accent);
     outline-offset: 3px;
   }
@@ -505,6 +516,15 @@ const BOOK_STYLES = `
       padding: 14px 16px;
     }
 
+    .book-detail .book-header-actions {
+      gap: 8px;
+    }
+
+    .book-detail .book-back,
+    .book-detail .book-print {
+      padding: 9px 11px;
+    }
+
     .book-detail .book-layout {
       gap: 18px;
       padding: 20px 16px 40px;
@@ -529,6 +549,7 @@ const BOOK_STYLES = `
 
   @media (prefers-reduced-motion: reduce) {
     .book-detail .book-back,
+    .book-detail .book-print,
     .book-detail .book-item-button,
     .book-detail .book-toggle {
       transition: none;
@@ -755,6 +776,7 @@ export default function BookModal({
   item,
   onClose,
   onBack,
+  onPrint,
   backLabel = '返回列表',
 }) {
   const [selectedContent, setSelectedContent] = useState(null);
@@ -764,7 +786,8 @@ export default function BookModal({
 
   const scrollRef = useRef(null);
 
-    const [chapterTree, setChapterTree] = useState(null);
+  const [chapterTree, setChapterTree] = useState(null);
+  const [printDialogOpen, setPrintDialogOpen] = useState(false);
 
   useEffect(() => {
     const documentId =
@@ -796,6 +819,12 @@ export default function BookModal({
   const handleBack =
     typeof onClose === 'function' ? onClose : onBack;
 
+    const handlePrint = () => {
+    if (typeof onPrint === 'function') {
+      setPrintDialogOpen(true);
+    }
+  };
+
   const restoreArray = (value) => {
     if (!value) return [];
 
@@ -821,7 +850,7 @@ export default function BookModal({
     };
   };
 
-    const processedChapters = restoreArray(
+  const processedChapters = restoreArray(
     chapterTree || item.bookDetails?.chapters
   ).map((node) => deepRestore(node, 0));
 
@@ -844,6 +873,53 @@ export default function BookModal({
     ...(bookDescription ? [introductionItem] : []),
     ...processedChapters,
   ];
+
+  const printLookup = new Map();
+
+  const toPrintNode = (node, level = 0) => {
+    if (!node || !node.id) return null;
+
+    const isIntro = node.id === INTRODUCTION_ID;
+    const title = getRawTitle(node.title || '無標題內容');
+
+    const type = isIntro
+      ? INTRODUCTION_TYPE
+      : node.type ||
+        LEVEL_TYPES[Math.min(level, LEVEL_TYPES.length - 1)];
+
+    printLookup.set(node.id, {
+      id: node.id,
+      title,
+      type,
+      level,
+      text: String(node.text || '').trim(),
+    });
+
+    return {
+      id: node.id,
+      label: title,
+      badge: type,
+      children: (Array.isArray(node.children) ? node.children : [])
+        .map((child) => toPrintNode(child, level + 1))
+        .filter(Boolean),
+    };
+  };
+
+  const printNodes = directoryItems
+    .map((node) => toPrintNode(node, 0))
+    .filter(Boolean);
+
+  const handlePrintConfirm = (ids) => {
+    const chapters = ids
+      .map((id) => printLookup.get(id))
+      .filter(Boolean);
+
+    setPrintDialogOpen(false);
+
+    if (typeof onPrint === 'function') {
+      onPrint({ bookChapters: chapters });
+    }
+  };
 
   const renderDirectory = (items, level = 0) => (
     <div className="book-directory-list-inner">
@@ -992,6 +1068,14 @@ export default function BookModal({
   return (
     <div className="book-detail">
       <style>{BOOK_STYLES}</style>
+            {printDialogOpen && (
+        <PrintSelectDialog
+          title="列印書籍"
+          nodes={printNodes}
+          onConfirm={handlePrintConfirm}
+          onCancel={() => setPrintDialogOpen(false)}
+        />
+      )}
 
       <header className="book-header">
         <div className="book-header-inner">
@@ -1005,29 +1089,41 @@ export default function BookModal({
             </h1>
           </div>
 
-          <button
-            type="button"
-            onClick={() =>
-              typeof handleBack === 'function' && handleBack()
-            }
-            className="book-back"
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              width="16"
-              height="16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M19 12H5M11 6l-6 6 6 6" />
-            </svg>
+          <div className="book-header-actions">
+            {typeof onPrint === 'function' && (
+              <button
+                type="button"
+                onClick={handlePrint}
+                className="book-print"
+              >
+                列印
+              </button>
+            )}
 
-            {backLabel}
-          </button>
+            <button
+              type="button"
+              onClick={() =>
+                typeof handleBack === 'function' && handleBack()
+              }
+              className="book-back"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M19 12H5M11 6l-6 6 6 6" />
+              </svg>
+
+              {backLabel}
+            </button>
+          </div>
         </div>
       </header>
 

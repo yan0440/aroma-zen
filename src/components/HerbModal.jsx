@@ -62,6 +62,13 @@ const HERB_STYLES = `
     padding: 16px 24px;
   }
 
+  .herb-detail .herb-header-actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 10px;
+  }
+
   .herb-detail .herb-eyebrow {
     color: var(--herb-accent);
     font-size: 10px;
@@ -81,7 +88,8 @@ const HERB_STYLES = `
     white-space: nowrap;
   }
 
-  .herb-detail .herb-back {
+  .herb-detail .herb-back,
+  .herb-detail .herb-print {
     display: inline-flex;
     min-height: 42px;
     flex-shrink: 0;
@@ -101,12 +109,14 @@ const HERB_STYLES = `
       border-color 160ms ease;
   }
 
-  .herb-detail .herb-back:hover {
+  .herb-detail .herb-back:hover,
+  .herb-detail .herb-print:hover {
     border-color: var(--herb-accent);
     background: var(--herb-soft);
   }
 
-  .herb-detail .herb-back:focus-visible {
+  .herb-detail .herb-back:focus-visible,
+  .herb-detail .herb-print:focus-visible {
     outline: 2px solid var(--herb-accent);
     outline-offset: 3px;
   }
@@ -392,6 +402,15 @@ const HERB_STYLES = `
       padding: 14px 16px;
     }
 
+    .herb-detail .herb-header-actions {
+      gap: 8px;
+    }
+
+    .herb-detail .herb-back,
+    .herb-detail .herb-print {
+      padding: 9px 11px;
+    }
+
     .herb-detail .herb-layout {
       gap: 18px;
       padding: 20px 12px 40px;
@@ -423,7 +442,8 @@ const HERB_STYLES = `
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .herb-detail .herb-back {
+    .herb-detail .herb-back,
+    .herb-detail .herb-print {
       transition: none;
     }
   }
@@ -605,6 +625,7 @@ function DetailSection({
 export default function HerbModal({
   item,
   onClose,
+  onPrint,
   backLabel = '返回列表',
 }) {
   if (!item) return null;
@@ -612,6 +633,12 @@ export default function HerbModal({
   const handleClose = () => {
     if (typeof onClose === 'function') {
       onClose();
+    }
+  };
+
+  const handlePrint = () => {
+    if (typeof onPrint === 'function') {
+      onPrint();
     }
   };
 
@@ -719,27 +746,39 @@ export default function HerbModal({
             </h1>
           </div>
 
-          <button
-            type="button"
-            onClick={handleClose}
-            className="herb-back"
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              width="16"
-              height="16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M19 12H5M11 6l-6 6 6 6" />
-            </svg>
+          <div className="herb-header-actions">
+            {typeof onPrint === 'function' && (
+              <button
+                type="button"
+                onClick={handlePrint}
+                className="herb-print"
+              >
+                列印
+              </button>
+            )}
 
-            {backLabel}
-          </button>
+            <button
+              type="button"
+              onClick={handleClose}
+              className="herb-back"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M19 12H5M11 6l-6 6 6 6" />
+              </svg>
+
+              {backLabel}
+            </button>
+          </div>
         </div>
       </header>
 

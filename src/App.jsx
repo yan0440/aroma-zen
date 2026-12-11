@@ -8,7 +8,8 @@ import React, {
 } from 'react';
 
 import './styles/appearance.css';
-
+import './styles/print.css';
+import PrintTemplate from './components/PrintTemplate';
 import {
   collection,
   deleteDoc,
@@ -145,6 +146,9 @@ export default function App() {
     useState('書籍');
 
   const [activeItem, setActiveItem] = useState(null);
+  const [printItem, setPrintItem] = useState(null);
+  const [printOptions, setPrintOptions] = useState(null);
+  const [printRequest, setPrintRequest] = useState(0);
   const [atlasOpen, setAtlasOpen] = useState(null);
   const [isAdminMode, setIsAdminMode] = useState(false);
   const [adminAction, setAdminAction] = useState(null);
@@ -428,6 +432,66 @@ export default function App() {
     [openAdminAction]
   );
 
+  const handleAdminPrint = useCallback(
+    (item) => {
+      if (!item) return;
+
+      const category = normalizeCategory(item.category);
+
+      if (category === '書籍' || category === '其他') {
+        openAdminAction('view', item);
+        return;
+      }
+
+      setPrintItem({ ...item, category });
+    },
+    [openAdminAction]
+  );
+
+  const handlePrintCurrent = useCallback((options) => {
+    const valid =
+      options &&
+      typeof options === 'object' &&
+      !options.nativeEvent &&
+      (Array.isArray(options.bookChapters) ||
+        Array.isArray(options.sectionKeys))
+        ? options
+        : null;
+
+    setPrintOptions(valid);
+    setPrintRequest((previous) => previous + 1);
+  }, []);
+
+  useEffect(() => {
+    if (!printRequest) return undefined;
+
+    const clear = () => setPrintOptions(null);
+
+    window.addEventListener('afterprint', clear);
+
+    const timer = setTimeout(() => window.print(), 150);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('afterprint', clear);
+    };
+  }, [printRequest]);
+
+  useEffect(() => {
+    if (!printItem) return undefined;
+
+    const clear = () => setPrintItem(null);
+
+    window.addEventListener('afterprint', clear);
+
+    const timer = setTimeout(() => window.print(), 150);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('afterprint', clear);
+    };
+  }, [printItem]);
+
   const handleAdminDelete = useCallback(async (item) => {
     if (!item) return;
 
@@ -530,7 +594,13 @@ export default function App() {
               category: viewCategory,
             }}
             onClose={returnToAdmin}
+            onPrint={handlePrintCurrent}
             backLabel="返回後台列表"
+          />
+
+          <PrintTemplate
+            item={{ ...viewItem, category: viewCategory }}
+            options={printOptions}
           />
         </Suspense>
       );
@@ -542,8 +612,14 @@ export default function App() {
           item={viewItem}
           onClose={returnToAdmin}
           onBack={returnToAdmin}
+          onPrint={handlePrintCurrent}
           closeLabel="返回後台列表"
           backLabel="返回後台列表"
+        />
+
+        <PrintTemplate
+          item={{ ...viewItem, category: viewCategory }}
+          options={printOptions}
         />
       </Suspense>
     );
@@ -620,8 +696,11 @@ export default function App() {
           onCard={handleAdminCard}
           onEdit={handleAdminEdit}
           onDelete={handleAdminDelete}
+          onPrint={handleAdminPrint}
           onLogout={handleLogout}
         />
+
+        {printItem && <PrintTemplate item={printItem} />}
       </Suspense>
     );
   }
@@ -642,6 +721,7 @@ export default function App() {
               category: activeCategory,
             }}
             onClose={handleCloseDetail}
+            onPrint={handlePrintCurrent}
             backLabel="返回列表"
           />
 
@@ -656,6 +736,11 @@ export default function App() {
               在地圖中查看
             </button>
           )}
+
+          <PrintTemplate
+            item={{ ...activeItem, category: activeCategory }}
+            options={printOptions}
+          />
         </Suspense>
       );
     }
@@ -914,19 +999,9 @@ export default function App() {
       </nav>
 
       <div className="mx-auto max-w-6xl px-5 pb-24 md:px-8">
-        {selectedCategory === '穴道' && (
-          <div className="flex justify-end pt-8">
-            <button
-              type="button"
-              onClick={() => setAtlasOpen({ code: '' })}
-              className="appearance-button px-4 py-2 text-[13px]"
-            >
-              穴道地圖
-            </button>
-          </div>
-        )}
+        
 
-        <div className="flex items-baseline justify-between gap-4 pb-6 pt-10 text-[14px]">
+                <div className="flex items-center justify-between gap-4 pb-6 pt-10 text-[14px]">
           <p
             className="font-medium"
             style={{
@@ -941,11 +1016,23 @@ export default function App() {
               : categoryLabel}
           </p>
 
-          <p className="shrink-0 tabular-nums text-ink/45">
-            {isLoading && filteredData.length === 0
-              ? '讀取中'
-              : `${filteredData.length} 筆`}
-          </p>
+          <div className="flex shrink-0 items-center gap-3">
+            {selectedCategory === '穴道' && (
+                            <button
+                type="button"
+                onClick={() => setAtlasOpen({ code: '' })}
+                className="appearance-button -my-2.5 px-4 py-2 text-[13px]"
+              >
+                穴道地圖
+              </button>
+            )}
+
+            <p className="tabular-nums text-ink/45">
+              {isLoading && filteredData.length === 0
+                ? '讀取中'
+                : `${filteredData.length} 筆`}
+            </p>
+          </div>
         </div>
 
         <main>

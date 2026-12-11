@@ -1,4 +1,5 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
+import PrintSelectDialog from './PrintSelectDialog';
 
 const TITLE_FONT = {
   fontFamily:
@@ -78,6 +79,13 @@ const OTHER_DETAIL_STYLES = `
     min-width: 0;
   }
 
+  .other-detail .other-header-actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 10px;
+  }
+
   .other-detail .other-eyebrow {
     margin: 0;
     color: var(--other-accent);
@@ -98,7 +106,8 @@ const OTHER_DETAIL_STYLES = `
     white-space: nowrap;
   }
 
-  .other-detail .other-back {
+  .other-detail .other-back,
+  .other-detail .other-print {
     display: inline-flex;
     min-height: 42px;
     flex-shrink: 0;
@@ -117,7 +126,8 @@ const OTHER_DETAIL_STYLES = `
       border-color 160ms ease;
   }
 
-  .other-detail .other-back:hover {
+  .other-detail .other-back:hover,
+  .other-detail .other-print:hover {
     border-color: var(--other-accent);
     background: var(--other-soft);
   }
@@ -583,6 +593,15 @@ const OTHER_DETAIL_STYLES = `
       padding: 14px 16px;
     }
 
+    .other-detail .other-header-actions {
+      gap: 8px;
+    }
+
+    .other-detail .other-back,
+    .other-detail .other-print {
+      padding: 9px 11px;
+    }
+
     .other-detail .other-layout {
       gap: 18px;
       padding: 20px 12px 40px;
@@ -628,6 +647,7 @@ const OTHER_DETAIL_STYLES = `
 
   @media (prefers-reduced-motion: reduce) {
     .other-detail .other-back,
+    .other-detail .other-print,
     .other-detail .other-toc-link {
       transition: none;
     }
@@ -720,6 +740,27 @@ function getSectionTitle(section, index) {
 
 function getSectionId(path) {
   return `other-knowledge-section-${path.join('-')}`;
+}
+
+function buildPrintNodes(
+  sections,
+  parentNumber = '',
+  parentPath = []
+) {
+  return normalizeSections(sections).map((section, index) => {
+    const path = [...parentPath, index];
+
+    const number = parentNumber
+      ? `${parentNumber}.${index + 1}`
+      : `${index + 1}`;
+
+    return {
+      id: path.join('-'),
+      badge: number,
+      label: getSectionTitle(section, index),
+      children: buildPrintNodes(section.children, number, path),
+    };
+  });
 }
 
 function buildKnowledgeToc(
@@ -1020,9 +1061,11 @@ function DetailSection({
 export default function OtherDetailPage({
   item,
   onClose,
+  onPrint,
   backLabel = '返回列表',
 }) {
   const rootRef = useRef(null);
+  const [printDialogOpen, setPrintDialogOpen] = useState(false);
 
   if (!item) return null;
 
@@ -1073,6 +1116,25 @@ export default function OtherDetailPage({
     caution
   );
 
+    const handlePrint = () => {
+    if (typeof onPrint !== 'function') return;
+
+    if (sections.length > 0) {
+      setPrintDialogOpen(true);
+      return;
+    }
+
+    onPrint();
+  };
+
+  const handlePrintConfirm = (ids) => {
+    setPrintDialogOpen(false);
+
+    if (typeof onPrint === 'function') {
+      onPrint({ sectionKeys: ids });
+    }
+  };
+
   const scrollToSection = (id) => {
     const element = rootRef.current
       ? Array.from(
@@ -1097,6 +1159,14 @@ export default function OtherDetailPage({
   return (
     <div className="other-detail" ref={rootRef}>
       <style>{OTHER_DETAIL_STYLES}</style>
+            {printDialogOpen && (
+        <PrintSelectDialog
+          title="列印名詞材料"
+          nodes={buildPrintNodes(sections)}
+          onConfirm={handlePrintConfirm}
+          onCancel={() => setPrintDialogOpen(false)}
+        />
+      )}
 
       <header className="other-header">
         <div className="other-header-inner">
@@ -1110,31 +1180,43 @@ export default function OtherDetailPage({
             </h1>
           </div>
 
-          <button
-            type="button"
-            className="other-back"
-            onClick={() => {
-              if (typeof onClose === 'function') {
-                onClose();
-              }
-            }}
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              width="16"
-              height="16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M19 12H5M11 6l-6 6 6 6" />
-            </svg>
+          <div className="other-header-actions">
+            {typeof onPrint === 'function' && (
+              <button
+                type="button"
+                className="other-print"
+                onClick={handlePrint}
+              >
+                列印
+              </button>
+            )}
 
-            {backLabel}
-          </button>
+            <button
+              type="button"
+              className="other-back"
+              onClick={() => {
+                if (typeof onClose === 'function') {
+                  onClose();
+                }
+              }}
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M19 12H5M11 6l-6 6 6 6" />
+              </svg>
+
+              {backLabel}
+            </button>
+          </div>
         </div>
       </header>
 

@@ -543,6 +543,7 @@ export default function AdminPage({
   onCard,
   onEdit,
   onDelete,
+  onPrint,
   onLogout,
 }) {
   const [activeCategory, setActiveCategory] =
@@ -703,6 +704,15 @@ export default function AdminPage({
     showToast('刪除功能請由原本流程處理');
   };
 
+  const handlePrint = (item) => {
+    if (onPrint) {
+      onPrint(item);
+      return;
+    }
+
+    showToast('列印功能尚未啟用');
+  };
+
   const renderActions = (
     item,
     className = 'admin-entry-actions'
@@ -724,6 +734,17 @@ export default function AdminPage({
         className="admin-button"
       >
         圖卡
+      </button>
+
+      <button
+        type="button"
+        onClick={() => {
+          handlePrint(item);
+        }}
+        aria-label={`列印${item.name}`}
+        className="admin-button"
+      >
+        列印
       </button>
 
       <button

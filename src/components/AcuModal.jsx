@@ -59,6 +59,13 @@ const ACU_STYLES = `
     padding: 16px 24px;
   }
 
+  .acu-detail .acu-header-actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 10px;
+  }
+
   .acu-detail .acu-eyebrow {
     color: var(--acu-accent);
     font-size: 10px;
@@ -78,7 +85,8 @@ const ACU_STYLES = `
     white-space: nowrap;
   }
 
-  .acu-detail .acu-back {
+  .acu-detail .acu-back,
+  .acu-detail .acu-print {
     display: inline-flex;
     min-height: 42px;
     flex-shrink: 0;
@@ -98,12 +106,14 @@ const ACU_STYLES = `
       border-color 160ms ease;
   }
 
-  .acu-detail .acu-back:hover {
+  .acu-detail .acu-back:hover,
+  .acu-detail .acu-print:hover {
     border-color: var(--acu-accent);
     background: var(--acu-soft);
   }
 
-  .acu-detail .acu-back:focus-visible {
+  .acu-detail .acu-back:focus-visible,
+  .acu-detail .acu-print:focus-visible {
     outline: 2px solid var(--acu-accent);
     outline-offset: 3px;
   }
@@ -404,6 +414,15 @@ const ACU_STYLES = `
       padding: 14px 16px;
     }
 
+    .acu-detail .acu-header-actions {
+      gap: 8px;
+    }
+
+    .acu-detail .acu-back,
+    .acu-detail .acu-print {
+      padding: 9px 11px;
+    }
+
     .acu-detail .acu-layout {
       gap: 18px;
       padding: 20px 12px 40px;
@@ -435,7 +454,8 @@ const ACU_STYLES = `
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .acu-detail .acu-back {
+    .acu-detail .acu-back,
+    .acu-detail .acu-print {
       transition: none;
     }
   }
@@ -638,6 +658,7 @@ function DetailSection({
 export default function AcuModal({
   item,
   onClose,
+  onPrint,
   backLabel = '返回列表',
 }) {
   if (!item) return null;
@@ -703,6 +724,12 @@ export default function AcuModal({
     }
   };
 
+  const handlePrint = () => {
+    if (typeof onPrint === 'function') {
+      onPrint();
+    }
+  };
+
   return (
     <div className="acu-detail">
       <style>{ACU_STYLES}</style>
@@ -719,27 +746,39 @@ export default function AcuModal({
             </h1>
           </div>
 
-          <button
-            type="button"
-            onClick={handleClose}
-            className="acu-back"
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              width="16"
-              height="16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M19 12H5M11 6l-6 6 6 6" />
-            </svg>
+          <div className="acu-header-actions">
+            {typeof onPrint === 'function' && (
+              <button
+                type="button"
+                onClick={handlePrint}
+                className="acu-print"
+              >
+                列印
+              </button>
+            )}
 
-            {backLabel}
-          </button>
+            <button
+              type="button"
+              onClick={handleClose}
+              className="acu-back"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M19 12H5M11 6l-6 6 6 6" />
+              </svg>
+
+              {backLabel}
+            </button>
+          </div>
         </div>
       </header>
 

@@ -65,6 +65,13 @@ const FORMULA_STYLES = `
     padding: 16px 24px;
   }
 
+  .formula-detail .formula-header-actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 10px;
+  }
+
   .formula-detail .formula-eyebrow {
     color: var(--formula-accent);
     font-size: 10px;
@@ -84,7 +91,8 @@ const FORMULA_STYLES = `
     white-space: nowrap;
   }
 
-  .formula-detail .formula-back {
+  .formula-detail .formula-back,
+  .formula-detail .formula-print {
     display: inline-flex;
     min-height: 42px;
     flex-shrink: 0;
@@ -104,12 +112,14 @@ const FORMULA_STYLES = `
       border-color 160ms ease;
   }
 
-  .formula-detail .formula-back:hover {
+  .formula-detail .formula-back:hover,
+  .formula-detail .formula-print:hover {
     border-color: var(--formula-accent);
     background: var(--formula-soft);
   }
 
-  .formula-detail .formula-back:focus-visible {
+  .formula-detail .formula-back:focus-visible,
+  .formula-detail .formula-print:focus-visible {
     outline: 2px solid var(--formula-accent);
     outline-offset: 3px;
   }
@@ -437,6 +447,15 @@ const FORMULA_STYLES = `
       padding: 14px 16px;
     }
 
+    .formula-detail .formula-header-actions {
+      gap: 8px;
+    }
+
+    .formula-detail .formula-back,
+    .formula-detail .formula-print {
+      padding: 9px 11px;
+    }
+
     .formula-detail .formula-layout {
       gap: 18px;
       padding: 20px 12px 40px;
@@ -468,7 +487,8 @@ const FORMULA_STYLES = `
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .formula-detail .formula-back {
+    .formula-detail .formula-back,
+    .formula-detail .formula-print {
       transition: none;
     }
   }
@@ -703,6 +723,7 @@ function DetailSection({
 export default function FormulaModal({
   item,
   onClose,
+  onPrint,
   backLabel = '返回列表',
 }) {
   if (!item) return null;
@@ -710,6 +731,12 @@ export default function FormulaModal({
   const handleClose = () => {
     if (typeof onClose === 'function') {
       onClose();
+    }
+  };
+
+  const handlePrint = () => {
+    if (typeof onPrint === 'function') {
+      onPrint();
     }
   };
 
@@ -802,27 +829,39 @@ export default function FormulaModal({
             </h1>
           </div>
 
-          <button
-            type="button"
-            onClick={handleClose}
-            className="formula-back"
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              width="16"
-              height="16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M19 12H5M11 6l-6 6 6 6" />
-            </svg>
+          <div className="formula-header-actions">
+            {typeof onPrint === 'function' && (
+              <button
+                type="button"
+                onClick={handlePrint}
+                className="formula-print"
+              >
+                列印
+              </button>
+            )}
 
-            {backLabel}
-          </button>
+            <button
+              type="button"
+              onClick={handleClose}
+              className="formula-back"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M19 12H5M11 6l-6 6 6 6" />
+              </svg>
+
+              {backLabel}
+            </button>
+          </div>
         </div>
       </header>
 

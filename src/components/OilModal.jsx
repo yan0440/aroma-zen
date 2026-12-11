@@ -69,6 +69,13 @@ const OIL_STYLES = `
     min-width: 0;
   }
 
+  .oil-detail .oil-header-actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 10px;
+  }
+
   .oil-detail .oil-eyebrow {
     margin: 0;
     color: var(--oil-accent);
@@ -89,7 +96,8 @@ const OIL_STYLES = `
     white-space: nowrap;
   }
 
-  .oil-detail .oil-back {
+  .oil-detail .oil-back,
+  .oil-detail .oil-print {
     display: inline-flex;
     min-height: 42px;
     flex-shrink: 0;
@@ -109,12 +117,14 @@ const OIL_STYLES = `
       border-color 160ms ease;
   }
 
-  .oil-detail .oil-back:hover {
+  .oil-detail .oil-back:hover,
+  .oil-detail .oil-print:hover {
     border-color: var(--oil-accent);
     background: var(--oil-soft);
   }
 
-  .oil-detail .oil-back:focus-visible {
+  .oil-detail .oil-back:focus-visible,
+  .oil-detail .oil-print:focus-visible {
     outline: 2px solid var(--oil-accent);
     outline-offset: 3px;
   }
@@ -410,6 +420,15 @@ const OIL_STYLES = `
       padding: 14px 16px;
     }
 
+    .oil-detail .oil-header-actions {
+      gap: 8px;
+    }
+
+    .oil-detail .oil-back,
+    .oil-detail .oil-print {
+      padding: 9px 11px;
+    }
+
     .oil-detail .oil-layout {
       gap: 18px;
       padding: 20px 12px 40px;
@@ -445,7 +464,8 @@ const OIL_STYLES = `
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .oil-detail .oil-back {
+    .oil-detail .oil-back,
+    .oil-detail .oil-print {
       transition: none;
     }
   }
@@ -649,6 +669,7 @@ function DetailSection({
 export default function OilModal({
   item,
   onClose,
+  onPrint,
   backLabel = '返回列表',
 }) {
   if (!item) return null;
@@ -748,6 +769,12 @@ export default function OilModal({
     }
   };
 
+  const handlePrint = () => {
+    if (typeof onPrint === 'function') {
+      onPrint();
+    }
+  };
+
   return (
     <div className="oil-detail">
       <style>{OIL_STYLES}</style>
@@ -764,27 +791,39 @@ export default function OilModal({
             </h1>
           </div>
 
-          <button
-            type="button"
-            onClick={handleClose}
-            className="oil-back"
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              width="16"
-              height="16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M19 12H5M11 6l-6 6 6 6" />
-            </svg>
+          <div className="oil-header-actions">
+            {typeof onPrint === 'function' && (
+              <button
+                type="button"
+                onClick={handlePrint}
+                className="oil-print"
+              >
+                列印
+              </button>
+            )}
 
-            {backLabel}
-          </button>
+            <button
+              type="button"
+              onClick={handleClose}
+              className="oil-back"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M19 12H5M11 6l-6 6 6 6" />
+              </svg>
+
+              {backLabel}
+            </button>
+          </div>
         </div>
       </header>
 
