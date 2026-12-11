@@ -5,6 +5,7 @@ import React, {
   useEffect,
   useMemo,
   useCallback,
+  useRef,
 } from 'react';
 
 import './styles/appearance.css';
@@ -120,7 +121,34 @@ const MODAL_COMPONENTS = {
 
 const getAcuCode = (item) =>
   String(item?.acuTable?.code || item?.code || '').trim();
+function printWithTitle(name) {
+  const originalTitle = document.title;
 
+  const safeName = String(name || '')
+    .replace(/[\\/:*?"<>|]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (safeName) {
+    document.title = safeName;
+  }
+
+  let restored = false;
+
+  const restore = () => {
+    if (restored) return;
+
+    restored = true;
+    document.title = originalTitle;
+    window.removeEventListener('afterprint', restore);
+  };
+
+  window.addEventListener('afterprint', restore);
+
+  window.print();
+
+  setTimeout(restore, 500);
+}
 export default function App() {
   const {
     appearance,
@@ -152,6 +180,12 @@ export default function App() {
   const [atlasOpen, setAtlasOpen] = useState(null);
   const [isAdminMode, setIsAdminMode] = useState(false);
   const [adminAction, setAdminAction] = useState(null);
+    const printNameRef = useRef('');
+
+  printNameRef.current =
+    adminAction?.type === 'view'
+      ? adminAction.item?.name || ''
+      : activeItem?.name || '';
   const [sessionNotice, setSessionNotice] = useState('');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
@@ -462,20 +496,41 @@ export default function App() {
     setPrintRequest((previous) => previous + 1);
   }, []);
 
-  useEffect(() => {
+    useEffect(() => {
     if (!printRequest) return undefined;
 
     const clear = () => setPrintOptions(null);
 
     window.addEventListener('afterprint', clear);
 
-    const timer = setTimeout(() => window.print(), 150);
+    const timer = setTimeout(
+      () => printWithTitle(printNameRef.current),
+      150
+    );
 
     return () => {
       clearTimeout(timer);
       window.removeEventListener('afterprint', clear);
     };
   }, [printRequest]);
+
+  useEffect(() => {
+    if (!printItem) return undefined;
+
+    const clear = () => setPrintItem(null);
+
+    window.addEventListener('afterprint', clear);
+
+    const timer = setTimeout(
+      () => printWithTitle(printItem.name),
+      150
+    );
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('afterprint', clear);
+    };
+  }, [printItem]);
 
   useEffect(() => {
     if (!printItem) return undefined;

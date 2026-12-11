@@ -320,7 +320,7 @@ function getTags(item) {
     });
   });
 
-    return Array.from(
+  return Array.from(
     new Set([item?.category, ...tags].filter(Boolean))
   );
 }
@@ -338,7 +338,8 @@ function buildFallback(item) {
 
 export default function PrintTemplate({ item, options }) {
   if (!item || typeof document === 'undefined') return null;
-    const tags = getTags(item);
+
+  const tags = getTags(item);
 
   const templateKey = TEMPLATE_ALIASES[item.category] || item.category;
   const template = TEMPLATES[templateKey];
@@ -391,7 +392,7 @@ export default function PrintTemplate({ item, options }) {
     <div id="print-root">
       <h1 className="print-title">{item.name}</h1>
 
-            {tags.length > 0 && (
+      {tags.length > 0 && (
         <div className="print-tags">
           {tags.map((tag) => (
             <span key={tag} className="print-tag">

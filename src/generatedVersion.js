@@ -1,8 +1,8 @@
-export const APP_VERSION = "v2026-12-11-17-32-25";
+export const APP_VERSION = "v2026-12-11-18-07-04";
 
 export const APP_RELEASE = {
-  "version": "v2026-12-11-17-32-25",
-  "publishedAt": "2026-12-11T17:32:25.271Z",
+  "version": "v2026-12-11-18-07-04",
+  "publishedAt": "2026-12-11T18:07:04.328Z",
   "title": "列印功能全面升級",
   "changes": [
     "新增列印功能：精油、穴道、中藥、方劑、書籍與名詞材料的詳細頁，都可以直接列印成整齊的版面",
