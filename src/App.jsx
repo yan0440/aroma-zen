@@ -14,7 +14,9 @@ import PrintTemplate from './components/PrintTemplate';
 import {
   collection,
   deleteDoc,
+  disableNetwork,
   doc,
+  enableNetwork,
   getDocs,
 } from 'firebase/firestore';
 
@@ -122,13 +124,19 @@ const MODAL_COMPONENTS = {
 const getAcuCode = (item) =>
   String(item?.acuTable?.code || item?.code || '').trim();
 
-function printWithTitle(name) {
+async function printWithTitle(name) {
   const originalTitle = document.title;
 
   const safeName = String(name || '')
     .replace(/[\\/:*?"<>|]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+
+  try {
+    await disableNetwork(db);
+  } catch (error) {
+    console.error(error);
+  }
 
   if (safeName) {
     document.title = safeName;
@@ -144,21 +152,20 @@ function printWithTitle(name) {
     restored = true;
     document.title = originalTitle;
 
+    enableNetwork(db).catch((error) => console.error(error));
+
     window.removeEventListener('afterprint', handleAfterPrint);
     clearTimeout(afterPrintTimer);
     clearTimeout(fallbackTimer);
   };
 
-  // 手機瀏覽器會在列印後才讀取標題，所以要多等幾秒再還原
   function handleAfterPrint() {
     afterPrintTimer = setTimeout(restore, 3000);
   }
 
   window.addEventListener('afterprint', handleAfterPrint);
-
-  // 保險：即使 afterprint 沒有觸發，30 秒後也會還原標題
   fallbackTimer = setTimeout(restore, 30000);
-window.alert('即將開啟列印');
+
   window.print();
 }
 
