@@ -121,6 +121,7 @@ const MODAL_COMPONENTS = {
 
 const getAcuCode = (item) =>
   String(item?.acuTable?.code || item?.code || '').trim();
+
 function printWithTitle(name) {
   const originalTitle = document.title;
 
@@ -129,26 +130,38 @@ function printWithTitle(name) {
     .replace(/\s+/g, ' ')
     .trim();
 
-      if (safeName) {
+  if (safeName) {
     document.title = safeName;
   }
 
   let restored = false;
+  let afterPrintTimer = null;
+  let fallbackTimer = null;
 
   const restore = () => {
     if (restored) return;
 
     restored = true;
     document.title = originalTitle;
-    window.removeEventListener('afterprint', restore);
+
+    window.removeEventListener('afterprint', handleAfterPrint);
+    clearTimeout(afterPrintTimer);
+    clearTimeout(fallbackTimer);
   };
 
-  window.addEventListener('afterprint', restore);
+  // 手機瀏覽器會在列印後才讀取標題，所以要多等幾秒再還原
+  function handleAfterPrint() {
+    afterPrintTimer = setTimeout(restore, 3000);
+  }
+
+  window.addEventListener('afterprint', handleAfterPrint);
+
+  // 保險：即使 afterprint 沒有觸發，30 秒後也會還原標題
+  fallbackTimer = setTimeout(restore, 30000);
 
   window.print();
-
-  setTimeout(restore, 500);
 }
+
 export default function App() {
   const {
     appearance,
@@ -180,12 +193,13 @@ export default function App() {
   const [atlasOpen, setAtlasOpen] = useState(null);
   const [isAdminMode, setIsAdminMode] = useState(false);
   const [adminAction, setAdminAction] = useState(null);
-    const printNameRef = useRef('');
+  const printNameRef = useRef('');
 
   printNameRef.current =
     adminAction?.type === 'view'
       ? adminAction.item?.name || ''
       : activeItem?.name || '';
+
   const [sessionNotice, setSessionNotice] = useState('');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
@@ -496,7 +510,7 @@ export default function App() {
     setPrintRequest((previous) => previous + 1);
   }, []);
 
-    useEffect(() => {
+  useEffect(() => {
     if (!printRequest) return undefined;
 
     const clear = () => setPrintOptions(null);
@@ -531,8 +545,6 @@ export default function App() {
       window.removeEventListener('afterprint', clear);
     };
   }, [printItem]);
-
-  
 
   const handleAdminDelete = useCallback(async (item) => {
     if (!item) return;
@@ -1041,9 +1053,7 @@ export default function App() {
       </nav>
 
       <div className="mx-auto max-w-6xl px-5 pb-24 md:px-8">
-        
-
-                <div className="flex items-center justify-between gap-4 pb-6 pt-10 text-[14px]">
+        <div className="flex items-center justify-between gap-4 pb-6 pt-10 text-[14px]">
           <p
             className="font-medium"
             style={{
@@ -1060,7 +1070,7 @@ export default function App() {
 
           <div className="flex shrink-0 items-center gap-3">
             {selectedCategory === '穴道' && (
-                            <button
+              <button
                 type="button"
                 onClick={() => setAtlasOpen({ code: '' })}
                 className="appearance-button -my-2.5 px-4 py-2 text-[13px]"
