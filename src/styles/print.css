@@ -4,7 +4,7 @@
 
 @page {
   size: A4;
-  margin: 14mm 12mm 18mm 20mm;
+  margin: 14mm 12mm 13mm 20mm;
 
   @bottom-center {
     content: counter(page) " / " counter(pages);
