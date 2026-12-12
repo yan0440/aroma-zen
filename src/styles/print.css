@@ -34,12 +34,18 @@
     display: none !important;
   }
 
-  #print-root {
+    #print-root {
     display: block !important;
     color: #000;
     background: #fff;
     font-size: 11pt;
     line-height: 1.7;
+    font-family:
+      "PingFang TC",
+      "Microsoft JhengHei",
+      "Noto Sans TC",
+      "Noto Sans CJK TC",
+      sans-serif;
   }
 
   .print-title {
