@@ -158,7 +158,7 @@ function printWithTitle(name) {
 
   // 保險：即使 afterprint 沒有觸發，30 秒後也會還原標題
   fallbackTimer = setTimeout(restore, 30000);
-
+window.alert('即將開啟列印');
   window.print();
 }
 
