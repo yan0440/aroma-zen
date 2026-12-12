@@ -129,8 +129,8 @@ function printWithTitle(name) {
     .replace(/\s+/g, ' ')
     .trim();
 
-    if (safeName) {
-    document.title = `${safeName} 本草與芳香數位百科`;
+      if (safeName) {
+    document.title = safeName;
   }
 
   let restored = false;

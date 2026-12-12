@@ -512,8 +512,15 @@ export default function PrintTemplate({ item, options }) {
         <table className="print-meta">
           <tbody>
             {metaRows.map((row) => (
-              <tr key={row.label}>
-                <th>{row.label}</th>
+                            <tr key={row.label}>
+                <th
+                  style={{
+                    textAlign: 'center',
+                    verticalAlign: 'middle',
+                  }}
+                >
+                  {row.label}
+                </th>
                 <td>{row.text}</td>
               </tr>
             ))}
@@ -576,8 +583,15 @@ export default function PrintTemplate({ item, options }) {
                 >
                   <tbody>
                     {block.rows.map((row, rowIndex) => (
-                      <tr key={rowIndex}>
-                        <th>{row.left}</th>
+                                            <tr key={rowIndex}>
+                        <th
+                          style={{
+                            textAlign: 'center',
+                            verticalAlign: 'middle',
+                          }}
+                        >
+                          {row.left}
+                        </th>
                         <td style={{ whiteSpace: 'pre-wrap' }}>
                           {row.right}
                         </td>

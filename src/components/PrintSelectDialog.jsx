@@ -58,8 +58,40 @@ const DIALOG_STYLES = `
     padding: 10px 14px;
   }
 
+  .psd-row-wrap {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .psd-toggle {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    place-items: center;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--app-muted, #657565);
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .psd-toggle:hover {
+    background: var(--app-surface-soft, #f0f3eb);
+    color: var(--app-text, #283c32);
+  }
+
+  .psd-toggle-spacer {
+    width: 28px;
+    flex-shrink: 0;
+  }
+
   .psd-row {
     display: flex;
+    min-width: 0;
+    flex: 1;
     align-items: center;
     gap: 8px;
     border-radius: 10px;
@@ -152,13 +184,35 @@ function collectIds(node, out = []) {
   return out;
 }
 
-function TreeNode({ node, level, selected, onToggle }) {
+function collectParentIds(node, out = []) {
+  if (node.children && node.children.length > 0) {
+    out.push(node.id);
+
+    node.children.forEach((child) =>
+      collectParentIds(child, out)
+    );
+  }
+
+  return out;
+}
+
+function TreeNode({
+  node,
+  level,
+  selected,
+  expanded,
+  onToggle,
+  onToggleExpand,
+}) {
   const checkboxRef = useRef(null);
 
   const ids = collectIds(node);
   const count = ids.filter((id) => selected.has(id)).length;
   const checked = count === ids.length;
   const partial = count > 0 && !checked;
+
+  const hasChildren = (node.children || []).length > 0;
+  const isOpen = hasChildren && expanded.has(node.id);
 
   useEffect(() => {
     if (checkboxRef.current) {
@@ -168,33 +222,52 @@ function TreeNode({ node, level, selected, onToggle }) {
 
   return (
     <div>
-      <label
-        className="psd-row"
-        style={{ paddingLeft: 8 + Math.min(level, 5) * 18 }}
+      <div
+        className="psd-row-wrap"
+        style={{ paddingLeft: Math.min(level, 5) * 18 }}
       >
-        <input
-          ref={checkboxRef}
-          type="checkbox"
-          checked={checked}
-          onChange={() => onToggle(ids, checked)}
-        />
-
-        {node.badge && (
-          <span className="psd-badge">{node.badge}</span>
+        {hasChildren ? (
+          <button
+            type="button"
+            className="psd-toggle"
+            aria-expanded={isOpen}
+            aria-label={isOpen ? '收合章節' : '展開章節'}
+            onClick={() => onToggleExpand(node.id)}
+          >
+            {isOpen ? '▾' : '▸'}
+          </button>
+        ) : (
+          <span className="psd-toggle-spacer" aria-hidden="true" />
         )}
 
-        <span className="psd-label">{node.label}</span>
-      </label>
+        <label className="psd-row">
+          <input
+            ref={checkboxRef}
+            type="checkbox"
+            checked={checked}
+            onChange={() => onToggle(ids, checked)}
+          />
 
-      {(node.children || []).map((child) => (
-        <TreeNode
-          key={child.id}
-          node={child}
-          level={level + 1}
-          selected={selected}
-          onToggle={onToggle}
-        />
-      ))}
+          {node.badge && (
+            <span className="psd-badge">{node.badge}</span>
+          )}
+
+          <span className="psd-label">{node.label}</span>
+        </label>
+      </div>
+
+      {isOpen &&
+        node.children.map((child) => (
+          <TreeNode
+            key={child.id}
+            node={child}
+            level={level + 1}
+            selected={selected}
+            expanded={expanded}
+            onToggle={onToggle}
+            onToggleExpand={onToggleExpand}
+          />
+        ))}
     </div>
   );
 }
@@ -210,7 +283,13 @@ export default function PrintSelectDialog({
     [nodes]
   );
 
+  const parentIds = useMemo(
+    () => nodes.flatMap((node) => collectParentIds(node)),
+    [nodes]
+  );
+
   const [selected, setSelected] = useState(() => new Set());
+  const [expanded, setExpanded] = useState(() => new Set());
 
   useEffect(() => {
     const handleKey = (event) => {
@@ -235,6 +314,20 @@ export default function PrintSelectDialog({
           next.add(id);
         }
       });
+
+      return next;
+    });
+  };
+
+  const handleToggleExpand = (id) => {
+    setExpanded((previous) => {
+      const next = new Set(previous);
+
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
 
       return next;
     });
@@ -287,6 +380,26 @@ export default function PrintSelectDialog({
           >
             全不選
           </button>
+
+          {parentIds.length > 0 && (
+            <>
+              <button
+                type="button"
+                className="psd-btn"
+                onClick={() => setExpanded(new Set(parentIds))}
+              >
+                全部展開
+              </button>
+
+              <button
+                type="button"
+                className="psd-btn"
+                onClick={() => setExpanded(new Set())}
+              >
+                全部收合
+              </button>
+            </>
+          )}
         </div>
 
         <div className="psd-list">
@@ -299,7 +412,9 @@ export default function PrintSelectDialog({
                 node={node}
                 level={0}
                 selected={selected}
+                expanded={expanded}
                 onToggle={handleToggle}
+                onToggleExpand={handleToggleExpand}
               />
             ))
           )}
