@@ -30,6 +30,8 @@ const TEMPLATES = {
       ['身體療效', 'oilDetails.bodyEffect'],
       ['皮膚療效', 'oilDetails.skinEffect'],
       ['體質適用', 'oilDetails.constitution'],
+      ['西醫角度', 'WesternMedicine'],
+      ['中醫角度', 'ChineseMedicine'],
       ['適合調和的精油', 'oilDetails.blendingOils'],
       ['精油配方', 'oilDetails.formulas'],
       ['按摩基底油', 'oilDetails.carrierOils'],

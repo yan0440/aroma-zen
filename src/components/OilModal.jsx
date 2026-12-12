@@ -960,6 +960,18 @@ export default function OilModal({
             />
 
             <DetailSection
+              title="西醫角度"
+              value={getValue('WesternMedicine')}
+              inset
+            />
+
+            <DetailSection
+              title="中醫角度"
+              value={getValue('ChineseMedicine')}
+              inset
+            />
+
+            <DetailSection
               title="適合調和的精油"
               value={getValue('blendingOils')}
             />
