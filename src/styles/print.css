@@ -2,15 +2,30 @@
   display: none;
 }
 
-@media print {
-  @page {
-    size: A4;
-    margin: 16mm;
+@page {
+  size: A4;
+  margin: 14mm 14mm 18mm;
+
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    font-size: 9pt;
+    color: #666;
   }
 
+
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    font-size: 9pt;
+    color: #666;
+  }
+}
+
+@media print {
   html,
   body {
     height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
     overflow: visible !important;
     background: #fff !important;
   }
@@ -23,13 +38,14 @@
     display: block !important;
     color: #000;
     background: #fff;
-    font-size: 12pt;
+    font-size: 11pt;
     line-height: 1.7;
   }
 
   .print-title {
     font-size: 22pt;
-    margin: 0 0 4pt;
+    margin: 0 0 6pt;
+    line-height: 1.4;
   }
 
   .print-category {
@@ -40,7 +56,7 @@
   .print-meta {
     width: 100%;
     border-collapse: collapse;
-    margin-bottom: 14pt;
+    margin: 8pt 0 14pt;
   }
 
   .print-meta th {
@@ -55,25 +71,29 @@
   .print-meta td {
     padding: 3pt 0;
     border-bottom: 1px solid #ddd;
+    vertical-align: top;
+  }
+
+  .print-meta tr {
+    break-inside: avoid;
   }
 
   .print-section {
-    margin-bottom: 12pt;
-    break-inside: avoid;
+    margin-bottom: 4pt;
   }
 
   .print-section h2 {
     font-size: 13pt;
-    margin: 0 0 3pt;
+    margin: 0 0 4pt;
     border-bottom: 1px solid #999;
+    break-after: avoid;
   }
 
   .print-section p {
     margin: 0;
-    white-space: pre-wrap;
   }
 
-    .print-tags {
+  .print-tags {
     display: flex;
     flex-wrap: wrap;
     gap: 6pt;
@@ -92,10 +112,11 @@
     font-size: 14pt;
     margin: 18pt 0 8pt;
     border-bottom: 1px solid #999;
+    break-after: avoid;
   }
 
   .print-knowledge {
-    margin-bottom: 10pt;
+    margin-bottom: 4pt;
   }
 
   .print-knowledge-title {
@@ -113,8 +134,12 @@
   }
 
   .print-knowledge-text {
-    margin: 0 0 6pt;
-    white-space: pre-wrap;
+    margin: 0 0 4pt;
+  }
+
+  .print-warning {
+    font-size: 10.5pt;
+    background: #f7f7f7;
   }
 
   .print-footer {

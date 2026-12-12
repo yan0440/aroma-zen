@@ -79,7 +79,7 @@ ${category || ''}
 - 簡介描述 → description
 - 核心標籤 → tag
 - 別名 → alias
-- 外文名 → englishName
+- 英文名稱 → englishName
 - 拉丁學名 → latin
 - 來源 → source
 - 功效 → effect

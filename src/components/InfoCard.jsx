@@ -36,7 +36,7 @@ export default function InfoCard({ item = {}, onClick }) {
   ].filter(Boolean);
 
   const isOil = item.category === '精油';
-  const englishName = firstValue(item, ['englishName', 'english', '英文名', '英文名稱']);
+  const englishName = firstValue(item, ['englishName', '英文名稱']);
   const indications = firstValue(item, ['indications', 'effect', '主治', '主治功效', '功效']);
   const subtitle = englishName || item.acuTable?.code || '';
   const summary = firstValue(item, ['description', 'effect', 'indications']) || '暫無描述';
@@ -66,7 +66,7 @@ export default function InfoCard({ item = {}, onClick }) {
 
       {isOil ? (
         <div className="space-y-3">
-          <InfoRow label="英文名" value={englishName} />
+          <InfoRow label="英文名稱" value={englishName} />
           <InfoRow label="主治" value={indications} />
           <InfoRow label="簡介" value={item.description} />
         </div>

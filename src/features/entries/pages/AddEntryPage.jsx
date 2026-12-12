@@ -398,9 +398,45 @@ export default function AddEntryPage({
 
               {formData.category === '書籍' && <div className="min-h-0 h-[calc(100dvh-5rem)] w-full overflow-hidden pl-1 pr-1"><BookStructureEditor formData={formData} setFormData={setFormData} labelClass={labelClass} inputClass={inputClass} addNode={addNode} lastNodeId={lastNodeId} scrollContainerRef={contentRef} disabled={isViewOnly || isSaving} isViewOnly={isViewOnly || isSaving} /></div>}
 
-              {formData.category === '其他' && <div className="space-y-6"><div className="grid grid-cols-1 gap-4 md:grid-cols-2">{renderField('🗂️ 類型', 'type')}{renderField('🏷️ 別名', 'alias')}{renderField('🌐 英文名稱', 'englishName')}</div>{renderField('📖 詳細介紹', 'knowledgeDetails.introduction', '輸入這個名詞或材料的完整介紹', true)}<div className="rounded-2xl border border-[#E5E0D8]/60 bg-[#FBF9F6] p-5"><h3 className="mb-4 text-base font-bold text-[#3A4F3F]">📚 內容</h3><KnowledgeStructureEditor formData={formData} setFormData={setFormData} labelClass={labelClass} inputClass={inputClass} disabled={isViewOnly || isSaving} isViewOnly={isViewOnly || isSaving} /></div></div>}
+              {formData.category === '其他' && <div className="space-y-6"><div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {renderField('🗂️ 類型', 'type')}
+                {renderField('🏷️ 別名', 'alias')}
+                {renderField('🌐 英文名稱', 'englishName')}
+                </div>
+                {renderField('📖 詳細介紹', 'knowledgeDetails.introduction', '輸入這個名詞或材料的完整介紹', true)}
+                <div className="rounded-2xl border border-[#E5E0D8]/60 bg-[#FBF9F6] p-5"><h3 className="mb-4 text-base font-bold text-[#3A4F3F]">📚 內容</h3><KnowledgeStructureEditor formData={formData} setFormData={setFormData} labelClass={labelClass} inputClass={inputClass} disabled={isViewOnly || isSaving} isViewOnly={isViewOnly || isSaving} /></div></div>}
 
-              {formData.category === '精油' && <div className="grid grid-cols-1 gap-8"><div className="col-span-1 grid grid-cols-1 gap-4 rounded-2xl border border-[#E5E0D8]/50 bg-white p-5 md:col-span-2 md:grid-cols-2"><span className="col-span-1 mb-1 border-b border-[#E5E0D8] pb-1.5 text-sm font-bold text-[#3A4F3F] md:col-span-2">📊 基本屬性資料</span><div className="col-span-1 md:col-span-2"><label className={labelClass}>適用體質與化學屬性標籤</label><div className="flex gap-2"><input disabled={isViewOnly || isSaving} placeholder="體質標籤" value={formData.constitutionTag} className={inputClass} onChange={(event) => setFormData((previous) => ({ ...previous, constitutionTag: event.target.value }))} /><input disabled={isViewOnly || isSaving} placeholder="化學屬性標籤" value={formData.chemicalTag} className={inputClass} onChange={(event) => setFormData((previous) => ({ ...previous, chemicalTag: event.target.value }))} /></div></div><div className="col-span-1 grid grid-cols-1 gap-4 md:col-span-2 md:grid-cols-2">{renderField('🏷️ 別名', 'alias')}{renderField('🌿 植物種類／萃取部位', 'typePart')}{renderField('🧪 萃取方法', 'method')}{renderField('🌐 外文名', 'englishName')}{renderField('🧬 拉丁學名', 'latin')}{renderField('🌳 科名', 'family')}{renderField('👅 性味', 'nature')}{renderField('☯️ 五行／陰陽屬性', 'property')}{renderField('🎯 歸經', 'meridian')}{renderField('🩹 主治', 'indications')}{renderField('🎵 類比音符', 'noteAnalogy')}{renderField('🪐 主宰星球', 'planet')}{renderField('🌍 重要產地', 'origin')}</div></div><div className="col-span-1 grid grid-cols-1 gap-4 md:col-span-2 md:grid-cols-2">{renderField('🔍 氣味', 'oilDetails.scent', '', true)}{renderField('✨ 外觀描述', 'oilDetails.appearance', '', true)}{renderField('📜 應用歷史與相關神話', 'oilDetails.historyMyth', '', true)}{renderField('🔬 化學結構', 'oilDetails.chemistry', '', true)}{renderField('⚖️ 屬性補充', 'oilDetails.attribute', '', true)}{renderField('⚠️ 注意事項', 'oilDetails.caution', '', true)}{renderField('🧠 心靈療效', 'oilDetails.mindEffect', '', true)}{renderField('🧍 身體療效', 'oilDetails.bodyEffect', '', true)}{renderField('💪 皮膚療效', 'oilDetails.skinEffect', '', true)}{renderField('🧬 體質適用', 'oilDetails.constitution', '', true)}{renderField('🔗 適合調和的精油', 'oilDetails.blendingOils', '', true)}{renderField('🧪 精油配方', 'oilDetails.formulas', '', true)}{renderField('🧴 按摩基底油', 'oilDetails.carrierOils', '', true)}{renderField('🚀 使用方法', 'oilDetails.usage', '', true)}</div></div>}
+              {formData.category === '精油' && <div className="grid grid-cols-1 gap-8"><div className="col-span-1 grid grid-cols-1 gap-4 rounded-2xl border border-[#E5E0D8]/50 bg-white p-5 md:col-span-2 md:grid-cols-2"><span className="col-span-1 mb-1 border-b border-[#E5E0D8] pb-1.5 text-sm font-bold text-[#3A4F3F] md:col-span-2">📊 基本屬性資料</span><div className="col-span-1 md:col-span-2"><label className=
+              {labelClass}>適用體質與化學屬性標籤</label><div className="flex gap-2"><input disabled={isViewOnly || isSaving} placeholder="體質標籤" value={formData.constitutionTag} className={inputClass} onChange={(event) => setFormData((previous) => ({ ...previous, constitutionTag: event.target.value }))} /><input disabled={isViewOnly || isSaving} placeholder="化學屬性標籤" value={formData.chemicalTag} className={inputClass} onChange={(event) => setFormData((previous) => ({ ...previous, chemicalTag: event.target.value }))} /></div></div><div className="col-span-1 grid grid-cols-1 gap-4 md:col-span-2 md:grid-cols-2">
+              {renderField('🏷️ 別名', 'alias')}
+              {renderField('🌿 植物種類／萃取部位', 'typePart')}
+              {renderField('🧪 萃取方法', 'method')}
+              {renderField('🌐 英文名稱', 'englishName')}
+              {renderField('🧬 拉丁學名', 'latin')}
+              {renderField('🌳 科名', 'family')}
+              {renderField('👅 性味', 'nature')}
+              {renderField('☯️ 五行／陰陽屬性', 'property')}
+              {renderField('🎯 歸經', 'meridian')}
+              {renderField('🧘‍♀️ 脈輪', 'chakra')}
+              {renderField('🩹 主治', 'indications')}
+              {renderField('🎵 類比音符', 'noteAnalogy')}
+              {renderField('🪐 主宰星球', 'planet')}
+              {renderField('🌍 重要產地', 'origin')}
+              </div></div><div className="col-span-1 grid grid-cols-1 gap-4 md:col-span-2 md:grid-cols-2">
+              {renderField('🔍 氣味', 'oilDetails.scent', '', true)}
+              {renderField('✨ 外觀描述', 'oilDetails.appearance', '', true)}
+              {renderField('📜 應用歷史與相關神話', 'oilDetails.historyMyth', '', true)}
+              {renderField('🔬 化學結構', 'oilDetails.chemistry', '', true)}
+              {renderField('⚖️ 屬性補充', 'oilDetails.attribute', '', true)}
+              {renderField('⚠️ 注意事項', 'oilDetails.caution', '', true)}
+              {renderField('🧠 心靈療效', 'oilDetails.mindEffect', '', true)}
+              {renderField('🧍 身體療效', 'oilDetails.bodyEffect', '', true)}
+              {renderField('💪 皮膚療效', 'oilDetails.skinEffect', '', true)}
+              {renderField('🧬 體質適用', 'oilDetails.constitution', '', true)}
+              {renderField('🔗 適合調和的精油', 'oilDetails.blendingOils', '', true)}
+              {renderField('🧪 精油配方', 'oilDetails.formulas', '', true)}
+              {renderField('🧴 按摩基底油', 'oilDetails.carrierOils', '', true)}
+              {renderField('🚀 使用方法', 'oilDetails.usage', '', true)}</div></div>}
 
               {formData.category === '穴道' && <div className="space-y-4"><div className="grid grid-cols-1 gap-4 md:grid-cols-3">{renderField('🌐 英文名稱', 'englishName')}{renderField('🆔 國際代碼', 'acuTable.code')}{renderField('🎯 經絡', 'acuTable.meridian')}</div>{renderField('🏷️ 別名', 'acuTable.alias')}{renderField('主治', 'acuDetails.indications', '', true)}{renderField('🗂️ 類別', 'acuDetails.type', '', true)}{renderField('釋名', 'acuDetails.nameExpl', '', true)}{renderField('📍 位置', 'acuDetails.location', '', true)}{renderField('解剖', 'acuDetails.anatomy', '', true)}{renderField('操作', 'acuDetails.operation', '', true)}{renderField('古代功效', 'acuDetails.effectAncient', '', true)}{renderField('現代功效', 'acuDetails.effectModern', '', true)}{renderField('配穴', 'acuDetails.matchingPoints', '', true)}</div>}
 

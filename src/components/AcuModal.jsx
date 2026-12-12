@@ -670,8 +670,6 @@ export default function AcuModal({
 
   const englishName = firstText(
     item.englishName,
-    item.english,
-    item['英文名'],
     item['英文名稱']
   );
 

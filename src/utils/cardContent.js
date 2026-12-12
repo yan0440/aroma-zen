@@ -171,12 +171,24 @@ export const getCardContent = (item = {}) => {
       });
     }
   } else {
+        if (kind === 'oil') {
+      addTag('精油');
+    }
+
     splitTagText([
       item.tags,
       item.tag,
       item.type,
-      item.constitutionTag,
-      item.chemicalTag,
+      firstText(item, [
+        'constitutionTag',
+        'oilDetails.constitutionTag',
+        'oilTable.constitutionTag',
+      ]),
+      firstText(item, [
+        'chemicalTag',
+        'oilDetails.chemicalTag',
+        'oilTable.chemicalTag',
+      ]),
     ]).forEach((text) => addTag(text));
 
     if (kind === 'oil') {

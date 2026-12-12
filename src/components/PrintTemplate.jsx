@@ -4,7 +4,7 @@ const TEMPLATES = {
   精油: {
     meta: [
       ['別名', 'alias'],
-      ['外文名', 'englishName'],
+      ['英文名稱', 'englishName'],
       ['拉丁學名', 'latin'],
       ['科名', 'family'],
       ['植物種類／萃取部位', 'typePart'],
@@ -12,12 +12,14 @@ const TEMPLATES = {
       ['性味', 'nature'],
       ['五行／陰陽屬性', 'property'],
       ['歸經', 'meridian'],
+      ['脈輪', 'chakra'],
       ['主治', 'indications'],
       ['類比音符', 'noteAnalogy'],
       ['主宰星球', 'planet'],
       ['重要產地', 'origin'],
     ],
     sections: [
+      ['簡介', 'description'],
       ['氣味', 'oilDetails.scent'],
       ['外觀描述', 'oilDetails.appearance'],
       ['應用歷史與相關神話', 'oilDetails.historyMyth'],
@@ -43,6 +45,7 @@ const TEMPLATES = {
       ['英文名稱', 'englishName'],
     ],
     sections: [
+      ['簡介', 'description'],
       ['主治', 'acuDetails.indications'],
       ['類別', 'acuDetails.type'],
       ['釋名', 'acuDetails.nameExpl'],
@@ -64,6 +67,7 @@ const TEMPLATES = {
       ['歸經', 'meridian'],
     ],
     sections: [
+      ['簡介', 'description'],
       ['品種來源', 'source'],
       ['性狀', 'traits'],
       ['功效', 'effect'],
@@ -87,6 +91,7 @@ const TEMPLATES = {
       ['功效', 'effect'],
     ],
     sections: [
+      ['簡介', 'description'],
       ['製法用量', 'preparation'],
       ['主治', 'indications'],
       ['文獻別錄', 'literature'],
@@ -152,6 +157,23 @@ function getByPath(object, path) {
           : current[key],
       object
     );
+}
+
+function getField(item, path) {
+  const direct = getByPath(item, path);
+
+  if (direct !== undefined && direct !== null && direct !== '') {
+    return direct;
+  }
+
+  if (!path.includes('.')) {
+    return (
+      getByPath(item, `oilDetails.${path}`) ??
+      getByPath(item, `oilTable.${path}`)
+    );
+  }
+
+  return direct;
 }
 
 function toText(value) {
@@ -325,6 +347,47 @@ function getTags(item) {
   );
 }
 
+function PrintText({ text, className }) {
+  const lines = String(text || '')
+    .replace(/\r\n?/g, '\n')
+    .split('\n')
+    .map((line) => line.replace(/[ \t\u3000]+/g, ' ').trim())
+    .filter(Boolean);
+
+  return (
+    <div className={className}>
+      {lines.map((line, index) => {
+        const match = line.match(
+          /^(\d+[.、．)]|[一二三四五六七八九十百]+[、.．]|●|・)\s*(.*)$/
+        );
+
+        const rowStyle = {
+          marginTop: index === 0 ? 0 : '5pt',
+          whiteSpace: 'normal',
+        };
+
+        if (match) {
+          return (
+            <div
+              key={index}
+              style={{ ...rowStyle, display: 'flex', gap: '6pt' }}
+            >
+              <span style={{ flexShrink: 0 }}>{match[1]}</span>
+              <span style={{ flex: 1 }}>{match[2]}</span>
+            </div>
+          );
+        }
+
+        return (
+          <div key={index} style={rowStyle}>
+            {line}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function buildFallback(item) {
   const rows = Object.entries(item)
     .filter(
@@ -340,6 +403,10 @@ export default function PrintTemplate({ item, options }) {
   if (!item || typeof document === 'undefined') return null;
 
   const tags = getTags(item);
+
+  const englishName =
+    toText(getField(item, 'englishName')) ||
+    toText(getField(item, 'english'));
 
   const templateKey = TEMPLATE_ALIASES[item.category] || item.category;
   const template = TEMPLATES[templateKey];
@@ -361,9 +428,10 @@ export default function PrintTemplate({ item, options }) {
   }
 
   const metaRows = config.meta
+    .filter(([, path]) => path !== 'englishName')
     .map(([label, path]) => ({
       label,
-      text: toText(getByPath(item, path)),
+      text: toText(getField(item, path)),
     }))
     .filter((row) => row.text);
 
@@ -371,10 +439,22 @@ export default function PrintTemplate({ item, options }) {
     list
       .map(([label, path]) => ({
         label,
-        text: longText(getByPath(item, path)),
+        text: longText(getField(item, path)),
       }))
       .filter((row) => row.text);
+  const showWarning = templateKey === '中藥' || templateKey === '方劑';
+      const now = new Date();
+  const printDate = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
+  const printTime = `${String(now.getHours()).padStart(2, '0')}:${String(
+    now.getMinutes()
+  ).padStart(2, '0')}`;
 
+    const chapterLabel = (chapter) =>
+    `${
+      chapter.type && chapter.type !== '內文' ? `${chapter.type} ` : ''
+    }${chapter.title || ''}`.trim();
+
+  
   const sectionRows = readRows(config.sections);
   const tailRows = readRows(config.tail);
 
@@ -390,7 +470,33 @@ export default function PrintTemplate({ item, options }) {
 
   return createPortal(
     <div id="print-root">
-      <h1 className="print-title">{item.name}</h1>
+            <div
+        className="print-stamp"
+        style={{
+          marginBottom: '8pt',
+          fontSize: '9pt',
+          color: '#666',
+          textAlign: 'right',
+        }}
+      >
+                {printDate} {printTime} 印製
+      </div>
+      <h1 className="print-title">
+        {item.name}
+        {englishName && (
+          <span
+            style={{
+              marginLeft: '10pt',
+              fontFamily: '"Times New Roman", Times, serif',
+              fontSize: '1em',
+              fontWeight: 400,
+              letterSpacing: 'normal',
+            }}
+          >
+            {englishName}
+          </span>
+        )}
+      </h1>
 
       {tags.length > 0 && (
         <div className="print-tags">
@@ -416,18 +522,18 @@ export default function PrintTemplate({ item, options }) {
       )}
 
       {sectionRows.map((row) => (
-        <section key={row.label} className="print-section">
+        <section
+          key={row.label}
+          className="print-section"
+          style={{ marginTop: '12pt' }}
+        >
           <h2>{row.label}</h2>
-          <p>{row.text}</p>
+          <PrintText text={row.text} />
         </section>
       ))}
 
-      {templateKey === '書籍' && bookChapters && (
+                  {templateKey === '書籍' && bookChapters && (
         <>
-          {bookChapters.length > 0 && (
-            <h2 className="print-group-title">內容</h2>
-          )}
-
           {bookChapters.map((chapter) => (
             <section
               key={chapter.id}
@@ -436,36 +542,30 @@ export default function PrintTemplate({ item, options }) {
                 marginLeft: `${Math.min(chapter.level || 0, 4) * 12}pt`,
               }}
             >
-              <h3 className="print-knowledge-title">
-                {chapter.type && chapter.type !== '內文'
-                  ? `${chapter.type} `
-                  : ''}
-                {chapter.title}
-              </h3>
+              <h2 className="print-group-title">
+                {chapterLabel(chapter) || '內容'}
+              </h2>
 
               {chapter.text && (
-                <p className="print-knowledge-text">
-                  {chapter.text}
-                </p>
+                <PrintText
+                  className="print-knowledge-text"
+                  text={chapter.text}
+                />
               )}
             </section>
           ))}
         </>
       )}
 
-      {knowledge.length > 0 && (
-        <h2 className="print-group-title">內容架構</h2>
-      )}
-
-      {knowledge.map((section) => (
+            {knowledge.map((section) => (
         <section
           key={section.key}
           className="print-knowledge"
-          style={{ marginLeft: `${Math.min(section.level, 4) * 12}pt` }}
+          style={{
+            marginLeft: `${Math.min(section.level, 4) * 12}pt`,
+          }}
         >
-          <h3 className="print-knowledge-title">
-            {section.number} {section.title}
-          </h3>
+          <h2 className="print-group-title">{section.title}</h2>
 
           {section.blocks.map((block, index) => {
             if (block.type === 'table') {
@@ -500,32 +600,54 @@ export default function PrintTemplate({ item, options }) {
             }
 
             return (
-              <p
+              <PrintText
                 key={`${section.key}-b${index}`}
                 className="print-knowledge-text"
-              >
-                {block.text}
-              </p>
+                text={block.text}
+              />
             );
           })}
         </section>
       ))}
 
       {tailRows.map((row) => (
-        <section key={row.label} className="print-section">
+        <section
+          key={row.label}
+          className="print-section"
+          style={{ marginTop: '12pt' }}
+        >
           <h2>{row.label}</h2>
-          <p>{row.text}</p>
+          <PrintText text={row.text} />
         </section>
       ))}
 
       {config.fallbackRows.map(([label, text]) => (
-        <section key={label} className="print-section">
+        <section
+          key={label}
+          className="print-section"
+          style={{ marginTop: '12pt' }}
+        >
           <h2>{label}</h2>
-          <p>{text}</p>
+          <PrintText text={text} />
         </section>
       ))}
-
-      <footer className="print-footer">本草與芳香數位百科</footer>
+      {showWarning && (
+        <section
+          className="print-warning"
+          style={{
+            marginTop: '16pt',
+            border: '1px solid #999',
+            borderRadius: '4pt',
+            padding: '8pt 10pt',
+            breakInside: 'avoid',
+            pageBreakInside: 'avoid',
+          }}
+        >
+          <strong>⚠️ 重要提醒：</strong>
+          本資料庫的內容僅供學術參考，不作商業用途。有病請尋求合法的醫師，非專業人士請勿擅自處方服藥。
+        </section>
+      )}
+                  <footer className="print-footer">本草與芳香數位百科</footer>
     </div>,
     document.body
   );

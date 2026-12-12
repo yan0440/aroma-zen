@@ -129,8 +129,8 @@ function printWithTitle(name) {
     .replace(/\s+/g, ' ')
     .trim();
 
-  if (safeName) {
-    document.title = safeName;
+    if (safeName) {
+    document.title = `${safeName} 本草與芳香數位百科`;
   }
 
   let restored = false;
@@ -532,20 +532,7 @@ export default function App() {
     };
   }, [printItem]);
 
-  useEffect(() => {
-    if (!printItem) return undefined;
-
-    const clear = () => setPrintItem(null);
-
-    window.addEventListener('afterprint', clear);
-
-    const timer = setTimeout(() => window.print(), 150);
-
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener('afterprint', clear);
-    };
-  }, [printItem]);
+  
 
   const handleAdminDelete = useCallback(async (item) => {
     if (!item) return;

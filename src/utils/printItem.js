@@ -43,7 +43,7 @@ export function handlePrintItem(item) {
     精油: [
       ['核心標籤', 'tag'],
       ['簡介描述', 'description'],
-      ['外文名', 'englishName'],
+      ['英文名稱', 'englishName'],
       ['適用體質與化學屬性標籤', 'constitutionTag'],
       ['化學屬性標籤', 'chemicalTag'],
       ['別名', 'alias'],

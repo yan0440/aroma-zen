@@ -497,6 +497,13 @@ function firstText(...values) {
   );
 }
 
+function splitTagText(value) {
+  return asText(value)
+    .split(/[、,，;；/／\n]+/)
+    .map((tag) => tag.trim())
+    .filter(Boolean);
+}
+
 function renderInline(text) {
   return asText(text)
     .split(/(\*\*.*?\*\*|==.*?==|《.*?》|【.*?】)/g)
@@ -682,8 +689,6 @@ export default function OilModal({
 
   const englishName = firstText(
     item.englishName,
-    item.english,
-    item['英文名'],
     item['英文名稱']
   );
 
@@ -705,6 +710,12 @@ export default function OilModal({
 
   const constitutionTag = getValue('constitutionTag');
   const chemicalTag = getValue('chemicalTag');
+    const tagList = Array.from(
+    new Set([
+      ...splitTagText(constitutionTag),
+      ...splitTagText(chemicalTag),
+    ])
+  );
 
   const description = firstText(
     item.description,
@@ -744,6 +755,10 @@ export default function OilModal({
     {
       label: '歸經',
       value: getValue('meridian'),
+    },
+    {
+      label: '脈輪',
+      value: getValue('chakra'),
     },
     {
       label: '主治',
@@ -831,23 +846,15 @@ export default function OilModal({
         <div className="oil-layout">
           <aside className="oil-panel oil-overview">
             <div className="oil-identity">
-              <div className="oil-tags">
-                <span className="oil-tag">
-                  {item.category || '精油'}
-                </span>
-
-                {constitutionTag && (
-                  <span className="oil-tag">
-                    {constitutionTag} 體質
-                  </span>
-                )}
-
-                {chemicalTag && (
-                  <span className="oil-tag">
-                    {chemicalTag} 屬性
-                  </span>
-                )}
-              </div>
+                                          {tagList.length > 0 && (
+                <div className="oil-tags">
+                  {tagList.map((tag) => (
+                    <span key={tag} className="oil-tag">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              )}
 
               <h2
                 className="oil-name"
