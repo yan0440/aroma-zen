@@ -48,18 +48,19 @@ const DATA_CARD_STYLES = `
     outline-offset: 4px;
   }
 
-  .app-data-card .card-decoration {
+    .app-data-card .card-decoration {
     position: absolute;
-    inset: 0 0 auto;
+    inset: 0;
     z-index: 0;
-    height: 128px;
     pointer-events: none;
-    background: linear-gradient(
-      150deg,
+    background: radial-gradient(
+      110% 75% at 0% 0%,
       var(--card-selected) 0%,
-      transparent 75%
+      color-mix(in srgb, var(--card-selected) 55%, transparent) 35%,
+      color-mix(in srgb, var(--card-selected) 18%, transparent) 65%,
+      transparent 100%
     );
-    opacity: 0.55;
+    opacity: 0.7;
   }
 
   .app-data-card .card-sprig {

@@ -130,18 +130,19 @@ const OTHER_VIEW_STYLES = `
     outline-offset: 4px;
   }
 
-  .other-view .entry-decoration {
+    .other-view .entry-decoration {
     position: absolute;
-    inset: 0 0 auto;
+    inset: 0;
     z-index: 0;
-    height: 112px;
     pointer-events: none;
-    background: linear-gradient(
-      150deg,
+    background: radial-gradient(
+      110% 75% at 0% 0%,
       var(--view-selected) 0%,
-      transparent 75%
+      color-mix(in srgb, var(--view-selected) 55%, transparent) 35%,
+      color-mix(in srgb, var(--view-selected) 18%, transparent) 65%,
+      transparent 100%
     );
-    opacity: 0.55;
+    opacity: 0.7;
   }
 
   .other-view .entry-content {
