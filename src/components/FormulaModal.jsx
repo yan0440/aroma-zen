@@ -369,6 +369,8 @@ const FORMULA_STYLES = `
   }
 
   .formula-detail .formula-inset {
+
+  
     border: 1px solid var(--formula-border);
     border-radius: 16px;
     padding: 18px 20px;
@@ -419,6 +421,7 @@ const FORMULA_STYLES = `
 
   .formula-detail .formula-alert {
     margin-top: 28px;
+    margin-bottom: 22px;
     border: 1px solid rgba(155, 44, 44, 0.22);
     border-radius: 16px;
     background: var(--formula-danger-bg);

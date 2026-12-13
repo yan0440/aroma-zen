@@ -4,7 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "concurrently -k --raw \"vite --logLevel warn\" \"node scripts/tunnel.mjs\"",
+    "dev:local": "vite",
     "generate:version": "node scripts/generate-version.mjs",
     "build": "npm run generate:version && vite build",
     "preview": "vite preview"
@@ -23,6 +24,7 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.3",
     "autoprefixer": "^10.5.2",
+    "concurrently": "^10.1.0",
     "eslint": "^10.6.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.3",

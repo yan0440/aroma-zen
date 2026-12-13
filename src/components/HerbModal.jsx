@@ -366,6 +366,10 @@ const HERB_STYLES = `
   }
 
   .herb-detail .herb-inset {
+   margin-top: 24px;
+
+   margin-bottom: 22px;
+    padding: 16px;
     border: 1px solid var(--herb-border);
     border-radius: 16px;
     padding: 18px 20px;
@@ -374,6 +378,7 @@ const HERB_STYLES = `
 
   .herb-detail .herb-alert {
     margin-top: 28px;
+    margin-bottom: 28px;
     border: 1px solid rgba(155, 44, 44, 0.22);
     border-radius: 16px;
     background: var(--herb-danger-bg);
