@@ -1,8 +1,8 @@
-export const APP_VERSION = "v2026-12-13-07-57-53";
+export const APP_VERSION = "v2026-12-13-09-45-55";
 
 export const APP_RELEASE = {
-  "version": "v2026-12-13-07-57-53",
-  "publishedAt": "2026-12-13T07:57:53.279Z",
+  "version": "v2026-12-13-09-45-55",
+  "publishedAt": "2026-12-13T09:45:55.523Z",
   "title": "列印排版升級與精油標籤優化",
   "changes": [
     "列印版面全面改版：標題旁顯示英文名稱，項目編號與內容、段落之間加大間距，並自動去除多餘空白與空行",
