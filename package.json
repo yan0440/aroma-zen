@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "concurrently -k --raw \"vite --logLevel warn\" \"node scripts/tunnel.mjs\"",
+    "dev": "concurrently -k --raw \"vite --strictPort\" \"node scripts/tunnel.mjs\"",
     "dev:local": "vite",
     "generate:version": "node scripts/generate-version.mjs",
     "build": "npm run generate:version && vite build",

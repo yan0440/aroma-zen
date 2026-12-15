@@ -1,4 +1,5 @@
 import React from 'react';
+import OilChemistryCharts from './OilChemistryCharts';
 
 const TITLE_FONT = {
   fontFamily:
@@ -916,17 +917,30 @@ export default function OilModal({
               inset
             />
 
-            <div className="oil-effects">
+                        <div className="oil-effects">
               <DetailSection
                 title="化學結構"
                 value={getValue('chemistry')}
               />
+
 
               <DetailSection
                 title="屬性補充"
                 value={getValue('attribute')}
               />
             </div>
+                        <OilChemistryCharts
+              chemistryText={getValue('chemistry')}
+              chemistryData={
+                oilDetails.chemistryData ??
+                oilTable.chemistryData ??
+                item.chemistryData
+              }
+              chemicalTag={chemicalTag}
+              meridian={getValue('meridian')}
+              constitution={`${constitutionTag} ${getValue('constitution')}`}
+            />
+
 
             {getValue('caution') && (
               <DetailSection

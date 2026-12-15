@@ -1,4 +1,6 @@
+import React from 'react';
 import { createPortal } from 'react-dom';
+import { OilChartsForPrint } from './OilChemistryCharts';
 
 const TEMPLATES = {
   精油: {
@@ -460,6 +462,38 @@ export default function PrintTemplate({ item, options }) {
   const sectionRows = readRows(config.sections);
   const tailRows = readRows(config.tail);
 
+    const isOil = templateKey === '精油';
+
+  const chartProps = isOil
+    ? {
+        chemistryText: longText(
+          getField(item, 'oilDetails.chemistry')
+        ),
+        chemistryData:
+          item.oilDetails?.chemistryData ??
+          item.oilTable?.chemistryData ??
+          item.chemistryData,
+        chemicalTag: getField(item, 'chemicalTag'),
+        meridian: toText(getField(item, 'meridian')),
+        constitution: `${toText(
+          getField(item, 'constitutionTag')
+        )} ${toText(getField(item, 'oilDetails.constitution'))}`,
+      }
+    : null;
+
+  const hasChemistryRow = sectionRows.some(
+    (row) => row.label === '化學結構'
+  );
+
+  const chartBlock = isOil ? (
+    <section
+      className="print-section"
+      style={{ marginTop: '12pt' }}
+    >
+      <OilChartsForPrint {...chartProps} />
+    </section>
+  ) : null;
+
   let knowledge = config.knowledgePath
     ? flattenKnowledge(getByPath(item, config.knowledgePath))
     : [];
@@ -530,16 +564,21 @@ export default function PrintTemplate({ item, options }) {
         </table>
       )}
 
-      {sectionRows.map((row) => (
-        <section
-          key={row.label}
-          className="print-section"
-          style={{ marginTop: '12pt' }}
-        >
-          <h2>{row.label}</h2>
-          <PrintText text={row.text} />
-        </section>
+            {sectionRows.map((row) => (
+        <React.Fragment key={row.label}>
+          <section
+            className="print-section"
+            style={{ marginTop: '12pt' }}
+          >
+            <h2>{row.label}</h2>
+            <PrintText text={row.text} />
+          </section>
+
+          {isOil && row.label === '化學結構' && chartBlock}
+        </React.Fragment>
       ))}
+
+      {isOil && !hasChemistryRow && chartBlock}
 
                   {templateKey === '書籍' && bookChapters && (
         <>
