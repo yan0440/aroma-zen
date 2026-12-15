@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 
 const TRI = [
   { id: '酸', x: 287, y: 112, r: 13, c: '#6a1f8a' },
@@ -48,7 +48,10 @@ const CLASS_MAP = {
   倍半萜烯: { tri: '倍半萜烯', petal: '倍半萜烯' },
   雙萜烯: { tri: '雙萜烯' },
   單萜烯: { tri: '單萜烯', petal: '單萜烯' },
+  萜烯: { tri: '單萜烯', petal: '單萜烯' },
+  萜烴: { tri: '單萜烯', petal: '單萜烯' },
   單萜醇: { tri: '單萜醇', petal: '單萜醇' },
+  醇: { tri: '單萜醇', petal: '單萜醇' },
   倍半萜醇: { tri: '倍半萜醇', petal: '倍半萜醇' },
   雙萜醇: { tri: '雙醇' },
   雙醇: { tri: '雙醇' },
@@ -62,25 +65,65 @@ const CLASS_MAP = {
   酮: { tri: '酮', petal: '單萜酮' },
   酚: { tri: '酚', petal: '酚' },
   醚: { tri: '醚', petal: '醚' },
+  芳香醚: { tri: '醚', petal: '醚' },
   酯: { tri: '酯', petal: '酯' },
   苯基酯: { tri: '酯', petal: '苯基酯' },
   內酯: { tri: '內酯', petal: '內酯' },
   香豆素: { tri: '香豆素', petal: '香豆素' },
   酸: { tri: '酸' },
   氧化物: { tri: '氧化物', petal: '氧化物' },
+  單萜氧化物: { tri: '氧化物', petal: '氧化物' },
+  倍半萜氧化物: { tri: '氧化物', petal: '氧化物' },
   氧化物SOL: { tri: '氧化物SOL' },
   含氮分子: { tri: '含氮分子' },
   含硫分子: { tri: '含硫分子' },
 };
 
-const NAMES = Object.keys(CLASS_MAP).sort(
-  (a, b) => b.length - a.length
-);
+const GROUP_COLORS = {
+  烴類: '#3d5f2d',
+  酚類: '#cc3a1e',
+  酮類: '#1f2577',
+  氧化物類: '#7fc4e0',
+  醇類: '#dda013',
+  醛類: '#d6d321',
+  醚類: '#2a7f9a',
+  酯類: '#4db748',
+  內酯類: '#4a55b8',
+  酸類: '#6a1f8a',
+  香豆素類: '#1f8f66',
+  其他: '#b9bdb5',
+};
+
+const PALETTE = [
+  '#5b8a72', '#c47f5a', '#7a6aa8', '#b3a24a',
+  '#4f8fb0', '#a8566f', '#8a9a5b',
+];
+
+const INFER_GROUP = [
+  [/內酯$/, '內酯類'],
+  [/氧化物$/, '氧化物類'],
+  [/酯$/, '酯類'],
+  [/醇$/, '醇類'],
+  [/酚$/, '酚類'],
+  [/酮$/, '酮類'],
+  [/醛$/, '醛類'],
+  [/醚$/, '醚類'],
+  [/酸$/, '酸類'],
+  [/(烯|烴)$/, '烴類'],
+];
 
 const CHART_OPTIONS = [
   { id: 'donut', label: '圓餅圖', caption: '各化學類別占比' },
-  { id: 'triangle', label: '金字塔圖', caption: '圓越大，代表該類成分比例越高' },
-  { id: 'lotus', label: '蓮花圖', caption: '外層為化學類別，中層為歸經，內層為體質' },
+  {
+    id: 'triangle',
+    label: '金字塔圖',
+    caption: '圓越大，代表該類成分比例越高',
+  },
+  {
+    id: 'lotus',
+    label: '蓮花圖',
+    caption: '外層為化學類別，中層為歸經，內層為體質',
+  },
 ];
 
 const PRINT_KEY = 'oil-chart-print';
@@ -122,57 +165,287 @@ function asString(value) {
   return '';
 }
 
-function parseChemistry({ data, text, tags }) {
-  const found = new Map();
+function fmt(value) {
+  if (value == null || value === '') return '';
 
-  const add = (name, pct) => {
-    const prev = found.get(name);
+  return String(Number(Number(value).toFixed(2)));
+}
 
-    if (pct == null) {
-      found.set(name, prev ?? null);
-    } else {
-      found.set(name, (prev || 0) + pct);
+function round2(value) {
+  return Math.round(value * 100) / 100;
+}
+
+function toNumber(value) {
+  const num = parseFloat(value);
+
+  return Number.isFinite(num) ? num : null;
+}
+
+function isGroupName(name) {
+  return Object.prototype.hasOwnProperty.call(GROUP_COLORS, name);
+}
+
+function inferGroup(name) {
+  const hit = INFER_GROUP.find(([re]) => re.test(name));
+
+  return hit ? hit[1] : null;
+}
+
+function preprocessLines(text) {
+  const raw = String(text)
+    .replace(/％/g, '%')
+    .replace(/帖/g, '萜')
+    .split(/\r?\n/);
+
+  const out = [];
+
+  raw.forEach((line) => {
+    const t = line.replace(/\u3000/g, ' ').trim();
+
+    if (!t) return;
+    if (/^[-+−–•・·*>]+$/.test(t)) return;
+
+    const onlyNumber = /^\d+(?:\.\d+)?\s*%?$/.test(t);
+    const prevHasNumber =
+      out.length > 0 && /\d\s*%?$/.test(out[out.length - 1]);
+
+    if (onlyNumber && out.length > 0 && !prevHasNumber) {
+      out[out.length - 1] += ` ${t}`;
+      return;
     }
-  };
+
+    out.push(t);
+  });
+
+  return out;
+}
+
+function parseLine(line) {
+  const cleaned = line.replace(/^[\s\-+−–•・·*>]+/, '');
+
+  let match = cleaned.match(/(\d+(?:\.\d+)?)\s*%?\s*$/);
+  let pct;
+  let namePart;
+
+  if (match) {
+    pct = parseFloat(match[1]);
+    namePart = cleaned.slice(0, match.index);
+  } else {
+    match = cleaned.match(/(\d+(?:\.\d+)?)\s*%/);
+
+    if (!match) return null;
+
+    pct = parseFloat(match[1]);
+    namePart =
+      cleaned.slice(0, match.index) +
+      cleaned.slice(match.index + match[0].length);
+  }
+
+  const name = namePart
+    .split(/[—–:：]/)[0]
+    .replace(/\s+/g, '');
+
+  if (!name) return null;
+
+  return { name, pct };
+}
+
+function extractPairs(text) {
+  const pairs = [];
+  const re = /([^\d、,，;；\s—–:：]+?)\s*(\d+(?:\.\d+)?)\s*%/g;
+  let match;
+
+  while ((match = re.exec(text)) !== null) {
+    const name = match[1].replace(/^[-+−•・·*>]+/, '');
+
+    if (name) pairs.push({ name, pct: parseFloat(match[2]) });
+  }
+
+  return pairs;
+}
+
+function groupsFromText(text) {
+  const groups = [];
+  let current = null;
+
+  preprocessLines(text).forEach((line) => {
+    const dashIndex = line.search(/[—–:：]/);
+
+    if (dashIndex > 0) {
+      const head = line
+        .slice(0, dashIndex)
+        .replace(/^[\s\-+−–•・·*>]+/, '');
+
+      const rest = line
+        .slice(dashIndex)
+        .replace(/^[—–:：\s]+/, '');
+
+      const headName = head
+        .replace(/\d+(?:\.\d+)?\s*%?/g, '')
+        .replace(/\s+/g, '');
+
+      const headMatch = head.match(/(\d+(?:\.\d+)?)\s*%?/);
+      const headPct = headMatch ? parseFloat(headMatch[1]) : null;
+
+      const items = rest
+        .split(/[、,，;；]/)
+        .map((item) => item.trim())
+        .filter(Boolean);
+
+      const withNum = items.filter((item) => /\d\s*%/.test(item));
+      const tailMatch = rest.match(/(\d+(?:\.\d+)?)\s*%?\s*$/);
+
+      if (
+        withNum.length >= 2 ||
+        (withNum.length === 1 && items.length === 1)
+      ) {
+        const children = extractPairs(rest);
+        const sum = children.reduce((t, c) => t + c.pct, 0);
+
+        groups.push({
+          name: headName,
+          pct: headPct ?? round2(sum),
+          children,
+        });
+
+        current = null;
+        return;
+      }
+
+      if (withNum.length === 1 || tailMatch) {
+        const pct =
+          withNum.length === 1
+            ? parseFloat(withNum[0].match(/(\d+(?:\.\d+)?)\s*%/)[1])
+            : parseFloat(tailMatch[1]);
+
+        groups.push({ name: headName, pct, children: [] });
+        current = null;
+        return;
+      }
+
+      if (headPct != null) {
+        const group = { name: headName, pct: headPct, children: [] };
+
+        groups.push(group);
+        current = isGroupName(headName) ? group : null;
+      }
+
+      return;
+    }
+
+    const pairs = extractPairs(line);
+
+    if (pairs.length >= 2) {
+      const inferred = inferGroup(pairs[0].name);
+      const sum = pairs.reduce((t, p) => t + p.pct, 0);
+
+      if (inferred) {
+        let group = groups.find((entry) => entry.name === inferred);
+
+        if (!group) {
+          group = { name: inferred, pct: 0, children: [] };
+          groups.push(group);
+        }
+
+        group.children.push(...pairs);
+        group.pct = round2((group.pct || 0) + sum);
+      } else {
+        pairs.forEach((pair) =>
+          groups.push({ name: pair.name, pct: pair.pct, children: [] })
+        );
+      }
+
+      current = null;
+      return;
+    }
+
+    const parsed = parseLine(line);
+
+    if (!parsed) return;
+
+    const { name, pct } = parsed;
+    const isGroup = isGroupName(name);
+
+    if (
+      isGroup &&
+      current &&
+      current.name === name &&
+      current.children.length === 0
+    ) {
+      current.children.push({ name, pct });
+      return;
+    }
+
+    if (isGroup) {
+      current = { name, pct, children: [] };
+      groups.push(current);
+      return;
+    }
+
+    if (current) {
+      current.children.push({ name, pct });
+      return;
+    }
+
+    groups.push({ name, pct, children: [] });
+  });
+
+  return groups;
+}
+
+function groupsFromData(data) {
+  if (Array.isArray(data)) {
+    return data
+      .map((entry) => ({
+        name: String(entry?.name ?? '').replace(/\s+/g, ''),
+        pct: toNumber(entry?.value ?? entry?.pct),
+        children: (Array.isArray(entry?.children)
+          ? entry.children
+          : []
+        ).map((child) => ({
+          name: String(child?.name ?? '').replace(/\s+/g, ''),
+          pct: toNumber(child?.value ?? child?.pct),
+        })),
+      }))
+      .filter((group) => group.name);
+  }
 
   if (data && typeof data === 'object') {
-    Object.entries(data).forEach(([key, value]) => {
-      const name = normalizeName(key);
-      const num = parseFloat(value);
-
-      if (CLASS_MAP[name]) {
-        add(name, Number.isFinite(num) ? num : null);
-      }
-    });
+    return Object.entries(data).map(([key, value]) => ({
+      name: String(key).replace(/\s+/g, ''),
+      pct: toNumber(value),
+      children: [],
+    }));
   }
 
-  if (found.size === 0 && text) {
-    let rest = String(text)
-      .replace(/％/g, '%')
-      .replace(/帖/g, '萜');
+  return [];
+}
 
-    NAMES.forEach((name) => {
-      const re = new RegExp(
-        `${name}類?[^\\d\\n%]{0,3}(\\d+(?:\\.\\d+)?)\\s*%`,
-        'g'
-      );
+function finalizeGroups(groups) {
+  const sortByPct = (a, b) => (b.pct ?? -1) - (a.pct ?? -1);
 
-      rest = rest.replace(re, (match, pct) => {
-        add(name, parseFloat(pct));
-        return ' ';
-      });
+  return groups
+    .map((group, index) => {
+      const mapped = CLASS_MAP[normalizeName(group.name)];
+      const triColor = mapped?.tri
+        ? TRI.find((dot) => dot.id === mapped.tri)?.c
+        : null;
+
+      return {
+        ...group,
+        color:
+          GROUP_COLORS[group.name] ||
+          triColor ||
+          PALETTE[index % PALETTE.length],
+        children: [...group.children].sort(sortByPct),
+      };
+    })
+    .sort((a, b) => {
+      if (a.name === '其他') return 1;
+      if (b.name === '其他') return -1;
+
+      return sortByPct(a, b);
     });
-  }
-
-  if (found.size === 0) {
-    tags.forEach((tag) => {
-      const name = normalizeName(tag);
-
-      if (CLASS_MAP[name]) add(name, null);
-    });
-  }
-
-  return found;
 }
 
 function mergeValue(map, key, pct) {
@@ -190,38 +463,67 @@ function mergeValue(map, key, pct) {
   }
 }
 
-function buildChartData({
-  chemistryText,
-  chemistryData,
-  chemicalTag,
-}) {
-  const tags = asString(chemicalTag)
-    .split(/[、,，;；/／\n]+/)
-    .map((tag) => tag.trim())
-    .filter(Boolean);
+function buildChartData({ chemistryText, chemistryData, chemicalTag }) {
+  let groups = groupsFromData(chemistryData);
 
-  const found = parseChemistry({
-    data: chemistryData,
-    text: asString(chemistryText),
-    tags,
-  });
+  if (groups.length === 0 && chemistryText) {
+    groups = groupsFromText(asString(chemistryText));
+  }
+
+  if (groups.length === 0) {
+    groups = asString(chemicalTag)
+      .split(/[、,，;；/／\n]+/)
+      .map((tag) => tag.trim())
+      .filter((tag) => CLASS_MAP[normalizeName(tag)])
+      .map((tag) => ({ name: tag, pct: null, children: [] }));
+  }
+
+  groups = finalizeGroups(groups);
 
   const triValues = new Map();
   const petalValues = new Map();
 
-  found.forEach((pct, name) => {
-    const mapping = CLASS_MAP[name];
+  groups.forEach((group) => {
+    const leaves =
+      group.children.length > 0
+        ? group.children
+        : [{ name: group.name, pct: group.pct }];
 
-    if (mapping.tri) mergeValue(triValues, mapping.tri, pct);
-    if (mapping.petal) mergeValue(petalValues, mapping.petal, pct);
+    leaves.forEach((leaf) => {
+      let mapping = CLASS_MAP[normalizeName(leaf.name)];
+
+      if (
+        !mapping &&
+        group.children.length > 0 &&
+        !/^(芳香|其他)/.test(leaf.name)
+      ) {
+        mapping = CLASS_MAP[normalizeName(group.name)];
+      }
+
+      if (!mapping) return;
+
+      if (mapping.tri) mergeValue(triValues, mapping.tri, leaf.pct);
+
+      if (mapping.petal) {
+        mergeValue(petalValues, mapping.petal, leaf.pct);
+      }
+    });
   });
 
-  return { found, triValues, petalValues };
+  return { groups, triValues, petalValues };
+}
+
+function useChartData({ chemistryText, chemistryData, chemicalTag }) {
+  return useMemo(
+    () => buildChartData({ chemistryText, chemistryData, chemicalTag }),
+    [chemistryText, chemistryData, chemicalTag]
+  );
 }
 
 function splitLabel(text) {
   if (text.length >= 4) {
     const half = Math.ceil(text.length / 2);
+
     return [text.slice(0, half), text.slice(half)];
   }
 
@@ -248,62 +550,74 @@ function petalPath(a, b, n) {
   ].join(' ');
 }
 
-function roundPct(value) {
-  return Math.round(value * 10) / 10;
+function hasSubItems(group) {
+  return (
+    group.children.length > 0 &&
+    !(
+      group.children.length === 1 &&
+      group.children[0].name === group.name
+    )
+  );
 }
 
-function Donut({ values }) {
-  const entries = TRI.filter((dot) => values.has(dot.id)).map(
-    (dot) => ({
-      id: dot.id,
-      name: TRI_LABEL[dot.id] || dot.id,
-      color: dot.c,
-      pct: values.get(dot.id),
-    })
+function Donut({ groups }) {
+  const [openGroups, setOpenGroups] = useState(() => new Set());
+
+  if (groups.length === 0) {
+    return <p className="oil-chart-empty">尚無化學類別資料</p>;
+  }
+
+  const toggleGroup = (name) => {
+    setOpenGroups((previous) => {
+      const next = new Set(previous);
+
+      if (next.has(name)) next.delete(name);
+      else next.add(name);
+
+      return next;
+    });
+  };
+
+  const equalMode = groups.some((group) => group.pct == null);
+
+  const items = groups.map((group) => ({
+    id: group.name,
+    name: group.name,
+    pct: group.pct,
+    color: group.color,
+    opacity: 1,
+  }));
+
+  const weights = items.map((item) =>
+    equalMode ? 1 : item.pct ?? 0
   );
 
-  if (entries.length === 0) {
-    return (
-      <p className="oil-chart-empty">
-        尚無化學類別資料
-      </p>
-    );
+  const sum = weights.reduce((total, value) => total + value, 0);
+
+  const slices = items.map((item, index) => ({
+    ...item,
+    weight: weights[index],
+  }));
+
+  if (!equalMode && sum < 99.5) {
+    const rest = round2(100 - sum);
+
+    slices.push({
+      id: 'unlabeled',
+      name: '未標示',
+      pct: rest,
+      color: '#d5d8d2',
+      opacity: 1,
+      weight: rest,
+    });
   }
 
-  const equalMode = entries.some((entry) => entry.pct == null);
+  const total = slices.reduce((acc, slice) => acc + slice.weight, 0);
 
-  let slices;
-
-  if (equalMode) {
-    slices = entries.map((entry) => ({
-      ...entry,
-      weight: 1,
-      showPct: false,
-    }));
-  } else {
-    slices = entries
-      .map((entry) => ({
-        ...entry,
-        weight: entry.pct,
-        showPct: true,
-      }))
-      .sort((a, b) => b.weight - a.weight);
-
-    const sum = slices.reduce((total, s) => total + s.weight, 0);
-
-    if (sum < 99.5) {
-      slices.push({
-        id: 'other',
-        name: '其他／未標示',
-        color: '#c9cdc7',
-        pct: 100 - sum,
-        weight: 100 - sum,
-        showPct: true,
-      });
-    }
+  if (total <= 0) {
+    return <p className="oil-chart-empty">尚無化學類別資料</p>;
   }
 
-  const total = slices.reduce((sum, s) => sum + s.weight, 0);
   const cx = 150;
   const cy = 150;
   const radius = 100;
@@ -312,99 +626,199 @@ function Donut({ values }) {
 
   let offset = 0;
 
-  const top = slices[0];
+  const top = slices.reduce(
+    (best, slice) => (slice.weight > best.weight ? slice : best),
+    slices[0]
+  );
 
   return (
     <div className="oil-donut">
-      <svg
-        viewBox="0 0 300 300"
-        role="img"
-        aria-label="化學類別占比圓餅圖"
-        className="oil-chart-svg oil-donut-svg"
-      >
-        <circle
-          cx={cx}
-          cy={cy}
-          r={radius}
-          fill="none"
-          stroke="var(--c-soft)"
-          strokeWidth="46"
-        />
-
-        {slices.map((slice) => {
-          const length = (slice.weight / total) * circumference;
-          const dash = Math.max(length - gap, 0.5);
-          const currentOffset = offset;
-
-          offset += length;
-
-          return (
-            <circle
-              key={slice.id}
-              cx={cx}
-              cy={cy}
-              r={radius}
-              fill="none"
-              stroke={slice.color}
-              strokeWidth="46"
-              strokeDasharray={`${dash} ${circumference}`}
-              strokeDashoffset={-currentOffset}
-              transform={`rotate(-90 ${cx} ${cy})`}
-            />
-          );
-        })}
-
-        <text
-          x={cx}
-          y={equalMode ? cy + 8 : cy - 2}
-          textAnchor="middle"
-          fontSize={equalMode ? 30 : 20}
-          fontWeight="600"
-          fill="var(--c-text)"
+      <div className="oil-donut-body">
+        <svg
+          viewBox="0 0 300 300"
+          role="img"
+          aria-label="化學類別占比圓餅圖"
+          className="oil-chart-svg oil-donut-svg"
         >
-          {equalMode ? `${entries.length} 類` : top.name}
-        </text>
+          <circle
+            cx={cx}
+            cy={cy}
+            r={radius}
+            fill="none"
+            stroke="var(--c-soft)"
+            strokeWidth="46"
+          />
 
-        {!equalMode && (
+          {slices.map((slice) => {
+            const length = (slice.weight / total) * circumference;
+            const dash = Math.max(length - gap, 0.5);
+            const currentOffset = offset;
+
+            offset += length;
+
+            return (
+              <circle
+                key={slice.id}
+                cx={cx}
+                cy={cy}
+                r={radius}
+                fill="none"
+                stroke={slice.color}
+                strokeOpacity={slice.opacity}
+                strokeWidth="46"
+                strokeDasharray={`${dash} ${circumference}`}
+                strokeDashoffset={-currentOffset}
+                transform={`rotate(-90 ${cx} ${cy})`}
+              />
+            );
+          })}
+
           <text
             x={cx}
-            y={cy + 30}
+            y={equalMode ? cy + 8 : cy - 2}
             textAnchor="middle"
-            fontSize="26"
+            fontSize={equalMode ? 30 : 20}
             fontWeight="600"
-            fill="var(--c-accent)"
+            fill="var(--c-text)"
           >
-            {`${roundPct(top.pct)}%`}
+            {equalMode ? `${items.length} 類` : top.name}
           </text>
-        )}
-      </svg>
 
-      <ul className="oil-legend">
-        {slices.map((slice) => (
-          <li key={slice.id} className="oil-legend-item">
-            <span
-              className="oil-legend-swatch"
-              style={{ backgroundColor: slice.color }}
-            />
+          {!equalMode && (
+            <text
+              x={cx}
+              y={cy + 30}
+              textAnchor="middle"
+              fontSize="26"
+              fontWeight="600"
+              fill="var(--c-accent)"
+            >
+              {`${fmt(top.pct)}%`}
+            </text>
+          )}
+        </svg>
 
-            <span className="oil-legend-name">
-              {slice.name}
-            </span>
+        <div className="oil-donut-side">
+          <ul className="oil-legend">
+            {slices.map((slice) => {
+              const group = groups.find(
+                (entry) => entry.name === slice.id
+              );
 
-            {slice.showPct && (
-              <span className="oil-legend-value">
-                {`${roundPct(slice.pct)}%`}
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
+              const subItems =
+                group && hasSubItems(group) ? group.children : [];
 
-      {equalMode && (
-        <p className="oil-chart-note">
-          此精油僅標示化學類別，尚未提供各類比例。
-        </p>
-      )}
+              const expandable = subItems.length > 0;
+              const isOpen = openGroups.has(slice.id);
+
+              return (
+                <React.Fragment key={slice.id}>
+                  <li
+                    className={`oil-legend-item${
+                      expandable ? ' is-expandable' : ''
+                    }`}
+                    role={expandable ? 'button' : undefined}
+                    tabIndex={expandable ? 0 : undefined}
+                    aria-expanded={expandable ? isOpen : undefined}
+                    onClick={
+                      expandable
+                        ? () => toggleGroup(slice.id)
+                        : undefined
+                    }
+                    onKeyDown={
+                      expandable
+                        ? (event) => {
+                            if (
+                              event.key === 'Enter' ||
+                              event.key === ' '
+                            ) {
+                              event.preventDefault();
+                              toggleGroup(slice.id);
+                            }
+                          }
+                        : undefined
+                    }
+                  >
+                    <span
+                      className="oil-legend-swatch"
+                      style={{
+                        backgroundColor: slice.color,
+                        opacity: slice.opacity,
+                      }}
+                    />
+
+                    <span className="oil-legend-name">
+                      {slice.name}
+                    </span>
+
+                    {!equalMode && (
+                      <span className="oil-legend-value">
+                        {`${fmt(slice.pct)}%`}
+                      </span>
+                    )}
+
+                                        <span
+                      className={`oil-legend-chevron${
+                        isOpen ? ' is-open' : ''
+                      }`}
+                      aria-hidden="true"
+                    >
+                      {expandable ? '▸' : ''}
+                    </span>
+                  </li>
+
+                                    {expandable && (
+                    <li
+                      className={`oil-legend-subwrap${
+                        isOpen ? ' is-open' : ''
+                      }`}
+                      aria-hidden={!isOpen}
+                    >
+                      <div className="oil-legend-subinner">
+                        <ul className="oil-legend-sublist">
+                          {subItems.map((child) => (
+                            <li
+                              key={`${slice.id}-${child.name}`}
+                              className="oil-legend-item oil-legend-sub"
+                            >
+                              <span className="oil-legend-name">
+                                {child.name}
+                              </span>
+
+                              {child.pct != null && (
+                                <span className="oil-legend-value">
+                                  {`${fmt(child.pct)}%`}
+                                </span>
+                              )}
+
+                              <span
+                                className="oil-legend-chevron"
+                                aria-hidden="true"
+                              />
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </li>
+                  )}
+                </React.Fragment>
+              );
+            })}
+          </ul>
+
+          {equalMode && (
+            <p className="oil-chart-note">
+              此精油僅標示化學類別，尚未提供各類比例。
+            </p>
+          )}
+
+          {!equalMode && (
+            <p className="oil-chart-note">
+              {`大類合計 ${fmt(round2(sum))}%`}
+            </p>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
@@ -533,6 +947,7 @@ function Triangle({ values }) {
             : 8 + Math.sqrt(Math.min(pct, 100) / 100) * 50
           : dot.r * 0.55;
 
+        const size = Math.max(radius, 4);
         const name = TRI_LABEL[dot.id] || dot.id;
 
         return (
@@ -540,14 +955,14 @@ function Triangle({ values }) {
             <circle
               cx={dot.x}
               cy={dot.y}
-              r={radius}
+              r={size}
               fill={dot.c}
               fillOpacity={has ? 0.92 : 0.16}
             />
 
             <text
               x={dot.x}
-              y={dot.y + radius + 12}
+              y={dot.y + size + 12}
               textAnchor="middle"
               fontSize="11"
               fontWeight={has ? 600 : 400}
@@ -558,7 +973,7 @@ function Triangle({ values }) {
               paintOrder="stroke"
             >
               {name}
-              {has && pct != null ? ` ${roundPct(pct)}%` : ''}
+              {has && pct != null ? ` ${fmt(pct)}%` : ''}
             </text>
           </g>
         );
@@ -577,6 +992,7 @@ function Lotus({ petalValues, meridian, constitution }) {
 
   const organActive = (label) => {
     if (label === '心包') return hasPericardium;
+
     return meridianRest.includes(label);
   };
 
@@ -679,7 +1095,7 @@ function ChartBody({ id, data, meridian, constitution }) {
     );
   }
 
-  return <Donut values={data.triValues} />;
+  return <Donut groups={data.groups} />;
 }
 
 const CHART_STYLES = `
@@ -771,16 +1187,37 @@ const CHART_STYLES = `
     margin: 0 auto;
   }
 
-  .oil-charts-root .oil-donut-svg {
-    max-width: 320px;
+  .oil-charts-root .oil-donut {
+    text-align: left;
+  }
+
+  .oil-charts-root .oil-donut-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 32px;
+  }
+
+  .oil-charts-root .oil-donut-body .oil-donut-svg {
+    flex: 0 0 340px;
+    width: 340px;
+    max-width: 100%;
+    margin: 0;
+  }
+
+  .oil-charts-root .oil-donut-side {
+    flex: 1 1 240px;
+    min-width: 0;
+    max-width: 400px;
+    margin-left: auto;
   }
 
   .oil-charts-root .oil-legend {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: 8px 24px;
-    max-width: 560px;
-    margin: 18px auto 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    margin: 0;
     padding: 0;
     list-style: none;
     text-align: left;
@@ -796,6 +1233,20 @@ const CHART_STYLES = `
     line-height: 1.5;
   }
 
+  .oil-charts-root .oil-legend-item.is-expandable {
+    cursor: pointer;
+  }
+
+  .oil-charts-root .oil-legend-item.is-expandable:hover {
+    background: var(--c-soft);
+  }
+
+  .oil-charts-root .oil-legend-sub {
+    padding-left: 24px;
+    color: var(--c-muted);
+    font-size: 13px;
+  }
+
   .oil-charts-root .oil-legend-swatch {
     width: 14px;
     height: 14px;
@@ -806,13 +1257,62 @@ const CHART_STYLES = `
   .oil-charts-root .oil-legend-name {
     min-width: 0;
     flex: 1;
+    color: inherit;
+  }
+
+  .oil-charts-root .oil-legend-item:not(.oil-legend-sub) .oil-legend-name {
     color: var(--c-text);
+    font-weight: 600;
   }
 
   .oil-charts-root .oil-legend-value {
     color: var(--c-text);
     font-variant-numeric: tabular-nums;
     font-weight: 600;
+  }
+
+  .oil-charts-root .oil-legend-sub .oil-legend-value {
+    color: var(--c-muted);
+    font-weight: 400;
+  }
+
+  .oil-charts-root .oil-legend-chevron {
+    width: 14px;
+    flex-shrink: 0;
+    color: var(--c-muted);
+    font-size: 12px;
+    text-align: center;
+    transition: transform 260ms ease;
+  }
+
+  .oil-charts-root .oil-legend-chevron.is-open {
+    transform: rotate(90deg);
+  }
+
+  .oil-charts-root .oil-legend-subwrap {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-top: -2px;
+    opacity: 0;
+    transition:
+      grid-template-rows 280ms ease,
+      opacity 220ms ease;
+  }
+
+  .oil-charts-root .oil-legend-subwrap.is-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .oil-charts-root .oil-legend-subinner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .oil-charts-root .oil-legend-sublist {
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   .oil-charts-root .oil-chart-note,
@@ -828,6 +1328,13 @@ const CHART_STYLES = `
     color: var(--c-muted);
     font-size: 13px;
     line-height: 1.8;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .oil-charts-root .oil-legend-subwrap,
+    .oil-charts-root .oil-legend-chevron {
+      transition: none;
+    }
   }
 
   @media print {
@@ -849,8 +1356,28 @@ const CHART_STYLES = `
       max-width: 420px;
     }
 
-    .oil-charts-root .oil-donut-svg {
-      max-width: 280px;
+    .oil-charts-root .oil-donut-body {
+      flex-wrap: nowrap;
+      gap: 24px;
+    }
+
+    .oil-charts-root .oil-donut-body .oil-donut-svg {
+      flex: 0 0 300px;
+      width: 300px;
+    }
+
+    .oil-charts-root .oil-donut-side {
+      max-width: 320px;
+    }
+
+    .oil-charts-root .oil-legend-subwrap {
+      grid-template-rows: 1fr !important;
+      opacity: 1 !important;
+      transition: none !important;
+    }
+
+    .oil-charts-root .oil-legend-chevron {
+      visibility: hidden;
     }
   }
 `;
@@ -864,7 +1391,7 @@ function hasAnyData(data, meridian, constitution) {
     String(constitution || '').includes(pattern)
   );
 
-  return data.found.size > 0 || hasOrgan || hasPattern;
+  return data.groups.length > 0 || hasOrgan || hasPattern;
 }
 
 export function OilChartsForPrint({
@@ -875,15 +1402,15 @@ export function OilChartsForPrint({
   constitution,
   selected,
 }) {
-  const ids = Array.isArray(selected)
-    ? selected
-    : readPrintSelection();
-
-  const data = buildChartData({
+  const data = useChartData({
     chemistryText,
     chemistryData,
     chemicalTag,
   });
+
+  const ids = Array.isArray(selected)
+    ? selected
+    : readPrintSelection();
 
   if (ids.length === 0 || !hasAnyData(data, meridian, constitution)) {
     return null;
@@ -939,7 +1466,7 @@ export default function OilChemistryCharts({
     }
   }, [printIds]);
 
-  const data = buildChartData({
+  const data = useChartData({
     chemistryText,
     chemistryData,
     chemicalTag,
@@ -965,7 +1492,11 @@ export default function OilChemistryCharts({
         <style>{CHART_STYLES}</style>
 
         <div className="oil-chart-controls">
-          <div className="oil-chart-tabs" role="group" aria-label="選擇圖表">
+          <div
+            className="oil-chart-tabs"
+            role="group"
+            aria-label="選擇圖表"
+          >
             {CHART_OPTIONS.map((option) => (
               <button
                 key={option.id}

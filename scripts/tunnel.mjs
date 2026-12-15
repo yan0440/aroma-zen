@@ -40,7 +40,9 @@ child.on('error', () => {
 });
 
 child.on('exit', (code) => {
-  process.exit(code ?? 0);
+  console.error(
+    `手機測試網址的連線已結束（代碼 ${code ?? '未知'}），電腦版 localhost 不受影響。`
+  );
 });
 
 process.on('SIGINT', () => child.kill());
