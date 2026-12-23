@@ -897,11 +897,7 @@ export default function AcuModal({
               />
             </div>
 
-            <DetailSection
-              title="配穴建議"
-              value={acuDetails.matchingPoints}
-              emptyText="無記載配穴資訊"
-              emphasizeLabel
+            <DetailSection title="配穴建議" value={acuDetails.matchingPoints}  emptyText="無記載配穴資訊" emphasizeLabel
               inset
             />
           </div>
