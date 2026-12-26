@@ -298,6 +298,7 @@ export default function AddEntryPage({
   const textareaClass = `${inputClass} min-h-24 resize-y`;
   const formTags = getFormTags(formData);
 
+    const isBookMode = formData.category === '書籍';
   const hasName = String(formData.name || '').trim().length > 0;
   const hasUnsavedChanges = !isViewOnly && isDirty && hasName;
 
@@ -441,7 +442,7 @@ export default function AddEntryPage({
   }, [setFormData]);
 
   return (
-    <div className="entry-editor-page flex h-dvh min-h-0 w-full min-w-0 flex-col overflow-hidden bg-[#FBF9F6]">
+    <div className={`entry-editor-page flex h-dvh min-h-0 w-full min-w-0 flex-col overflow-hidden bg-[#FBF9F6]${isBookMode ? ' is-book-mode' : ''}`}>
       <header className="flex shrink-0 items-center justify-between gap-4 border-b border-[#E5E0D8] bg-[#FBF9F6] px-6 py-5 md:px-10">
         <h2 className="text-xl font-black text-[#3A4F3F] md:text-3xl">
           {isViewOnly ? `檢視：${formData.name || '百科資料'}` : editingItem ? '編輯百科資料' : '新增百科資料'}
@@ -458,7 +459,7 @@ export default function AddEntryPage({
         <div ref={contentRef} className="scrollbar-hidden h-full min-h-0 min-w-0 w-full overflow-y-auto overscroll-contain px-6 py-6 md:px-10">
           <div className="w-full space-y-2">
             <div className="w-full bg-transparent p-0">
-              <div className="mb-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="ee-meta-grid mb-6 grid grid-cols-1 gap-6 md:grid-cols-2">
                 <div className="md:col-span-2">
                   <label className={labelClass}>分類</label>
                   <div className="ee-segment" role="tablist" ref={segmentRef}>
@@ -489,9 +490,9 @@ export default function AddEntryPage({
                 <div className="md:col-span-2"><label className={labelClass}>名稱</label><input disabled={isViewOnly || isSaving} placeholder="輸入名稱" value={formData.name} className={inputClass} onChange={(event) => setFormData((previous) => ({ ...previous, name: event.target.value }))} /></div>
                 {formData.category === '書籍' && <div className="md:col-span-2"><label className={labelClass}>作者 / 編著</label><input disabled={isViewOnly || isSaving} placeholder="輸入作者 / 編著" value={formData.bookDetails.author} className={inputClass} onChange={(event) => setFormData((previous) => ({ ...previous, bookDetails: { ...previous.bookDetails, author: event.target.value } }))} /></div>}
               </div>
-              <div className="mb-6 w-full"><label className={labelClass}>簡介描述</label><textarea disabled={isViewOnly || isSaving} placeholder="簡介描述" value={formData.description || ''} className={textareaClass} onChange={(event) => setFormData((previous) => ({ ...previous, description: event.target.value }))} /></div>
+              <div className="ee-desc mb-6 w-full"><label className={labelClass}>簡介描述</label><textarea disabled={isViewOnly || isSaving} placeholder="簡介描述" value={formData.description || ''} className={textareaClass} onChange={(event) => setFormData((previous) => ({ ...previous, description: event.target.value }))} /></div>
               {!['穴道', '精油'].includes(formData.category) && (
-                <div className="mb-6">
+                <div className="ee-tags mb-6">
                   <label className={labelClass}>
                     {formData.category === '方劑' ? '作用標籤' : '核心標籤'}
                   </label>
@@ -507,7 +508,7 @@ export default function AddEntryPage({
                 </div>
               )}
 
-              {formData.category === '書籍' && <div className="min-h-0 h-[calc(100dvh-5rem)] w-full overflow-hidden pl-1 pr-1"><BookStructureEditor formData={formData} setFormData={setFormData} labelClass={labelClass} inputClass={inputClass} addNode={addNode} lastNodeId={lastNodeId} scrollContainerRef={contentRef} disabled={isViewOnly || isSaving} isViewOnly={isViewOnly || isSaving} /></div>}
+              {formData.category === '書籍' && <div className="ee-book-stage"><BookStructureEditor formData={formData} setFormData={setFormData} labelClass={labelClass} inputClass={inputClass} addNode={addNode} lastNodeId={lastNodeId} scrollContainerRef={contentRef} disabled={isViewOnly || isSaving} isViewOnly={isViewOnly || isSaving} /></div>}
 
               {formData.category === '其他' && <div className="space-y-6"><div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {renderField('🗂️ 類型', 'type')}
