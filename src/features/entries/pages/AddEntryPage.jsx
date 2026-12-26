@@ -298,7 +298,17 @@ export default function AddEntryPage({
   const textareaClass = `${inputClass} min-h-24 resize-y`;
   const formTags = getFormTags(formData);
 
-    const isBookMode = formData.category === '書籍';
+  const isBookMode = formData.category === '書籍';
+
+  const [modeAnim, setModeAnim] = useState('');
+  const prevBookModeRef = useRef(isBookMode);
+
+  useEffect(() => {
+    if (prevBookModeRef.current === isBookMode) return;
+    prevBookModeRef.current = isBookMode;
+    setModeAnim(isBookMode ? 'is-expanding' : 'is-shrinking');
+  }, [isBookMode]);
+
   const hasName = String(formData.name || '').trim().length > 0;
   const hasUnsavedChanges = !isViewOnly && isDirty && hasName;
 
@@ -442,7 +452,7 @@ export default function AddEntryPage({
   }, [setFormData]);
 
   return (
-    <div className={`entry-editor-page flex h-dvh min-h-0 w-full min-w-0 flex-col overflow-hidden bg-[#FBF9F6]${isBookMode ? ' is-book-mode' : ''}`}>
+    <div className={`entry-editor-page flex h-dvh min-h-0 w-full min-w-0 flex-col overflow-hidden bg-[#FBF9F6]${isBookMode ? ' is-book-mode' : ''}${modeAnim ? ` ${modeAnim}` : ''}`}>
       <header className="flex shrink-0 items-center justify-between gap-4 border-b border-[#E5E0D8] bg-[#FBF9F6] px-6 py-5 md:px-10">
         <h2 className="text-xl font-black text-[#3A4F3F] md:text-3xl">
           {isViewOnly ? `檢視：${formData.name || '百科資料'}` : editingItem ? '編輯百科資料' : '新增百科資料'}

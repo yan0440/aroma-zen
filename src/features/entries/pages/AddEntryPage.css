@@ -516,6 +516,11 @@
   to   { opacity: 1; transform: none; }
 }
 
+@keyframes ee-stage-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
 /* ===== 手機版 ===== */
 
 @media (max-width: 640px) {
@@ -535,42 +540,12 @@
   }
 }
 
-/* ===== 使用者偏好 ===== */
-
-@media (prefers-reduced-transparency: reduce) {
-  .entry-editor-page.entry-editor-page > header,
-  .entry-editor-page .ee-actionbar {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .entry-editor-page.entry-editor-page > header,
-  .entry-editor-page.entry-editor-page > main > div > .space-y-2 > .bg-transparent,
-  .entry-editor-page.entry-editor-page .rounded-2xl,
-  .entry-editor-page .ee-dirty {
-    animation: none;
-  }
-
-  .entry-editor-page.entry-editor-page button,
-  .entry-editor-page .ee-segment-item,
-  .entry-editor-page .ee-segment-pill.is-animated {
-    transition: none;
-    transform: none;
-  }
-
-  .entry-editor-page .ee-segment-pill {
-    transition: none;
-  }
-}
-
 /* =========================================================
    書籍：全頁編輯模式（整頁可捲，編輯區固定高度）
    ========================================================= */
 
 .entry-editor-page.entry-editor-page.is-book-mode > main > div {
-  padding: 12px 16px;
+  padding: 24px 16px 12px;
   overflow-y: auto;
 }
 
@@ -620,6 +595,8 @@
   height: max(560px, calc(100dvh - 300px));
   overflow: hidden;
   border-radius: 18px;
+  contain: layout paint;
+  animation: ee-stage-in 420ms var(--ee-ease) 100ms backwards;
 }
 
 .entry-editor-page .ee-book-stage > * {
@@ -656,5 +633,75 @@
 @media (max-width: 1023px) {
   .entry-editor-page .ee-book-stage {
     height: max(640px, 85dvh);
+  }
+}
+
+/* =========================================================
+   書籍模式切換：只用縮放與淡入（不改變版面大小）
+   ========================================================= */
+
+/* 其他分類 → 書籍：由小放大 */
+.entry-editor-page.entry-editor-page.is-expanding > main > div > .space-y-2 > .bg-transparent {
+  transform-origin: top center;
+  animation:
+    ee-mode-expand 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards,
+    ee-mode-fade 420ms cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+
+.entry-editor-page.entry-editor-page.is-shrinking > main > div > .space-y-2 > .bg-transparent {
+  transform-origin: top center;
+  animation:
+    ee-mode-shrink 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards,
+    ee-mode-fade 420ms cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+
+.entry-editor-page.is-shrinking > main > div > .space-y-2 > .bg-transparent > :not(.ee-meta-grid):not(.ee-desc):not(.ee-tags) {
+  animation: ee-rise 460ms var(--ee-ease) 120ms backwards;
+}
+
+@keyframes ee-mode-expand {
+  from { transform: scale(0.99, 0.995); }
+  to   { transform: none; }
+}
+
+@keyframes ee-mode-shrink {
+  from { transform: scale(1.008, 1.004); }
+  to   { transform: none; }
+}
+
+@keyframes ee-mode-fade {
+  from { opacity: 0.2; }
+  to   { opacity: 1; }
+}
+
+/* ===== 使用者偏好 ===== */
+
+@media (prefers-reduced-transparency: reduce) {
+  .entry-editor-page.entry-editor-page > header,
+  .entry-editor-page .ee-actionbar {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entry-editor-page.entry-editor-page > header,
+  .entry-editor-page.entry-editor-page > main > div > .space-y-2 > .bg-transparent,
+  .entry-editor-page.entry-editor-page .rounded-2xl,
+  .entry-editor-page.is-shrinking > main > div > .space-y-2 > .bg-transparent > *,
+  .entry-editor-page .ee-book-stage,
+  .entry-editor-page .ee-dirty {
+    animation: none;
+  }
+
+  .entry-editor-page.entry-editor-page button,
+  .entry-editor-page .ee-segment-item,
+  .entry-editor-page .ee-segment-pill.is-animated {
+    transition: none;
+    transform: none;
+  }
+
+  .entry-editor-page .ee-segment-pill {
+    transition: none;
   }
 }
