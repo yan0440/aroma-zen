@@ -12,6 +12,7 @@
 import React, {
   useState,
   useEffect,
+  useLayoutEffect,
   useRef,
   useCallback,
 } from 'react';
@@ -21,8 +22,6 @@ import KnowledgeStructureEditor from '../components/KnowledgeStructureEditor';
 import AiImageImporter from '../components/AiImageImporter';
 import TagListEditor from '../components/TagListEditor';
 import { getDefaultFormData } from '../utils/addEntryDefaults';
-
-
 
 import {
   convertObjectsToArrays,
@@ -35,6 +34,15 @@ import {
 
 import { saveEntry, loadBookChapters } from '../services/addEntryFirestore';
 import './AddEntryPage.css';
+
+const CATEGORY_OPTIONS = [
+  { value: '書籍', label: '書籍' },
+  { value: '精油', label: '精油' },
+  { value: '穴道', label: '穴道' },
+  { value: '中藥', label: '中藥' },
+  { value: '方劑', label: '方劑' },
+  { value: '其他', label: '名詞材料' },
+];
 
 const splitTagText = (value) =>
   String(value || '')
@@ -66,7 +74,6 @@ const getFormTags = (data) => {
   return list.length > 0 ? list : [''];
 };
 
-
 const getFriendlyTransactionError = (error) => {
   const code = String(error?.code || '').toLowerCase();
   const message = String(error?.message || '').toLowerCase();
@@ -92,13 +99,51 @@ export default function AddEntryPage({
   const [saveError, setSaveError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [isLoadingChapters, setIsLoadingChapters] = useState(false);
-  const [formData, setFormData] = useState(getDefaultFormData());
+  const [formData, setFormDataState] = useState(getDefaultFormData());
+  const [isDirty, setIsDirty] = useState(false);
+  const silentUpdateRef = useRef(false);
+
+  const setFormData = useCallback((updater) => {
+    if (silentUpdateRef.current) silentUpdateRef.current = false;
+    else setIsDirty(true);
+    setFormDataState(updater);
+  }, []);
+
   const resolvedCloseLabel = closeLabel || (isViewOnly ? '關閉' : '取消');
+
+  const segmentRef = useRef(null);
+  const [segmentPill, setSegmentPill] = useState({ left: 0, width: 0, ready: false });
+  const [segmentAnimate, setSegmentAnimate] = useState(false);
+
+  const updateSegmentPill = useCallback(() => {
+    const root = segmentRef.current;
+    if (!root) return;
+    const active = root.querySelector('.ee-segment-item.is-active');
+    if (!active) return;
+    setSegmentPill({ left: active.offsetLeft, width: active.offsetWidth, ready: true });
+  }, []);
+
+  useLayoutEffect(() => {
+    updateSegmentPill();
+  }, [formData.category, updateSegmentPill]);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => setSegmentAnimate(true));
+    window.addEventListener('resize', updateSegmentPill);
+    if (document.fonts?.ready) document.fonts.ready.then(updateSegmentPill);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('resize', updateSegmentPill);
+    };
+  }, [updateSegmentPill]);
 
   useEffect(() => {
     if (!editingItem) {
       originalDocumentIdRef.current = '';
       originalEntryKeyRef.current = '';
+      silentUpdateRef.current = true;
+      setIsDirty(false);
       setFormData(getDefaultFormData());
       setLastNodeId(null);
       setSaveError('');
@@ -118,6 +163,8 @@ export default function AddEntryPage({
     const normalizedChapters = normalizeChapters(normalizedBookDetails.chapters);
     const normalizedSections = normalizeArray(normalizedKnowledgeDetails.sections);
 
+    silentUpdateRef.current = true;
+    setIsDirty(false);
     setFormData({
       ...defaultData,
       ...normalized,
@@ -149,7 +196,7 @@ export default function AddEntryPage({
       updatedAt: normalized.updatedAt || '',
     });
     setSaveError('');
-  }, [editingItem]);
+  }, [editingItem, setFormData]);
 
   useEffect(() => {
     if (!editingItem || editingItem.category !== '書籍') {
@@ -172,6 +219,7 @@ export default function AddEntryPage({
       .then((chapters) => {
         if (cancelled) return;
 
+        silentUpdateRef.current = true;
         setFormData((previous) => ({
           ...previous,
           bookDetails: {
@@ -192,7 +240,7 @@ export default function AddEntryPage({
     return () => {
       cancelled = true;
     };
-  }, [editingItem]);
+  }, [editingItem, setFormData]);
 
   const addNode = useCallback((path = []) => {
     const newNodeId = `sub_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
@@ -243,12 +291,32 @@ export default function AddEntryPage({
     window.requestAnimationFrame(() => {
       if (contentRef.current) contentRef.current.scrollTo({ top: 0, behavior: 'smooth' });
     });
-  }, []);
+  }, [setFormData]);
 
   const inputClass = `w-full rounded-xl border border-[#E5E0D8] bg-white px-4 py-3 outline-none ${isViewOnly ? 'cursor-not-allowed opacity-70' : 'focus:border-[#3A4F3F] focus:ring-2 focus:ring-[#3A4F3F]/10'}`;
   const labelClass = 'mb-2 block text-[13px] font-bold uppercase tracking-widest text-[#A39284]';
   const textareaClass = `${inputClass} min-h-24 resize-y`;
   const formTags = getFormTags(formData);
+
+  const hasName = String(formData.name || '').trim().length > 0;
+  const hasUnsavedChanges = !isViewOnly && isDirty && hasName;
+
+  const handleClose = useCallback(() => {
+    if (hasUnsavedChanges && !window.confirm('有尚未儲存的變更，確定要離開嗎？')) return;
+    onClose();
+  }, [hasUnsavedChanges, onClose]);
+
+  useEffect(() => {
+    if (!hasUnsavedChanges) return undefined;
+
+    const warn = (event) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [hasUnsavedChanges]);
 
   const handleTagsChange = (nextTags) => {
     setFormData((previous) => ({
@@ -275,7 +343,7 @@ export default function AddEntryPage({
       current[keys[keys.length - 1]] = value;
       return next;
     });
-  }, []);
+  }, [setFormData]);
 
   const renderField = useCallback((label, path, placeholder = '', isTextarea = false) => {
     const value = getValueByPath(formData, path);
@@ -288,7 +356,7 @@ export default function AddEntryPage({
   }, [formData, getValueByPath, updateValueByPath, isViewOnly, isSaving, inputClass, labelClass, textareaClass]);
 
   const handleSave = useCallback(async () => {
-        if (isSaving || isViewOnly) return;
+    if (isSaving || isViewOnly) return;
 
     if (isLoadingChapters) {
       setSaveError('章節載入中或載入失敗，暫時不能儲存。');
@@ -301,7 +369,7 @@ export default function AddEntryPage({
     if (!category) { setSaveError('請至少填寫分類與名稱！'); return; }
     setIsSaving(true);
     try {
-            const cleanTags = (Array.isArray(formData.tags) ? formData.tags : [])
+      const cleanTags = (Array.isArray(formData.tags) ? formData.tags : [])
         .map((tag) => String(tag || '').trim())
         .filter(Boolean);
 
@@ -316,6 +384,8 @@ export default function AddEntryPage({
         originalEntryKey: originalEntryKeyRef.current,
       });
 
+      setIsDirty(false);
+
       if (typeof onSaved === 'function') onSaved(savedEntry); else onClose();
       window.alert(editingItem ? '✅ 資料已成功更新！' : '✅ 資料已成功儲存！');
     } catch (error) {
@@ -325,7 +395,19 @@ export default function AddEntryPage({
     } finally {
       setIsSaving(false);
     }
-    }, [editingItem, formData, isSaving, isViewOnly, isLoadingChapters, onClose, onSaved]);
+  }, [editingItem, formData, isSaving, isViewOnly, isLoadingChapters, onClose, onSaved]);
+
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+        event.preventDefault();
+        handleSave();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleSave]);
 
   const handleAiData = useCallback((aiData) => {
     if (!aiData) return;
@@ -356,16 +438,19 @@ export default function AddEntryPage({
         knowledgeDetails: { ...currentKnowledgeDetails, ...aiKnowledgeDetails, introduction: aiKnowledgeDetails.introduction || currentKnowledgeDetails.introduction || '', sections: aiSections },
       };
     });
-  }, []);
+  }, [setFormData]);
 
   return (
     <div className="entry-editor-page flex h-dvh min-h-0 w-full min-w-0 flex-col overflow-hidden bg-[#FBF9F6]">
       <header className="flex shrink-0 items-center justify-between gap-4 border-b border-[#E5E0D8] bg-[#FBF9F6] px-6 py-5 md:px-10">
-        <h2 className="text-xl font-black text-[#3A4F3F] md:text-3xl">{isViewOnly ? `檢視：${formData.name || '百科資料'}` : editingItem ? '編輯百科資料' : '新增百科資料'}</h2>
+        <h2 className="text-xl font-black text-[#3A4F3F] md:text-3xl">
+          {isViewOnly ? `檢視：${formData.name || '百科資料'}` : editingItem ? '編輯百科資料' : '新增百科資料'}
+          {hasUnsavedChanges && <span className="ee-dirty">未儲存</span>}
+        </h2>
         <div className="flex shrink-0 gap-4">
           {!isViewOnly && <AiImageImporter category={formData.category} disabled={isSaving} isSaving={isSaving} onData={handleAiData} />}
-          <button type="button" onClick={onClose} className="px-6 py-2 font-bold text-[#A39284] hover:text-[#3A4F3F]">{resolvedCloseLabel}</button>
-          {!isViewOnly && <button type="button" onClick={handleSave} disabled={isSaving} className="rounded-full bg-[#3A4F3F] px-8 py-2 font-bold text-white hover:bg-[#2C3C30] disabled:cursor-not-allowed disabled:opacity-60">{isSaving ? '儲存中...' : '儲存資料'}</button>}
+          <button type="button" onClick={handleClose} className="px-6 py-2 font-bold text-[#A39284] hover:text-[#3A4F3F]">{resolvedCloseLabel}</button>
+          {!isViewOnly && <button type="button" onClick={handleSave} disabled={isSaving || !hasName} title={hasName ? '' : '請先輸入名稱'} className="rounded-full bg-[#3A4F3F] px-8 py-2 font-bold text-white hover:bg-[#2C3C30] disabled:cursor-not-allowed disabled:opacity-60">{isSaving ? '儲存中...' : '儲存資料'}</button>}
         </div>
       </header>
 
@@ -374,12 +459,38 @@ export default function AddEntryPage({
           <div className="w-full space-y-2">
             <div className="w-full bg-transparent p-0">
               <div className="mb-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-                <div><label className={labelClass}>分類</label><select disabled={isViewOnly || isSaving} className={inputClass} value={formData.category} onChange={(event) => setFormData((previous) => ({ ...previous, category: event.target.value }))}><option value="書籍">書籍</option><option value="精油">精油</option><option value="穴道">穴道</option><option value="中藥">中藥</option><option value="方劑">方劑</option><option value="其他">名詞材料</option></select></div>
-                <div><label className={labelClass}>名稱</label><input disabled={isViewOnly || isSaving} placeholder="輸入名稱" value={formData.name} className={inputClass} onChange={(event) => setFormData((previous) => ({ ...previous, name: event.target.value }))} /></div>
+                <div className="md:col-span-2">
+                  <label className={labelClass}>分類</label>
+                  <div className="ee-segment" role="tablist" ref={segmentRef}>
+                    <span
+                      className={`ee-segment-pill${segmentAnimate ? ' is-animated' : ''}`}
+                      aria-hidden="true"
+                      style={{
+                        width: segmentPill.width,
+                        transform: `translateX(${segmentPill.left}px)`,
+                        opacity: segmentPill.ready ? 1 : 0,
+                      }}
+                    />
+                    {CATEGORY_OPTIONS.map((option) => (
+                      <button
+                        key={option.value}
+                        type="button"
+                        role="tab"
+                        aria-selected={formData.category === option.value}
+                        disabled={isViewOnly || isSaving}
+                        className={`ee-segment-item${formData.category === option.value ? ' is-active' : ''}`}
+                        onClick={() => setFormData((previous) => ({ ...previous, category: option.value }))}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="md:col-span-2"><label className={labelClass}>名稱</label><input disabled={isViewOnly || isSaving} placeholder="輸入名稱" value={formData.name} className={inputClass} onChange={(event) => setFormData((previous) => ({ ...previous, name: event.target.value }))} /></div>
                 {formData.category === '書籍' && <div className="md:col-span-2"><label className={labelClass}>作者 / 編著</label><input disabled={isViewOnly || isSaving} placeholder="輸入作者 / 編著" value={formData.bookDetails.author} className={inputClass} onChange={(event) => setFormData((previous) => ({ ...previous, bookDetails: { ...previous.bookDetails, author: event.target.value } }))} /></div>}
               </div>
               <div className="mb-6 w-full"><label className={labelClass}>簡介描述</label><textarea disabled={isViewOnly || isSaving} placeholder="簡介描述" value={formData.description || ''} className={textareaClass} onChange={(event) => setFormData((previous) => ({ ...previous, description: event.target.value }))} /></div>
-                            {!['穴道', '精油'].includes(formData.category) && (
+              {!['穴道', '精油'].includes(formData.category) && (
                 <div className="mb-6">
                   <label className={labelClass}>
                     {formData.category === '方劑' ? '作用標籤' : '核心標籤'}
@@ -406,8 +517,7 @@ export default function AddEntryPage({
                 {renderField('📖 詳細介紹', 'knowledgeDetails.introduction', '輸入這個名詞或材料的完整介紹', true)}
                 <div className="rounded-2xl border border-[#E5E0D8]/60 bg-[#FBF9F6] p-5"><h3 className="mb-4 text-base font-bold text-[#3A4F3F]">📚 內容</h3><KnowledgeStructureEditor formData={formData} setFormData={setFormData} labelClass={labelClass} inputClass={inputClass} disabled={isViewOnly || isSaving} isViewOnly={isViewOnly || isSaving} /></div></div>}
 
-              {formData.category === '精油' && <div className="grid grid-cols-1 gap-8"><div className="col-span-1 grid grid-cols-1 gap-4 rounded-2xl border border-[#E5E0D8]/50 bg-white p-5 md:col-span-2 md:grid-cols-2"><span className="col-span-1 mb-1 border-b border-[#E5E0D8] pb-1.5 text-sm font-bold text-[#3A4F3F] md:col-span-2">📊 基本屬性資料</span><div className="col-span-1 md:col-span-2"><label className=
-              {labelClass}>適用體質與化學屬性標籤</label><div className="flex gap-2"><input disabled={isViewOnly || isSaving} placeholder="體質標籤" value={formData.constitutionTag} className={inputClass} onChange={(event) => setFormData((previous) => ({ ...previous, constitutionTag: event.target.value }))} /><input disabled={isViewOnly || isSaving} placeholder="化學屬性標籤" value={formData.chemicalTag} className={inputClass} onChange={(event) => setFormData((previous) => ({ ...previous, chemicalTag: event.target.value }))} /></div></div><div className="col-span-1 grid grid-cols-1 gap-4 md:col-span-2 md:grid-cols-2">
+              {formData.category === '精油' && <div className="grid grid-cols-1 gap-8"><div className="col-span-1 grid grid-cols-1 gap-4 rounded-2xl border border-[#E5E0D8]/50 bg-white p-5 md:col-span-2 md:grid-cols-2"><span className="col-span-1 mb-1 border-b border-[#E5E0D8] pb-1.5 text-sm font-bold text-[#3A4F3F] md:col-span-2">📊 基本屬性資料</span><div className="col-span-1 md:col-span-2"><label className={labelClass}>適用體質與化學屬性標籤</label><div className="flex gap-2"><input disabled={isViewOnly || isSaving} placeholder="體質標籤" value={formData.constitutionTag} className={inputClass} onChange={(event) => setFormData((previous) => ({ ...previous, constitutionTag: event.target.value }))} /><input disabled={isViewOnly || isSaving} placeholder="化學屬性標籤" value={formData.chemicalTag} className={inputClass} onChange={(event) => setFormData((previous) => ({ ...previous, chemicalTag: event.target.value }))} /></div></div><div className="col-span-1 grid grid-cols-1 gap-4 md:col-span-2 md:grid-cols-2">
               {renderField('🏷️ 別名', 'alias')}
               {renderField('🌿 植物種類／萃取部位', 'typePart')}
               {renderField('🧪 萃取方法', 'method')}
@@ -448,7 +558,26 @@ export default function AddEntryPage({
             </div>
 
             {saveError && <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{saveError}</div>}
-            <div className="flex justify-end gap-4 py-1"><button type="button" onClick={onClose} className="px-8 py-3 text-[#A39284] transition-colors hover:text-[#3A4F3F]">{resolvedCloseLabel}</button>{!isViewOnly && <button type="button" onClick={handleSave} disabled={isSaving} className="rounded-2xl bg-[#3A4F3F] px-10 py-3 text-white shadow-[#3A4F3F]/20 hover:bg-[#2C3C30] disabled:cursor-not-allowed disabled:opacity-60">{isSaving ? '儲存中...' : '儲存資料'}</button>}</div>
+
+            <div className="ee-actionbar">
+              <span className={`ee-actionbar-status${hasUnsavedChanges ? ' is-dirty' : ''}`}>
+                {isViewOnly
+                  ? '檢視模式'
+                  : !hasName
+                    ? '請先輸入名稱才能儲存'
+                    : hasUnsavedChanges
+                      ? '有尚未儲存的變更（Ctrl + S 可儲存）'
+                      : '內容已是最新'}
+              </span>
+              <div className="ee-actionbar-buttons">
+                <button type="button" onClick={handleClose} className="px-6 py-2 text-[#A39284] hover:text-[#3A4F3F]">{resolvedCloseLabel}</button>
+                {!isViewOnly && (
+                  <button type="button" onClick={handleSave} disabled={isSaving || !hasName} title={hasName ? '' : '請先輸入名稱'} className="bg-[#3A4F3F] px-8 py-2 font-bold text-white disabled:cursor-not-allowed disabled:opacity-60">
+                    {isSaving ? '儲存中...' : '儲存資料'}
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       </main>

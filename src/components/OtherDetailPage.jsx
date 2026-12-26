@@ -1,5 +1,6 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import PrintSelectDialog from './PrintSelectDialog';
+
 
 const OTHER_DETAIL_STYLES = `
   .other-detail {
@@ -813,6 +814,376 @@ const OTHER_DETAIL_STYLES = `
       transition: none;
     }
   }
+    
+  /* ===== 名詞頁：目錄（類似書籍頁） ===== */
+  .other-detail.other-detail .other-main {
+    display: grid;
+    gap: 22px;
+    align-content: start;
+    min-width: 0;
+  }
+
+  .other-detail.other-detail .other-toc {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--other-border);
+    border-radius: 32px;
+    padding: 0;
+  }
+
+  .other-detail.other-detail .other-toc-head {
+    display: block;
+    margin: 0;
+    padding: 28px 28px 12px;
+  }
+
+  .other-detail.other-detail .other-toc-eyebrow {
+    margin: 0;
+    color: var(--other-accent);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    line-height: 1.6;
+  }
+
+  .other-detail.other-detail .other-toc .other-small-title {
+    margin: 4px 0 0;
+    font-size: 26px;
+    letter-spacing: 0.12em;
+  }
+
+  .other-detail.other-detail .other-toc-count {
+    display: block;
+    margin-top: 6px;
+  }
+
+  .other-detail.other-detail .other-toc-list {
+    position: relative;
+    display: block;
+    max-height: 46vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 8px 16px 20px;
+  }
+
+  .other-detail.other-detail .other-toc-link {
+    border-radius: 14px;
+    padding-top: 10px;
+    padding-right: 12px;
+    padding-bottom: 10px;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .other-detail.other-detail .other-toc-link + .other-toc-link {
+    margin-top: 2px;
+  }
+
+  .other-detail.other-detail .other-toc-link:hover {
+    transform: translateX(3px);
+  }
+
+  .other-detail.other-detail .other-toc-link:active {
+    transform: scale(0.98);
+  }
+
+  .other-detail.other-detail .other-toc-link.is-active,
+  .other-detail.other-detail .other-toc-link.is-active:hover {
+    background: var(--other-accent);
+    color: var(--other-surface);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
+      0 8px 18px -10px color-mix(in srgb, var(--other-accent) 70%, transparent);
+  }
+
+  .other-detail.other-detail .other-toc-link.is-active .other-toc-number {
+    color: inherit;
+  }
+
+  @media (min-width: 1024px) {
+    .other-detail.other-detail .other-scroll {
+      display: flex;
+      overflow: hidden;
+    }
+
+    .other-detail.other-detail .other-page {
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+      grid-template-rows: minmax(0, 1fr);
+      padding-bottom: 32px;
+    }
+
+    .other-detail.other-detail .other-page.has-toc {
+      grid-template-columns: 340px minmax(0, 1fr);
+      gap: 24px;
+    }
+
+    .other-detail.other-detail .other-toc {
+      height: 100%;
+    }
+
+    .other-detail.other-detail .other-toc-list {
+      flex: 1;
+      min-height: 0;
+      max-height: none;
+    }
+
+    .other-detail.other-detail .other-main {
+      height: 100%;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: var(--other-border) transparent;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .other-detail.other-detail .other-main {
+      gap: 16px;
+    }
+
+    .other-detail.other-detail .other-toc-head {
+      padding: 22px 22px 8px;
+    }
+
+    .other-detail.other-detail .other-toc .other-small-title {
+      font-size: 22px;
+    }
+
+    .other-detail.other-detail .other-toc-list {
+      padding: 6px 12px 16px;
+    }
+  }
+
+  /* ===== 名詞頁：玻璃 ===== */
+  .other-detail.other-detail {
+    background:
+      radial-gradient(ellipse 50% 40% at 12% 8%, rgb(160 190 170 / 0.55), transparent 70%),
+      radial-gradient(ellipse 45% 38% at 92% 22%, rgb(214 196 170 / 0.5), transparent 70%),
+      radial-gradient(ellipse 55% 42% at 70% 95%, rgb(170 186 200 / 0.45), transparent 70%),
+      var(--other-bg);
+  }
+
+  .other-detail.other-detail .other-header {
+    background: rgb(255 255 255 / 0.38);
+    border-bottom: 1px solid rgb(255 255 255 / 0.5);
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+    backdrop-filter: blur(18px) saturate(170%);
+  }
+
+  .other-detail.other-detail .other-panel,
+  .other-detail.other-detail .other-toc {
+    background: color-mix(in srgb, var(--other-surface) 70%, transparent);
+    border: 1px solid rgb(255 255 255 / 0.55);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.7),
+      var(--other-shadow);
+  }
+
+  .other-detail.other-detail .other-back {
+    background: rgb(255 255 255 / 0.4);
+    border-color: rgb(255 255 255 / 0.6);
+    -webkit-backdrop-filter: blur(10px) saturate(160%);
+    backdrop-filter: blur(10px) saturate(160%);
+  }
+
+  :root[data-app-theme='dark'] .other-detail.other-detail {
+    background:
+      radial-gradient(ellipse 50% 40% at 12% 8%, rgb(90 120 105 / 0.5), transparent 70%),
+      radial-gradient(ellipse 45% 38% at 92% 22%, rgb(120 100 80 / 0.4), transparent 70%),
+      radial-gradient(ellipse 55% 42% at 70% 95%, rgb(80 100 125 / 0.4), transparent 70%),
+      var(--other-bg);
+  }
+
+  :root[data-app-theme='dark'] .other-detail.other-detail .other-header,
+  :root[data-app-theme='dark'] .other-detail.other-detail .other-back {
+    background: rgb(50 56 54 / 0.45);
+    border-color: rgb(255 255 255 / 0.12);
+  }
+
+  :root[data-app-theme='dark'] .other-detail.other-detail .other-panel,
+  :root[data-app-theme='dark'] .other-detail.other-detail .other-toc {
+    background: color-mix(in srgb, var(--other-surface) 68%, transparent);
+    border-color: rgb(255 255 255 / 0.1);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      var(--other-shadow);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .other-detail.other-detail .other-header,
+    .other-detail.other-detail .other-back {
+      background: var(--other-surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  /* ===== 名詞頁：動畫 ===== */
+  .other-detail.other-detail {
+    animation: lg-page-in 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .other-detail.other-detail .other-header {
+    animation: lg-slide-down 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .other-detail.other-detail .other-back,
+  .other-detail.other-detail .other-print {
+    position: relative;
+    overflow: hidden;
+    transition:
+      background-color 180ms ease,
+      color 180ms ease,
+      transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      box-shadow 220ms ease;
+  }
+
+  .other-detail.other-detail .other-back:hover {
+    transform: translateY(-1px);
+    background: rgb(255 255 255 / 0.55);
+    box-shadow: 0 6px 16px -8px rgb(40 55 48 / 0.4);
+  }
+
+  .other-detail.other-detail .other-back:active,
+  .other-detail.other-detail .other-print:active {
+    transform: scale(0.95);
+  }
+
+  .other-detail.other-detail .other-back::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      110deg,
+      transparent 30%,
+      rgb(255 255 255 / 0.55) 50%,
+      transparent 70%
+    );
+    transform: translateX(-120%);
+    pointer-events: none;
+    content: "";
+  }
+
+  .other-detail.other-detail .other-back:hover::after {
+    transform: translateX(120%);
+    transition: transform 700ms ease;
+  }
+
+  @supports (animation-timeline: view()) {
+    .other-detail.other-detail .other-section {
+      animation: lg-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .other-detail.other-detail,
+    .other-detail.other-detail .other-header,
+    .other-detail.other-detail .other-section {
+      animation: none;
+    }
+
+    .other-detail.other-detail .other-back,
+    .other-detail.other-detail .other-print,
+    .other-detail.other-detail .other-toc-link {
+      transition: none;
+    }
+
+    .other-detail.other-detail .other-back::after {
+      display: none;
+    }
+  }
+
+  /* ===== 對齊精油頁的字級與間距 ===== */
+  .other-detail .other-eyebrow { font-size: 11px; }
+  .other-detail .other-header-name { font-size: 23px; }
+
+  .other-detail .other-back,
+  .other-detail .other-print { font-size: 15px; }
+
+  .other-detail .other-tag { font-size: 15px; }
+  .other-detail .other-lead { font-size: 20px; }
+
+  .other-detail .other-fact { border: 0; }
+  .other-detail .other-fact dt { font-size: 13px; }
+  .other-detail .other-fact dd { font-size: 20px; }
+
+  .other-detail .other-reading { padding: 12px 56px 24px; }
+  .other-detail .other-section { padding: 36px 0; }
+
+  .other-detail .other-section-title {
+    margin: 0 0 18px;
+    font-size: 30px;
+  }
+
+  .other-detail .other-body {
+    color: color-mix(in srgb, var(--other-text) 82%, var(--other-muted));
+    font-size: 21px;
+    line-height: 2.15;
+    letter-spacing: 0.03em;
+  }
+
+  .other-detail .other-empty { font-size: 17px; }
+  .other-detail .other-inset { border: 0; }
+  .other-detail .other-subtitle { font-size: 19px; }
+  .other-detail .other-table th { font-size: 17px; }
+
+  @media (min-width: 1200px) {
+    .other-detail .other-reading { padding: 16px 72px 32px; }
+  }
+
+  @media (max-width: 640px) {
+    .other-detail .other-header-name { font-size: 21px; }
+    .other-detail .other-lead { font-size: 18px; }
+    .other-detail .other-fact dd { font-size: 19px; }
+    .other-detail .other-reading { padding: 4px 24px 12px; }
+    .other-detail .other-section { padding: 26px 0; }
+    .other-detail .other-section-title { font-size: 24px; }
+    .other-detail .other-body { font-size: 19px; }
+    .other-detail .other-table th { font-size: 16px; }
+  }
+    
+  /* ===== 修正標題被裁切 ===== */
+  .other-detail.other-detail .other-header-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .other-detail.other-detail .other-header-name {
+    display: -webkit-box;
+    overflow: hidden;
+    padding-bottom: 2px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .other-detail.other-detail .other-toc-label {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .other-detail.other-detail .other-knowledge {
+    scroll-margin-top: 16px;
+  }
+    
+  /* ===== 修正右側閱讀區的卡片被擠壓 ===== */
+  .other-detail.other-detail .other-main {
+    grid-auto-rows: max-content;
+  }
+
+  .other-detail.other-detail .other-main > * {
+    min-height: min-content;
+  }
 `;
 
 const DETAIL_FIELDS = [
@@ -1167,8 +1538,88 @@ export default function OtherDetailPage({
   onPrint,
   backLabel = '返回列表',
 }) {
-  const rootRef = useRef(null);
+
+    const rootRef = useRef(null);
+  const tocListRef = useRef(null);
   const [printDialogOpen, setPrintDialogOpen] = useState(false);
+  const [activeSectionId, setActiveSectionId] = useState('');
+
+  useEffect(() => {
+    const root = rootRef.current;
+
+    if (!root) return undefined;
+
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+
+      const nodes = Array.from(
+        root.querySelectorAll('.other-knowledge[id]')
+      );
+
+      if (nodes.length === 0) {
+        setActiveSectionId('');
+        return;
+      }
+
+      const scroller = root.querySelector('.other-scroll');
+      const baseTop = scroller
+        ? scroller.getBoundingClientRect().top
+        : root.getBoundingClientRect().top;
+
+      let current = nodes[0].id;
+
+      for (const node of nodes) {
+        if (node.getBoundingClientRect().top - baseTop <= 140) {
+          current = node.id;
+        } else {
+          break;
+        }
+      }
+
+      setActiveSectionId(current);
+    };
+
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+
+    update();
+    root.addEventListener('scroll', onScroll, {
+      passive: true,
+      capture: true,
+    });
+
+    return () => {
+      root.removeEventListener('scroll', onScroll, { capture: true });
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [item]);
+
+  useEffect(() => {
+    const list = tocListRef.current;
+
+    if (!list || !activeSectionId) return;
+
+    const element = list.querySelector(
+      `[data-toc-id="${activeSectionId}"]`
+    );
+
+    if (!element) return;
+
+    const top = element.offsetTop;
+    const bottom = top + element.offsetHeight;
+
+    if (top < list.scrollTop) {
+      list.scrollTo({ top: top - 8, behavior: 'smooth' });
+    } else if (bottom > list.scrollTop + list.clientHeight) {
+      list.scrollTo({
+        top: bottom - list.clientHeight + 8,
+        behavior: 'smooth',
+      });
+    }
+  }, [activeSectionId]);
 
   if (!item) return null;
 
@@ -1310,56 +1761,15 @@ export default function OtherDetailPage({
         </div>
       </header>
 
-      <main className="other-scroll">
-        <div className="other-page">
-          <section className="other-panel other-hero">
-            <p className="other-hero-eyebrow">
-              GLOSSARY · 名詞材料
-            </p>
-
-            <h2 className="other-name">{name}</h2>
-
-            {englishName && (
-              <p className="other-english">{englishName}</p>
-            )}
-
-            <div className="other-tags">
-              <span className="other-tag">{categoryLabel}</span>
-
-              {type && type !== categoryLabel && (
-                <span className="other-tag other-tag--body">
-                  {type}
-                </span>
-              )}
-            </div>
-
-            {description && (
-              <p className="other-lead">{description}</p>
-            )}
-
-            {fields.length > 0 && (
-              <dl className="other-facts">
-                {fields.map((field) => (
-                  <div
-                    key={field.key}
-                    className={`other-fact${
-                      field.value.length > 24 ? ' is-wide' : ''
-                    }`}
-                  >
-                    <dt>{field.label}</dt>
-
-                    <dd>
-                      <FormattedText value={field.value} />
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </section>
-
+            <main className="other-scroll">
+        <div
+          className={`other-page${tocItems.length > 0 ? ' has-toc' : ''}`}
+        >
           {tocItems.length > 0 && (
             <nav className="other-toc" aria-label="內容目錄">
               <div className="other-toc-head">
+                <p className="other-toc-eyebrow">CONTENTS</p>
+
                 <h3 className="other-small-title">內容目錄</h3>
 
                 <span className="other-toc-count">
@@ -1367,12 +1777,15 @@ export default function OtherDetailPage({
                 </span>
               </div>
 
-              <div className="other-toc-list">
+              <div className="other-toc-list" ref={tocListRef}>
                 {tocItems.map((entry) => (
                   <button
                     key={entry.id}
                     type="button"
-                    className="other-toc-link"
+                    data-toc-id={entry.id}
+                    className={`other-toc-link${
+                      activeSectionId === entry.id ? ' is-active' : ''
+                    }`}
                     style={{
                       paddingLeft: 12 + Math.min(entry.level, 4) * 14,
                     }}
@@ -1391,46 +1804,93 @@ export default function OtherDetailPage({
             </nav>
           )}
 
-          <div className="other-panel other-reading">
-            {introduction && (
-              <DetailSection title="詳細介紹" inset>
-                <FormattedText value={introduction} />
-              </DetailSection>
-            )}
+          <div className="other-main">
+            <section className="other-panel other-hero">
+              <p className="other-hero-eyebrow">
+                GLOSSARY · 名詞材料
+              </p>
 
-            {sections.length > 0 && (
-              <DetailSection title="內容架構">
-                <KnowledgeSections sections={sections} />
-              </DetailSection>
-            )}
+              <h2 className="other-name">{name}</h2>
 
-            {note && (
-              <DetailSection title="補充說明" inset>
-                <FormattedText value={note} />
-              </DetailSection>
-            )}
+              {englishName && (
+                <p className="other-english">{englishName}</p>
+              )}
 
-            {caution && (
-              <DetailSection title="注意事項">
-                <div className="other-alert">
-                  <FormattedText value={caution} />
-                </div>
-              </DetailSection>
-            )}
+              <div className="other-tags">
+                <span className="other-tag">{categoryLabel}</span>
 
-            {!hasReadingContent && (
-              <div className="other-empty-state">
-                <h2 className="other-small-title">
-                  {description || fields.length
-                    ? '基本資料已列於上方'
-                    : '尚無詳細內容'}
-                </h2>
-
-                <p className="other-empty">
-                  此項目目前尚未補充詳細介紹或章節內容。
-                </p>
+                {type && type !== categoryLabel && (
+                  <span className="other-tag other-tag--body">
+                    {type}
+                  </span>
+                )}
               </div>
-            )}
+
+              {description && (
+                <p className="other-lead">{description}</p>
+              )}
+
+              {fields.length > 0 && (
+                <dl className="other-facts">
+                  {fields.map((field) => (
+                    <div
+                      key={field.key}
+                      className={`other-fact${
+                        field.value.length > 24 ? ' is-wide' : ''
+                      }`}
+                    >
+                      <dt>{field.label}</dt>
+
+                      <dd>
+                        <FormattedText value={field.value} />
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </section>
+
+            <div className="other-panel other-reading">
+              {introduction && (
+                <DetailSection title="詳細介紹" inset>
+                  <FormattedText value={introduction} />
+                </DetailSection>
+              )}
+
+              {sections.length > 0 && (
+                <DetailSection title="內容架構">
+                  <KnowledgeSections sections={sections} />
+                </DetailSection>
+              )}
+
+              {note && (
+                <DetailSection title="補充說明" inset>
+                  <FormattedText value={note} />
+                </DetailSection>
+              )}
+
+              {caution && (
+                <DetailSection title="注意事項">
+                  <div className="other-alert">
+                    <FormattedText value={caution} />
+                  </div>
+                </DetailSection>
+              )}
+
+              {!hasReadingContent && (
+                <div className="other-empty-state">
+                  <h2 className="other-small-title">
+                    {description || fields.length
+                      ? '基本資料已列於上方'
+                      : '尚無詳細內容'}
+                  </h2>
+
+                  <p className="other-empty">
+                    此項目目前尚未補充詳細介紹或章節內容。
+                  </p>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </main>

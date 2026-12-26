@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import OilChemistryCharts from './OilChemistryCharts';
+
 
 const OIL_STYLES = `
   .oil-detail {
     --oil-max: 1320px;
-        --oil-bg: #f1eeea;
+    --oil-bg: #f1eeea;
     --oil-surface: #faf8f5;
     --oil-soft: #ebe6e0;
     --oil-text: #3f4642;
@@ -13,13 +14,10 @@ const OIL_STYLES = `
     --oil-accent: #66786c;
     --oil-selected: #e0e5dc;
     --oil-selected-text: #4a5a4f;
-    --oil-accent-soft: color-mix(in srgb, var(--oil-accent) 38%, transparent);
     --oil-accent-wash: color-mix(in srgb, var(--oil-accent) 9%, transparent);
     --oil-mark-bg: #e6dcc9;
     --oil-mark-text: #5a5040;
     --oil-warn-bg: #f1e6df;
-    --oil-warn-border: #e0cfc3;
-    --oil-warn-bar: #b98d7b;
     --oil-shadow: 0 24px 56px -40px rgb(70 62 55 / 35%);
     --oil-serif: "Noto Serif TC", "Source Han Serif TC", "Songti TC", "PMingLiU", serif;
     --oil-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -52,7 +50,7 @@ const OIL_STYLES = `
   }
 
   :root[data-app-theme='dark'] .oil-detail {
-        --oil-bg: #26292a;
+    --oil-bg: #26292a;
     --oil-surface: #2e3233;
     --oil-soft: #373c3c;
     --oil-text: #e6e2db;
@@ -63,9 +61,7 @@ const OIL_STYLES = `
     --oil-selected-text: #d3ddd5;
     --oil-mark-bg: #4d4637;
     --oil-mark-text: #e6d9b8;
-    --oil-warn-bg: #3d3530;
-    --oil-warn-border: #5a4a40;
-    --oil-warn-bar: #c79a86;
+    --oil-warn-bg: #3d3330;
     --oil-shadow: 0 24px 56px -36px rgb(0 0 0 / 75%);
 
     color-scheme: dark;
@@ -105,7 +101,7 @@ const OIL_STYLES = `
   .oil-detail .oil-eyebrow {
     margin: 0;
     color: var(--oil-accent);
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.24em;
     line-height: 1.6;
@@ -116,7 +112,7 @@ const OIL_STYLES = `
     overflow: hidden;
     color: var(--oil-text);
     font-family: var(--oil-serif);
-    font-size: 21px;
+    font-size: 23px;
     font-weight: 600;
     letter-spacing: 0.1em;
     line-height: 1.5;
@@ -137,7 +133,7 @@ const OIL_STYLES = `
     padding: 8px 20px;
     background: var(--oil-surface);
     color: var(--oil-text);
-    font-size: 14px;
+    font-size: 15px;
     letter-spacing: 0.06em;
     line-height: 1.5;
     cursor: pointer;
@@ -206,7 +202,6 @@ const OIL_STYLES = `
 
   .oil-detail .oil-reading {
     padding: 12px 56px 24px;
-    counter-reset: oil-sec;
     animation-delay: 90ms;
   }
 
@@ -239,6 +234,7 @@ const OIL_STYLES = `
   .oil-detail .oil-hero::after {
     position: absolute;
     border-radius: 50%;
+    background: var(--oil-accent-wash);
     pointer-events: none;
     content: "";
   }
@@ -248,8 +244,7 @@ const OIL_STYLES = `
     right: -120px;
     width: 440px;
     height: 440px;
-    border: 1px solid var(--oil-accent-soft);
-    opacity: 0.45;
+    opacity: 0.5;
   }
 
   .oil-detail .oil-hero::after {
@@ -257,9 +252,7 @@ const OIL_STYLES = `
     right: -50px;
     width: 300px;
     height: 300px;
-    border: 1px solid var(--oil-accent-soft);
-    background: var(--oil-accent-wash);
-    opacity: 0.75;
+    opacity: 0.9;
   }
 
   .oil-detail .oil-hero > * {
@@ -287,9 +280,6 @@ const OIL_STYLES = `
   }
 
   .oil-detail .oil-english {
-    display: flex;
-    align-items: center;
-    gap: 16px;
     margin: 14px 0 0;
     color: var(--oil-muted);
     font-family: Georgia, "Times New Roman", serif;
@@ -297,15 +287,6 @@ const OIL_STYLES = `
     font-style: italic;
     line-height: 1.7;
     overflow-wrap: anywhere;
-  }
-
-  .oil-detail .oil-english::before {
-    width: 40px;
-    height: 1px;
-    flex-shrink: 0;
-    background: var(--oil-accent);
-    opacity: 0.65;
-    content: "";
   }
 
   .oil-detail .oil-tags {
@@ -320,12 +301,12 @@ const OIL_STYLES = `
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    border: 1px solid var(--oil-border);
+    border: 0;
     border-radius: 999px;
     padding: 5px 15px 5px 12px;
-    background: var(--oil-surface);
+    background: var(--oil-soft);
     color: var(--oil-muted);
-    font-size: 14px;
+    font-size: 15px;
     letter-spacing: 0.06em;
     line-height: 1.7;
     overflow-wrap: anywhere;
@@ -342,7 +323,6 @@ const OIL_STYLES = `
   }
 
   .oil-detail .oil-tag--body {
-    border-color: var(--oil-accent-soft);
     background: var(--oil-accent-wash);
     color: var(--oil-selected-text);
   }
@@ -359,11 +339,9 @@ const OIL_STYLES = `
   .oil-detail .oil-lead {
     max-width: 74ch;
     margin: 34px 0 0;
-    border-left: 2px solid var(--oil-accent-soft);
-    padding-left: 22px;
     color: var(--oil-text);
     font-family: var(--oil-serif);
-    font-size: 18px;
+    font-size: 20px;
     line-height: 2.1;
     letter-spacing: 0.03em;
     white-space: pre-wrap;
@@ -376,13 +354,11 @@ const OIL_STYLES = `
     grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
     gap: 14px;
     margin: 44px 0 0;
-    border-top: 1px solid var(--oil-border);
-    padding-top: 36px;
   }
 
   .oil-detail .oil-fact {
     min-width: 0;
-    border: 1px solid var(--oil-border);
+    border: 0;
     border-radius: 18px;
     padding: 16px 20px 18px;
     background: var(--oil-soft);
@@ -395,7 +371,7 @@ const OIL_STYLES = `
   .oil-detail .oil-fact dt {
     margin: 0 0 6px;
     color: var(--oil-muted);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.18em;
     line-height: 1.7;
@@ -406,7 +382,7 @@ const OIL_STYLES = `
     margin: 0;
     color: var(--oil-text);
     font-family: var(--oil-serif);
-    font-size: 18.5px;
+    font-size: 20px;
     font-weight: 500;
     line-height: 1.8;
     letter-spacing: 0.03em;
@@ -425,7 +401,7 @@ const OIL_STYLES = `
     display: flex;
     gap: 6px;
     overflow-x: auto;
-    border: 1px solid var(--oil-border);
+    border: 0;
     border-radius: 999px;
     padding: 6px;
     background: color-mix(in srgb, var(--oil-surface) 86%, transparent);
@@ -446,7 +422,7 @@ const OIL_STYLES = `
     padding: 8px 18px;
     background: transparent;
     color: var(--oil-muted);
-    font-size: 14px;
+    font-size: 16px;
     letter-spacing: 0.08em;
     line-height: 1.5;
     white-space: nowrap;
@@ -463,51 +439,25 @@ const OIL_STYLES = `
 
   .oil-detail .oil-section {
     min-width: 0;
-    padding: 44px 0;
+    padding: 36px 0;
     scroll-margin-top: 84px;
   }
 
-  .oil-detail .oil-section + .oil-section,
-  .oil-detail .oil-section + .oil-effects,
-  .oil-detail .oil-effects + .oil-section,
-  .oil-detail .oil-effects + .oil-effects {
-    border-top: 1px solid var(--oil-border);
-  }
-
   .oil-detail .oil-section-title {
-    display: flex;
-    align-items: baseline;
-    gap: 14px;
-    margin: 0 0 24px;
+    margin: 0 0 18px;
     color: var(--oil-text);
     font-family: var(--oil-serif);
-    font-size: 27px;
+    font-size: 30px;
     font-weight: 700;
     line-height: 1.5;
     letter-spacing: 0.1em;
   }
 
-    .oil-detail .oil-section-title::before {
-    display: none;
-  }
-
-  .oil-detail .oil-section-title::after {
-    align-self: center;
-    height: 1px;
-    flex: 1;
-    background: linear-gradient(
-      90deg,
-      var(--oil-border),
-      transparent
-    );
-    content: "";
-  }
-
   .oil-detail .oil-body {
-    color: color-mix(in srgb, var(--oil-text) 78%, var(--oil-muted));
-    font-size: 19px;
-    line-height: 2.1;
-    letter-spacing: 0.02em;
+    color: color-mix(in srgb, var(--oil-text) 82%, var(--oil-muted));
+    font-size: 21px;
+    line-height: 2.15;
+    letter-spacing: 0.03em;
     overflow-wrap: anywhere;
   }
 
@@ -556,26 +506,22 @@ const OIL_STYLES = `
 
   .oil-detail .oil-empty {
     color: var(--oil-muted);
-    font-size: 15px;
+    font-size: 17px;
     font-style: italic;
     line-height: 1.9;
     opacity: 0.75;
   }
 
   .oil-detail .oil-inset {
-    border: 1px solid var(--oil-border);
+    border: 0;
     border-radius: 22px;
     padding: 26px 30px;
     background: var(--oil-soft);
-    box-shadow: inset 4px 0 0 var(--oil-accent-soft);
+    box-shadow: none;
   }
 
-  
-
   .oil-detail .oil-section.is-warn .oil-inset {
-    border-color: var(--oil-warn-border);
     background: var(--oil-warn-bg);
-    box-shadow: inset 4px 0 0 var(--oil-warn-bar);
   }
 
   .oil-detail .oil-effects {
@@ -583,22 +529,10 @@ const OIL_STYLES = `
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .oil-detail .oil-effects .oil-section {
-    border-top: 0;
-  }
-
-  .oil-detail .oil-effects .oil-section + .oil-section {
-    border-top: 1px solid var(--oil-border);
-  }
-
   @media (min-width: 900px) {
     .oil-detail .oil-effects {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 44px;
-    }
-
-    .oil-detail .oil-effects .oil-section + .oil-section {
-      border-top: 0;
     }
   }
 
@@ -619,7 +553,7 @@ const OIL_STYLES = `
     }
 
     .oil-detail .oil-header-name {
-      font-size: 19px;
+      font-size: 21px;
     }
 
     .oil-detail .oil-header-actions {
@@ -656,15 +590,13 @@ const OIL_STYLES = `
 
     .oil-detail .oil-lead {
       margin-top: 28px;
-      padding-left: 16px;
-      font-size: 17px;
+      font-size: 18px;
     }
 
     .oil-detail .oil-facts {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       margin-top: 34px;
-      padding-top: 28px;
     }
 
     .oil-detail .oil-fact {
@@ -672,7 +604,7 @@ const OIL_STYLES = `
     }
 
     .oil-detail .oil-fact dd {
-      font-size: 20px;
+      font-size: 19px;
     }
 
     .oil-detail .oil-reading {
@@ -680,19 +612,19 @@ const OIL_STYLES = `
     }
 
     .oil-detail .oil-section {
-      padding: 34px 0;
+      padding: 26px 0;
     }
 
     .oil-detail .oil-section-title {
-      font-size: 23px;
+      font-size: 24px;
     }
 
     .oil-detail .oil-body {
-      font-size: 16.5px;
+      font-size: 19px;
     }
 
     .oil-detail .oil-inset {
-      padding: 20px 20px;
+      padding: 20px;
     }
   }
 
@@ -711,71 +643,7 @@ const OIL_STYLES = `
       transition: none;
     }
   }
-  /* ---- 簡化線條 ---- */
-  .oil-detail .oil-hero::before {
-    border: 0;
-    background: var(--oil-accent-wash);
-    opacity: 0.5;
-  }
-
-  .oil-detail .oil-hero::after {
-    border: 0;
-    opacity: 0.9;
-  }
-
-  .oil-detail .oil-english::before {
-    display: none;
-  }
-
-  .oil-detail .oil-lead {
-    border-left: 0;
-    padding-left: 0;
-  }
-
-  .oil-detail .oil-facts {
-    border-top: 0;
-    padding-top: 0;
-  }
-
-  .oil-detail .oil-fact {
-    border: 0;
-  }
-
-  .oil-detail .oil-tag {
-    border-color: transparent;
-    background: var(--oil-soft);
-  }
-
-  .oil-detail .oil-tag--body {
-    border-color: transparent;
-  }
-
-  .oil-detail .oil-section + .oil-section,
-  .oil-detail .oil-section + .oil-effects,
-  .oil-detail .oil-effects + .oil-section,
-  .oil-detail .oil-effects + .oil-effects,
-  .oil-detail .oil-effects .oil-section + .oil-section {
-    border-top: 0;
-  }
-
-  .oil-detail .oil-section-title::after {
-    display: none;
-  }
-
-  .oil-detail .oil-inset {
-    border: 0;
-    box-shadow: none;
-  }
-
-  .oil-detail .oil-section.is-warn .oil-inset {
-    border: 0;
-    box-shadow: none;
-  }
-
-  .oil-detail .oil-nav {
-    border: 0;
-  }
-  `;
+`;
 
 function asText(value) {
   if (Array.isArray(value)) {
@@ -840,7 +708,10 @@ function FormattedText({
   emptyText = '無記載',
   emphasizeLabel = false,
 }) {
-  const text = asText(value).replace(/\r\n?/g, '\n');
+  const text = asText(value)
+    .replace(/\r\n?/g, '\n')
+    .replace(/^\s*\n/, '')
+    .replace(/\s+$/, '');
 
   if (!text.trim()) {
     return <span className="oil-empty">{emptyText}</span>;
@@ -937,12 +808,137 @@ function DetailSection({
   );
 }
 
+function SectionNav({ items, scrollRef, onJump }) {
+  const itemKey = items.map((entry) => entry.id).join('|');
+  const [activeId, setActiveId] = useState(items[0]?.id || '');
+  const [indicator, setIndicator] = useState({ left: 0, width: 0, ready: false });
+  const navRef = useRef(null);
+  const chipRefs = useRef({});
+  const lockRef = useRef(false);
+  const lockTimerRef = useRef(0);
+
+  useEffect(() => {
+    const root = scrollRef.current;
+
+    if (!root || items.length === 0) return undefined;
+
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+
+      if (lockRef.current) return;
+
+      const rootTop = root.getBoundingClientRect().top;
+      let current = items[0].id;
+
+      for (const entry of items) {
+        const element = document.getElementById(`oil-sec-${entry.id}`);
+
+        if (!element) continue;
+
+        if (element.getBoundingClientRect().top - rootTop <= 140) {
+          current = entry.id;
+        }
+      }
+
+      if (root.scrollTop + root.clientHeight >= root.scrollHeight - 4) {
+        current = items[items.length - 1].id;
+      }
+
+      setActiveId(current);
+    };
+
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+
+    update();
+    root.addEventListener('scroll', onScroll, { passive: true });
+
+    return () => {
+      root.removeEventListener('scroll', onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [itemKey, scrollRef]);
+
+  useEffect(() => {
+    const measure = () => {
+      const chip = chipRefs.current[activeId];
+      const nav = navRef.current;
+
+      if (!chip || !nav) return;
+
+      setIndicator({
+        left: chip.offsetLeft,
+        width: chip.offsetWidth,
+        ready: true,
+      });
+
+      nav.scrollTo({
+        left: chip.offsetLeft - (nav.clientWidth - chip.offsetWidth) / 2,
+        behavior: 'smooth',
+      });
+    };
+
+    measure();
+    window.addEventListener('resize', measure);
+
+    return () => window.removeEventListener('resize', measure);
+  }, [activeId, itemKey]);
+
+  useEffect(() => () => window.clearTimeout(lockTimerRef.current), []);
+
+  const handleClick = (id) => {
+    setActiveId(id);
+    lockRef.current = true;
+    window.clearTimeout(lockTimerRef.current);
+    lockTimerRef.current = window.setTimeout(() => {
+      lockRef.current = false;
+    }, 800);
+    onJump(id);
+  };
+
+  return (
+    <nav className="oil-nav" aria-label="內容導覽" ref={navRef}>
+      <span
+        aria-hidden="true"
+        className={`oil-nav-indicator${indicator.ready ? ' is-ready' : ''}`}
+        style={{
+          width: indicator.width,
+          transform: `translateX(${indicator.left}px)`,
+        }}
+      />
+
+      {items.map((entry) => (
+        <button
+          key={entry.id}
+          type="button"
+          ref={(node) => {
+            chipRefs.current[entry.id] = node;
+          }}
+          className={`oil-nav-chip${activeId === entry.id ? ' is-active' : ''}`}
+          aria-current={activeId === entry.id ? 'true' : undefined}
+          onClick={() => handleClick(entry.id)}
+        >
+          {entry.label}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
 export default function OilModal({
   item,
   onClose,
   onPrint,
   backLabel = '返回列表',
 }) {
+
+  
+    const scrollRef = useRef(null);
+
   if (!item) return null;
 
   const oilTable = item.oilTable || {};
@@ -1111,7 +1107,7 @@ export default function OilModal({
         </div>
       </header>
 
-      <main className="oil-scroll">
+      <main className="oil-scroll" ref={scrollRef}>
         <div className="oil-page">
           <section className="oil-panel oil-hero">
             <p className="oil-hero-eyebrow">ESSENTIAL OIL · 精油</p>
@@ -1159,19 +1155,12 @@ export default function OilModal({
             )}
           </section>
 
-          {navItems.length > 0 && (
-            <nav className="oil-nav" aria-label="內容導覽">
-              {navItems.map((entry) => (
-                <button
-                  key={entry.id}
-                  type="button"
-                  className="oil-nav-chip"
-                  onClick={() => jumpTo(entry.id)}
-                >
-                  {entry.label}
-                </button>
-              ))}
-            </nav>
+                    {navItems.length > 0 && (
+            <SectionNav
+              items={navItems}
+              scrollRef={scrollRef}
+              onJump={jumpTo}
+            />
           )}
 
           <div className="oil-panel oil-reading">
@@ -1265,7 +1254,6 @@ export default function OilModal({
               <DetailSection
                 title="中醫角度"
                 value={getValue('ChineseMedicine')}
-                inset
               />
             </div>
 

@@ -104,15 +104,7 @@ const DATA_CARD_STYLES = `
     overflow-wrap: anywhere;
   }
 
-  .app-data-card .card-tag::before {
-    width: 6px;
-    height: 6px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    background: var(--dc-muted);
-    opacity: 0.5;
-    content: "";
-  }
+  
 
   .app-data-card .card-code {
     padding: 3px 13px;
@@ -122,9 +114,7 @@ const DATA_CARD_STYLES = `
     letter-spacing: 0.1em;
   }
 
-  .app-data-card .card-code::before {
-    display: none;
-  }
+  
 
   .app-data-card .card-category {
     flex-shrink: 0;

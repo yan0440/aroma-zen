@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useRef } from 'react';
+import SectionNav from './SectionNav';
 
 const HERB_STYLES = `
   .herb-detail {
@@ -645,6 +646,266 @@ const HERB_STYLES = `
       transition: none;
     }
   }
+    /* ===== 中藥頁：玻璃（同精油頁） ===== */
+.herb-detail.herb-detail {
+  background:
+    radial-gradient(ellipse 50% 40% at 12% 8%, rgb(160 190 170 / 0.55), transparent 70%),
+    radial-gradient(ellipse 45% 38% at 92% 22%, rgb(214 196 170 / 0.5), transparent 70%),
+    radial-gradient(ellipse 55% 42% at 70% 95%, rgb(170 186 200 / 0.45), transparent 70%),
+    var(--herb-bg);
+}
+
+.herb-detail.herb-detail .herb-header {
+  background: rgb(255 255 255 / 0.38);
+  border-bottom: 1px solid rgb(255 255 255 / 0.5);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+}
+
+.herb-detail.herb-detail .herb-nav {
+  background: rgb(255 255 255 / 0.34);
+  border: 1px solid rgb(255 255 255 / 0.6);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.8),
+    0 12px 32px -14px rgb(40 55 48 / 0.35);
+}
+
+.herb-detail.herb-detail .herb-panel {
+  background: color-mix(in srgb, var(--herb-surface) 70%, transparent);
+  border: 1px solid rgb(255 255 255 / 0.55);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    var(--herb-shadow);
+}
+
+.herb-detail.herb-detail .herb-back {
+  background: rgb(255 255 255 / 0.4);
+  border-color: rgb(255 255 255 / 0.6);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  backdrop-filter: blur(10px) saturate(160%);
+}
+
+/* 夜晚模式 */
+:root[data-app-theme='dark'] .herb-detail.herb-detail {
+  background:
+    radial-gradient(ellipse 50% 40% at 12% 8%, rgb(90 120 105 / 0.5), transparent 70%),
+    radial-gradient(ellipse 45% 38% at 92% 22%, rgb(120 100 80 / 0.4), transparent 70%),
+    radial-gradient(ellipse 55% 42% at 70% 95%, rgb(80 100 125 / 0.4), transparent 70%),
+    var(--herb-bg);
+}
+
+:root[data-app-theme='dark'] .herb-detail.herb-detail .herb-header,
+:root[data-app-theme='dark'] .herb-detail.herb-detail .herb-nav,
+:root[data-app-theme='dark'] .herb-detail.herb-detail .herb-back {
+  background: rgb(50 56 54 / 0.45);
+  border-color: rgb(255 255 255 / 0.12);
+}
+
+:root[data-app-theme='dark'] .herb-detail.herb-detail .herb-panel {
+  background: color-mix(in srgb, var(--herb-surface) 68%, transparent);
+  border-color: rgb(255 255 255 / 0.1);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    var(--herb-shadow);
+}
+
+/* 減少透明度時改回實色 */
+@media (prefers-reduced-transparency: reduce) {
+  .herb-detail.herb-detail .herb-header,
+  .herb-detail.herb-detail .herb-nav,
+  .herb-detail.herb-detail .herb-back {
+    background: var(--herb-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ===== 中藥頁：動畫 ===== */
+.herb-detail.herb-detail {
+  animation: lg-page-in 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.herb-detail.herb-detail .herb-header {
+  animation: lg-slide-down 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.herb-detail.herb-detail .herb-nav {
+  animation: lg-slide-down 460ms 120ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.herb-detail.herb-detail .herb-nav-chip,
+.herb-detail.herb-detail .herb-back,
+.herb-detail.herb-detail .herb-print {
+  position: relative;
+  overflow: hidden;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 220ms ease;
+}
+
+.herb-detail.herb-detail .herb-nav-chip:hover,
+.herb-detail.herb-detail .herb-back:hover {
+  transform: translateY(-1px);
+  background: rgb(255 255 255 / 0.55);
+  box-shadow: 0 6px 16px -8px rgb(40 55 48 / 0.4);
+}
+
+.herb-detail.herb-detail .herb-nav-chip:active,
+.herb-detail.herb-detail .herb-back:active,
+.herb-detail.herb-detail .herb-print:active {
+  transform: scale(0.95);
+}
+
+.herb-detail.herb-detail .herb-nav-chip::after,
+.herb-detail.herb-detail .herb-back::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    rgb(255 255 255 / 0.55) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  pointer-events: none;
+  content: "";
+}
+
+.herb-detail.herb-detail .herb-nav-chip:hover::after,
+.herb-detail.herb-detail .herb-back:hover::after {
+  transform: translateX(120%);
+  transition: transform 700ms ease;
+}
+
+@supports (animation-timeline: view()) {
+  .herb-detail.herb-detail .herb-section {
+    animation: lg-reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .herb-detail.herb-detail,
+  .herb-detail.herb-detail .herb-header,
+  .herb-detail.herb-detail .herb-nav,
+  .herb-detail.herb-detail .herb-section {
+    animation: none;
+  }
+
+  .herb-detail.herb-detail .herb-nav-chip,
+  .herb-detail.herb-detail .herb-back,
+  .herb-detail.herb-detail .herb-print {
+    transition: none;
+  }
+
+  .herb-detail.herb-detail .herb-nav-chip::after,
+  .herb-detail.herb-detail .herb-back::after {
+    display: none;
+  }
+}
+
+/* ===== 中藥頁：導覽列滑動底色 ===== */
+.herb-detail.herb-detail .herb-nav-chip {
+  position: relative;
+  z-index: 1;
+}
+
+.herb-detail.herb-detail .herb-nav-indicator {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  z-index: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.75);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 6px 16px -8px rgb(40 55 48 / 0.5);
+  pointer-events: none;
+}
+
+.herb-detail.herb-detail .herb-nav-indicator.is-ready {
+  transition:
+    transform 420ms cubic-bezier(0.34, 1.3, 0.64, 1),
+    width 420ms cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+.herb-detail.herb-detail .herb-nav-chip.is-active,
+.herb-detail.herb-detail .herb-nav-chip.is-active:hover {
+  background: transparent;
+  color: var(--herb-selected-text);
+  box-shadow: none;
+  transform: none;
+}
+
+:root[data-app-theme='dark'] .herb-detail.herb-detail .herb-nav-indicator {
+  background: rgb(255 255 255 / 0.16);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 6px 16px -8px rgb(0 0 0 / 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .herb-detail.herb-detail .herb-nav-indicator.is-ready {
+    transition: none;
+  }
+}
+
+
+  /* ===== 對齊精油頁的字級與間距 ===== */
+  .herb-detail .herb-eyebrow { font-size: 11px; }
+  .herb-detail .herb-header-name { font-size: 23px; }
+
+  .herb-detail .herb-back,
+  .herb-detail .herb-print { font-size: 15px; }
+
+  .herb-detail .herb-tag { font-size: 15px; }
+  .herb-detail .herb-lead { font-size: 20px; }
+
+  .herb-detail .herb-fact { border: 0; }
+  .herb-detail .herb-fact dt { font-size: 13px; }
+  .herb-detail .herb-fact dd { font-size: 20px; }
+
+  .herb-detail .herb-nav-chip { font-size: 16px; }
+
+  .herb-detail .herb-reading { padding: 12px 56px 24px; }
+  .herb-detail .herb-section { padding: 36px 0; }
+
+  .herb-detail .herb-section-title {
+    margin: 0 0 18px;
+    font-size: 30px;
+  }
+
+  .herb-detail .herb-body {
+    color: color-mix(in srgb, var(--herb-text) 82%, var(--herb-muted));
+    font-size: 21px;
+    line-height: 2.15;
+    letter-spacing: 0.03em;
+  }
+
+  .herb-detail .herb-empty { font-size: 17px; }
+  .herb-detail .herb-inset { border: 0; }
+  .herb-detail .herb-alert { font-size: 17px; }
+
+  @media (min-width: 1200px) {
+    .herb-detail .herb-reading { padding: 16px 72px 32px; }
+  }
+
+  @media (max-width: 640px) {
+    .herb-detail .herb-header-name { font-size: 21px; }
+    .herb-detail .herb-lead { font-size: 18px; }
+    .herb-detail .herb-fact dd { font-size: 19px; }
+    .herb-detail .herb-reading { padding: 4px 24px 12px; }
+    .herb-detail .herb-section { padding: 26px 0; }
+    .herb-detail .herb-section-title { font-size: 24px; }
+    .herb-detail .herb-body { font-size: 19px; }
+    .herb-detail .herb-alert { font-size: 16px; }
+  }
 `;
 
 function asText(value) {
@@ -791,6 +1052,7 @@ export default function HerbModal({
   onPrint,
   backLabel = '返回列表',
 }) {
+  const scrollRef = useRef(null);
   if (!item) return null;
 
   const handleClose = () => {
@@ -892,7 +1154,7 @@ export default function HerbModal({
         </div>
       </header>
 
-      <main className="herb-scroll">
+      <main className="herb-scroll" ref={scrollRef}>
         <div className="herb-page">
           <section className="herb-panel herb-hero">
             <p className="herb-hero-eyebrow">
@@ -943,19 +1205,16 @@ export default function HerbModal({
             )}
           </section>
 
-          {navItems.length > 0 && (
-            <nav className="herb-nav" aria-label="內容導覽">
-              {navItems.map((field) => (
-                <button
-                  key={field.id}
-                  type="button"
-                  className="herb-nav-chip"
-                  onClick={() => jumpTo(field.id)}
-                >
-                  {field.title}
-                </button>
-              ))}
-            </nav>
+                    {navItems.length > 0 && (
+            <SectionNav
+              items={navItems.map((field) => ({
+                id: field.id,
+                label: field.title,
+              }))}
+              scrollRef={scrollRef}
+              onJump={jumpTo}
+              classPrefix="herb"
+            />
           )}
 
           <div className="herb-panel herb-reading">

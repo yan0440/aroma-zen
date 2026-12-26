@@ -8,6 +8,9 @@ import React, {
   useRef,
 } from 'react';
 
+
+
+import SlidingNav from './components/SlidingNav';
 import './styles/appearance.css';
 import './styles/print.css';
 import PrintTemplate from './components/PrintTemplate';
@@ -119,17 +122,27 @@ const toSearchString = (value) => {
   return '';
 };
 
+const pick = (item, key) =>
+  item?.[key] ??
+  item?.oilDetails?.[key] ??
+  item?.acuDetails?.[key];
+
 const SEARCH_FIELDS = [
   { get: (item) => item?.name, weight: 100 },
-  { get: (item) => item?.alias, weight: 70 },
-  { get: (item) => item?.englishName, weight: 70 },
-  { get: (item) => item?.english, weight: 70 },
+  { get: (item) => pick(item, 'alias'), weight: 70 },
+  { get: (item) => pick(item, 'englishName'), weight: 70 },
+  { get: (item) => pick(item, 'english'), weight: 70 },
+  { get: (item) => pick(item, 'latin'), weight: 65 },
   { get: (item) => item?.acuTable?.code || item?.code, weight: 60 },
-  { get: (item) => item?.tag, weight: 40 },
-  { get: (item) => item?.type, weight: 40 },
-  { get: (item) => item?.meridian || item?.acuTable?.meridian, weight: 35 },
-  { get: (item) => item?.effect, weight: 20 },
-  { get: (item) => item?.indications, weight: 20 },
+  { get: (item) => item?.constitutionTag, weight: 45 },
+  { get: (item) => item?.chemicalTag, weight: 45 },
+  { get: (item) => pick(item, 'tag'), weight: 40 },
+  { get: (item) => pick(item, 'type'), weight: 40 },
+  { get: (item) => pick(item, 'meridian') || item?.acuTable?.meridian, weight: 35 },
+  { get: (item) => pick(item, 'family'), weight: 30 },
+  { get: (item) => pick(item, 'attribute'), weight: 25 },
+  { get: (item) => pick(item, 'effect'), weight: 20 },
+  { get: (item) => pick(item, 'indications'), weight: 20 },
 ];
 
 const SPLIT_PATTERN = /[、,，;；/／|｜\s]+/;
@@ -1390,7 +1403,7 @@ export default function App() {
           appearance={appearance}
           onChange={updateAppearance}
         />
-        {printItem && <PrintTemplate item={printItem} />}
+        
       </Suspense>
     );
   }
@@ -1592,34 +1605,21 @@ export default function App() {
       </header>
 
       <div className="home-nav-wrap">
-        <nav aria-label="百科分類" className="home-nav">
-          {CATEGORIES.map((category) => {
-            const isActive = selectedCategory === category;
-
-            const count =
-              categoryCounts[normalizeCategory(category)] || 0;
-
-            return (
-              <button
-                type="button"
-                key={category}
-                aria-pressed={isActive}
-                onClick={() => {
-                  handleCategoryChange(category);
-                }}
-                className={`home-nav-chip ${
-                  isActive ? 'is-active' : ''
-                }`}
-              >
-                {getCategoryLabel(category)}
-
-                {count > 0 && (
-                  <span className="home-nav-count">{count}</span>
-                )}
-              </button>
-            );
-          })}
-        </nav>
+                  <div className="home-nav-wrap">
+            <SlidingNav
+              className="home-nav"
+              chipClassName="home-nav-chip"
+              indicatorClassName="home-nav-indicator"
+              ariaLabel="分類"
+              activeKey={selectedCategory}
+              onSelect={handleCategoryChange}
+              items={CATEGORIES.map((category) => ({
+                key: category,
+                label: getCategoryLabel(category),
+                count: categoryCounts[normalizeCategory(category)] || 0,
+              }))}
+            />
+          </div>
       </div>
 
       <div className="home-content">

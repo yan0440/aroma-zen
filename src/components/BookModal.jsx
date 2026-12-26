@@ -668,6 +668,244 @@ const BOOK_STYLES = `
       transition: none;
     }
   }
+    
+  /* ===== 書籍頁：玻璃 ===== */
+  .book-detail.book-detail {
+    background:
+      radial-gradient(ellipse 50% 40% at 12% 8%, rgb(160 190 170 / 0.55), transparent 70%),
+      radial-gradient(ellipse 45% 38% at 92% 22%, rgb(214 196 170 / 0.5), transparent 70%),
+      radial-gradient(ellipse 55% 42% at 70% 95%, rgb(170 186 200 / 0.45), transparent 70%),
+      var(--book-bg);
+  }
+
+  .book-detail.book-detail .book-header {
+    background: rgb(255 255 255 / 0.38);
+    border-bottom: 1px solid rgb(255 255 255 / 0.5);
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+    backdrop-filter: blur(18px) saturate(170%);
+  }
+
+  .book-detail.book-detail .book-panel {
+    background: color-mix(in srgb, var(--book-surface) 70%, transparent);
+    border: 1px solid rgb(255 255 255 / 0.55);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.7),
+      var(--book-shadow);
+  }
+
+  .book-detail.book-detail .book-back {
+    background: rgb(255 255 255 / 0.4);
+    border-color: rgb(255 255 255 / 0.6);
+    -webkit-backdrop-filter: blur(10px) saturate(160%);
+    backdrop-filter: blur(10px) saturate(160%);
+  }
+
+  .book-detail.book-detail .book-meta,
+  .book-detail.book-detail .book-empty-state,
+  .book-detail.book-detail .book-table-wrap {
+    border: 1px solid rgb(255 255 255 / 0.4);
+    background: color-mix(in srgb, var(--book-soft) 60%, transparent);
+  }
+
+  :root[data-app-theme='dark'] .book-detail.book-detail {
+    background:
+      radial-gradient(ellipse 50% 40% at 12% 8%, rgb(90 120 105 / 0.5), transparent 70%),
+      radial-gradient(ellipse 45% 38% at 92% 22%, rgb(120 100 80 / 0.4), transparent 70%),
+      radial-gradient(ellipse 55% 42% at 70% 95%, rgb(80 100 125 / 0.4), transparent 70%),
+      var(--book-bg);
+  }
+
+  :root[data-app-theme='dark'] .book-detail.book-detail .book-header,
+  :root[data-app-theme='dark'] .book-detail.book-detail .book-back {
+    background: rgb(50 56 54 / 0.45);
+    border-color: rgb(255 255 255 / 0.12);
+  }
+
+  :root[data-app-theme='dark'] .book-detail.book-detail .book-panel {
+    background: color-mix(in srgb, var(--book-surface) 68%, transparent);
+    border-color: rgb(255 255 255 / 0.1);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      var(--book-shadow);
+  }
+
+  :root[data-app-theme='dark'] .book-detail.book-detail .book-meta,
+  :root[data-app-theme='dark'] .book-detail.book-detail .book-empty-state,
+  :root[data-app-theme='dark'] .book-detail.book-detail .book-table-wrap {
+    border-color: rgb(255 255 255 / 0.08);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .book-detail.book-detail .book-header,
+    .book-detail.book-detail .book-back {
+      background: var(--book-surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  /* ===== 書籍頁：動畫 ===== */
+  .book-detail.book-detail {
+    animation: lg-page-in 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .book-detail.book-detail .book-header {
+    animation: lg-slide-down 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .book-detail.book-detail .book-back,
+  .book-detail.book-detail .book-print {
+    position: relative;
+    overflow: hidden;
+    transition:
+      background-color 180ms ease,
+      color 180ms ease,
+      transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      box-shadow 220ms ease;
+  }
+
+  .book-detail.book-detail .book-back:hover {
+    transform: translateY(-1px);
+    background: rgb(255 255 255 / 0.55);
+    box-shadow: 0 6px 16px -8px rgb(40 55 48 / 0.4);
+  }
+
+  .book-detail.book-detail .book-back:active,
+  .book-detail.book-detail .book-print:active {
+    transform: scale(0.95);
+  }
+
+  .book-detail.book-detail .book-back::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      110deg,
+      transparent 30%,
+      rgb(255 255 255 / 0.55) 50%,
+      transparent 70%
+    );
+    transform: translateX(-120%);
+    pointer-events: none;
+    content: "";
+  }
+
+  .book-detail.book-detail .book-back:hover::after {
+    transform: translateX(120%);
+    transition: transform 700ms ease;
+  }
+
+  /* 目錄項目：滑過時微微右移，按下有回饋 */
+  .book-detail.book-detail .book-item-button {
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .book-detail.book-detail .book-item-button:hover {
+    transform: translateX(3px);
+  }
+
+  .book-detail.book-detail .book-item-button:active {
+    transform: scale(0.98);
+  }
+
+  .book-detail.book-detail .book-item-button.is-active {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
+      0 8px 18px -10px color-mix(in srgb, var(--book-accent) 70%, transparent);
+  }
+
+  /* 展開子目錄：淡入 */
+  @keyframes book-children-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .book-detail.book-detail .book-children {
+    animation: book-children-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  /* 切換章節：內容淡入 */
+  @keyframes book-content-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .book-detail.book-detail .book-reader-content {
+    animation: book-content-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .book-detail.book-detail,
+    .book-detail.book-detail .book-header,
+    .book-detail.book-detail .book-children,
+    .book-detail.book-detail .book-reader-content {
+      animation: none;
+    }
+
+    .book-detail.book-detail .book-back,
+    .book-detail.book-detail .book-print,
+    .book-detail.book-detail .book-item-button {
+      transition: none;
+    }
+
+    .book-detail.book-detail .book-back::after {
+      display: none;
+    }
+  }
+    
+  /* ===== 書籍頁：電腦版目錄固定、左右各自捲動 ===== */
+  @media (min-width: 1024px) {
+    .book-detail.book-detail .book-scroll {
+      display: flex;
+      overflow: hidden;
+    }
+
+    .book-detail.book-detail .book-layout {
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+      grid-template-rows: minmax(0, 1fr);
+      padding-bottom: 32px;
+    }
+
+    .book-detail.book-detail .book-directory {
+      position: static;
+      height: 100%;
+      max-height: none;
+    }
+
+    .book-detail.book-detail .book-directory-list {
+      flex: 1;
+      min-height: 0;
+      max-height: none;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .book-detail.book-detail .book-reader {
+      height: 100%;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: var(--book-border) transparent;
+    }
+  }
 `;
 
 function normalizeType(type, level = 0) {
@@ -971,8 +1209,8 @@ export default function BookModal({
         '(min-width: 1024px)'
       ).matches;
 
-      if (isDesktop) {
-        scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+            if (isDesktop) {
+        readerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
         readerRef.current?.scrollIntoView({
           behavior: 'smooth',
@@ -1174,8 +1412,8 @@ export default function BookModal({
             className="book-panel book-reader"
             ref={readerRef}
           >
-            {selectedContent ? (
-              <div>
+                        {selectedContent ? (
+              <div key={selectedContent.id} className="book-reader-content">
                 <div className="book-reader-head">
                   <div className="book-breadcrumb">
                     <span>目錄</span>

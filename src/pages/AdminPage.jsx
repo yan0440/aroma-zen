@@ -747,7 +747,201 @@ const ADMIN_STYLES = `
     .admin-page .admin-dashboard {
       padding: 32px 22px 26px;
     }
-  }    
+  }
+    
+  /* ===== 後台：拿掉標籤圓點 ===== */
+  .admin-page.admin-page .admin-category::before {
+    display: none;
+  }
+
+  .admin-page.admin-page .admin-category {
+    padding: 3px 14px;
+  }
+
+  /* ===== 後台：玻璃 ===== */
+  .admin-page.admin-page {
+    background:
+      radial-gradient(ellipse 50% 40% at 12% 8%, rgb(160 190 170 / 0.55), transparent 70%),
+      radial-gradient(ellipse 45% 38% at 92% 22%, rgb(214 196 170 / 0.5), transparent 70%),
+      radial-gradient(ellipse 55% 42% at 70% 95%, rgb(170 186 200 / 0.45), transparent 70%),
+      var(--admin-bg);
+    background-attachment: fixed;
+  }
+
+  .admin-page.admin-page .admin-header {
+    background: rgb(255 255 255 / 0.38);
+    border-bottom: 1px solid rgb(255 255 255 / 0.5);
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+    backdrop-filter: blur(18px) saturate(170%);
+  }
+
+  .admin-page.admin-page .admin-dashboard,
+  .admin-page.admin-page .admin-toolbar,
+  .admin-page.admin-page .admin-entry {
+    background: color-mix(in srgb, var(--admin-surface) 70%, transparent);
+    border: 1px solid rgb(255 255 255 / 0.55);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.7),
+      var(--admin-shadow);
+  }
+
+  .admin-page.admin-page .admin-dashboard {
+    background:
+      linear-gradient(160deg, var(--admin-accent-wash) 0%, transparent 55%),
+      color-mix(in srgb, var(--admin-surface) 70%, transparent);
+  }
+
+  .admin-page.admin-page .admin-stat-card {
+    border: 1px solid rgb(255 255 255 / 0.4);
+    background: color-mix(in srgb, var(--admin-soft) 55%, transparent);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55);
+  }
+
+  .admin-page.admin-page .admin-button:not(.admin-button-primary):not(.admin-button-selected):not(.admin-button-edit):not(.admin-button-danger) {
+    background: rgb(255 255 255 / 0.4);
+    border-color: rgb(255 255 255 / 0.6);
+    -webkit-backdrop-filter: blur(10px) saturate(160%);
+    backdrop-filter: blur(10px) saturate(160%);
+  }
+
+  .admin-page.admin-page .admin-search {
+    background: rgb(255 255 255 / 0.5);
+    border-color: rgb(255 255 255 / 0.65);
+  }
+
+  .admin-page.admin-page .app-data-card {
+    background: color-mix(in srgb, var(--dc-surface) 70%, transparent);
+    border-color: rgb(255 255 255 / 0.55);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.7),
+      var(--dc-shadow);
+  }
+
+  :root[data-app-theme='dark'] .admin-page.admin-page {
+    background:
+      radial-gradient(ellipse 50% 40% at 12% 8%, rgb(90 120 105 / 0.5), transparent 70%),
+      radial-gradient(ellipse 45% 38% at 92% 22%, rgb(120 100 80 / 0.4), transparent 70%),
+      radial-gradient(ellipse 55% 42% at 70% 95%, rgb(80 100 125 / 0.4), transparent 70%),
+      var(--admin-bg);
+    background-attachment: fixed;
+  }
+
+  :root[data-app-theme='dark'] .admin-page.admin-page .admin-header {
+    background: rgb(50 56 54 / 0.45);
+    border-color: rgb(255 255 255 / 0.12);
+  }
+
+  :root[data-app-theme='dark'] .admin-page.admin-page .admin-dashboard,
+  :root[data-app-theme='dark'] .admin-page.admin-page .admin-toolbar,
+  :root[data-app-theme='dark'] .admin-page.admin-page .admin-entry,
+  :root[data-app-theme='dark'] .admin-page.admin-page .app-data-card {
+    background: color-mix(in srgb, var(--admin-surface) 68%, transparent);
+    border-color: rgb(255 255 255 / 0.1);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      var(--admin-shadow);
+  }
+
+  :root[data-app-theme='dark'] .admin-page.admin-page .admin-stat-card {
+    border-color: rgb(255 255 255 / 0.08);
+    box-shadow: none;
+  }
+
+  :root[data-app-theme='dark'] .admin-page.admin-page .admin-button:not(.admin-button-primary):not(.admin-button-selected):not(.admin-button-edit):not(.admin-button-danger) {
+    background: rgb(50 56 54 / 0.45);
+    border-color: rgb(255 255 255 / 0.12);
+  }
+
+  :root[data-app-theme='dark'] .admin-page.admin-page .admin-search {
+    background: rgb(46 50 51 / 0.55);
+    border-color: rgb(255 255 255 / 0.12);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .admin-page.admin-page .admin-header,
+    .admin-page.admin-page .admin-button {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  /* ===== 後台：動畫 ===== */
+  .admin-page.admin-page .admin-header {
+    animation: lg-slide-down 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .admin-page.admin-page .admin-dashboard,
+  .admin-page.admin-page .admin-toolbar,
+  .admin-page.admin-page .admin-list-head {
+    animation: lg-rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .admin-page.admin-page .admin-toolbar { animation-delay: 80ms; }
+  .admin-page.admin-page .admin-list-head { animation-delay: 140ms; }
+
+  .admin-page.admin-page .admin-list > *,
+  .admin-page.admin-page .admin-grid > * {
+    animation: lg-rise 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .admin-page.admin-page .admin-list > *:nth-child(2),
+  .admin-page.admin-page .admin-grid > *:nth-child(2) { animation-delay: 50ms; }
+  .admin-page.admin-page .admin-list > *:nth-child(3),
+  .admin-page.admin-page .admin-grid > *:nth-child(3) { animation-delay: 100ms; }
+  .admin-page.admin-page .admin-list > *:nth-child(4),
+  .admin-page.admin-page .admin-grid > *:nth-child(4) { animation-delay: 150ms; }
+  .admin-page.admin-page .admin-list > *:nth-child(n + 5),
+  .admin-page.admin-page .admin-grid > *:nth-child(n + 5) { animation-delay: 200ms; }
+
+  .admin-page.admin-page .admin-button {
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .admin-page.admin-page .admin-button:hover {
+    transform: translateY(-1px);
+  }
+
+  .admin-page.admin-page .admin-button:active {
+    transform: scale(0.95);
+  }
+
+  .admin-page.admin-page .admin-entry:hover {
+    transform: translateY(-2px);
+  }
+
+  .admin-page.admin-page .admin-stat-card {
+    transition: transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .admin-page.admin-page .admin-stat-card:hover {
+    transform: translateY(-2px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .admin-page.admin-page .admin-header,
+    .admin-page.admin-page .admin-dashboard,
+    .admin-page.admin-page .admin-toolbar,
+    .admin-page.admin-page .admin-list-head,
+    .admin-page.admin-page .admin-list > *,
+    .admin-page.admin-page .admin-grid > * {
+      animation: none;
+    }
+
+    .admin-page.admin-page .admin-button,
+    .admin-page.admin-page .admin-stat-card {
+      transition: none;
+    }
+
+    .admin-page.admin-page .admin-button:hover,
+    .admin-page.admin-page .admin-entry:hover,
+    .admin-page.admin-page .admin-stat-card:hover {
+      transform: none;
+    }
+  }
+        
 `;
 
 function normalizeCategory(category = '') {

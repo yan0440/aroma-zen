@@ -321,3 +321,632 @@
     transition: none;
   }
 }
+.oil-detail .oil-nav {
+  background: rgb(255 255 255 / 0.42);
+  border: 1px solid rgb(255 255 255 / 0.55);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    0 10px 30px -14px rgb(40 50 45 / 0.35);
+}
+
+:root[data-app-theme='dark'] .oil-detail .oil-nav {
+  background: rgb(60 66 64 / 0.45);
+  border-color: rgb(255 255 255 / 0.12);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.15),
+    0 10px 30px -14px rgb(0 0 0 / 0.6);
+}
+
+/* 背景色塊：讓玻璃有東西可以透出來 */
+.oil-detail.oil-detail {
+  background:
+    radial-gradient(ellipse 50% 40% at 12% 8%, rgb(160 190 170 / 0.55), transparent 70%),
+    radial-gradient(ellipse 45% 38% at 92% 22%, rgb(214 196 170 / 0.5), transparent 70%),
+    radial-gradient(ellipse 55% 42% at 70% 95%, rgb(170 186 200 / 0.45), transparent 70%),
+    var(--oil-bg);
+}
+
+/* 頂部標題列 */
+.oil-detail.oil-detail .oil-header {
+  background: rgb(255 255 255 / 0.38);
+  border-bottom: 1px solid rgb(255 255 255 / 0.5);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+}
+
+/* 浮動導覽列 */
+.oil-detail.oil-detail .oil-nav {
+  background: rgb(255 255 255 / 0.34);
+  border: 1px solid rgb(255 255 255 / 0.6);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.8),
+    0 12px 32px -14px rgb(40 55 48 / 0.35);
+}
+
+/* 卡片：略帶透明，不加模糊以免捲動卡頓 */
+.oil-detail.oil-detail .oil-panel {
+  background: color-mix(in srgb, var(--oil-surface) 70%, transparent);
+  border: 1px solid rgb(255 255 255 / 0.55);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    var(--oil-shadow);
+}
+
+/* 返回與列印按鈕 */
+.oil-detail.oil-detail .oil-back {
+  background: rgb(255 255 255 / 0.4);
+  border-color: rgb(255 255 255 / 0.6);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  backdrop-filter: blur(10px) saturate(160%);
+}
+
+/* 夜晚模式 */
+:root[data-app-theme='dark'] .oil-detail.oil-detail {
+  background:
+    radial-gradient(ellipse 50% 40% at 12% 8%, rgb(90 120 105 / 0.5), transparent 70%),
+    radial-gradient(ellipse 45% 38% at 92% 22%, rgb(120 100 80 / 0.4), transparent 70%),
+    radial-gradient(ellipse 55% 42% at 70% 95%, rgb(80 100 125 / 0.4), transparent 70%),
+    var(--oil-bg);
+}
+
+:root[data-app-theme='dark'] .oil-detail.oil-detail .oil-header,
+:root[data-app-theme='dark'] .oil-detail.oil-detail .oil-nav,
+:root[data-app-theme='dark'] .oil-detail.oil-detail .oil-back {
+  background: rgb(50 56 54 / 0.45);
+  border-color: rgb(255 255 255 / 0.12);
+}
+
+:root[data-app-theme='dark'] .oil-detail.oil-detail .oil-panel {
+  background: color-mix(in srgb, var(--oil-surface) 68%, transparent);
+  border-color: rgb(255 255 255 / 0.1);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    var(--oil-shadow);
+}
+
+/* 系統設定為減少透明度時，自動改回實色 */
+@media (prefers-reduced-transparency: reduce) {
+  .oil-detail.oil-detail .oil-header,
+  .oil-detail.oil-detail .oil-nav,
+  .oil-detail.oil-detail .oil-back {
+    background: var(--oil-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}@media (prefers-reduced-transparency: reduce) {
+  .oil-detail .oil-nav {
+    background: var(--oil-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* 頁面開啟：整頁淡入並微微放大 */
+@keyframes lg-page-in {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.oil-detail.oil-detail {
+  animation: lg-page-in 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* 頂部列與導覽列：從上方滑入 */
+@keyframes lg-slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.oil-detail.oil-detail .oil-header {
+  animation: lg-slide-down 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.oil-detail.oil-detail .oil-nav {
+  animation: lg-slide-down 460ms 120ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* 按鈕與導覽標籤：按下有彈性，滑過有高光 */
+.oil-detail.oil-detail .oil-nav-chip,
+.oil-detail.oil-detail .oil-back,
+.oil-detail.oil-detail .oil-print {
+  position: relative;
+  overflow: hidden;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 220ms ease;
+}
+
+.oil-detail.oil-detail .oil-nav-chip:hover,
+.oil-detail.oil-detail .oil-back:hover {
+  transform: translateY(-1px);
+  background: rgb(255 255 255 / 0.55);
+  box-shadow: 0 6px 16px -8px rgb(40 55 48 / 0.4);
+}
+
+.oil-detail.oil-detail .oil-nav-chip:active,
+.oil-detail.oil-detail .oil-back:active,
+.oil-detail.oil-detail .oil-print:active {
+  transform: scale(0.95);
+}
+
+.oil-detail.oil-detail .oil-nav-chip::after,
+.oil-detail.oil-detail .oil-back::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    rgb(255 255 255 / 0.55) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  pointer-events: none;
+  content: "";
+}
+
+.oil-detail.oil-detail .oil-nav-chip:hover::after,
+.oil-detail.oil-detail .oil-back:hover::after {
+  transform: translateX(120%);
+  transition: transform 700ms ease;
+}
+
+/* 內容區塊：捲動到時淡入（支援的瀏覽器才會有） */
+@supports (animation-timeline: view()) {
+  @keyframes lg-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .oil-detail.oil-detail .oil-section {
+    animation: lg-reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+
+/* 系統設定為減少動態時，全部關掉 */
+@media (prefers-reduced-motion: reduce) {
+  .oil-detail.oil-detail,
+  .oil-detail.oil-detail .oil-header,
+  .oil-detail.oil-detail .oil-nav,
+  .oil-detail.oil-detail .oil-section {
+    animation: none;
+  }
+
+  .oil-detail.oil-detail .oil-nav-chip,
+  .oil-detail.oil-detail .oil-back,
+  .oil-detail.oil-detail .oil-print {
+    transition: none;
+  }
+
+  .oil-detail.oil-detail .oil-nav-chip::after,
+  .oil-detail.oil-detail .oil-back::after {
+    display: none;
+  }
+}
+.oil-detail.oil-detail .oil-nav-chip {
+  position: relative;
+  z-index: 1;
+}
+
+.oil-detail.oil-detail .oil-nav-indicator {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  z-index: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.75);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 6px 16px -8px rgb(40 55 48 / 0.5);
+  pointer-events: none;
+}
+
+.oil-detail.oil-detail .oil-nav-indicator.is-ready {
+  transition:
+    transform 420ms cubic-bezier(0.34, 1.3, 0.64, 1),
+    width 420ms cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+.oil-detail.oil-detail .oil-nav-chip.is-active,
+.oil-detail.oil-detail .oil-nav-chip.is-active:hover {
+  background: transparent;
+  color: var(--oil-selected-text);
+  box-shadow: none;
+  transform: none;
+}
+
+:root[data-app-theme='dark'] .oil-detail.oil-detail .oil-nav-indicator {
+  background: rgb(255 255 255 / 0.16);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 6px 16px -8px rgb(0 0 0 / 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oil-detail.oil-detail .oil-nav-indicator.is-ready {
+    transition: none;
+  }
+}
+/* ===== 首頁：玻璃 ===== */
+.home.home .home-nav-wrap .home-nav {
+  position: relative;
+  background: rgb(255 255 255 / 0.36) !important;
+  border: 1px solid rgb(255 255 255 / 0.6) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.8),
+    0 12px 32px -14px rgb(40 55 48 / 0.35) !important;
+}
+
+.home.home .home-nav-wrap .home-nav-indicator {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  z-index: 0;
+  border-radius: 999px;
+  background: var(--home-accent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 8px 18px -8px color-mix(in srgb, var(--home-accent) 70%, transparent);
+  pointer-events: none;
+}
+
+.home.home .home-nav-wrap .home-nav-indicator.is-ready {
+  transition:
+    transform 420ms cubic-bezier(0.34, 1.3, 0.64, 1),
+    width 420ms cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+.home.home .home-nav-wrap .home-nav .home-nav-chip {
+  position: relative;
+  z-index: 1;
+}
+
+.home.home .home-nav-wrap .home-nav .home-nav-chip.is-active,
+.home.home .home-nav-wrap .home-nav .home-nav-chip.is-active:hover {
+  background: transparent !important;
+  color: var(--home-on-accent) !important;
+}
+
+.home.home .home-pill:not(.home-pill--primary) {
+  background: rgb(255 255 255 / 0.4);
+  border-color: rgb(255 255 255 / 0.6);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  backdrop-filter: blur(10px) saturate(160%);
+}
+
+.home.home .home-search .home-search-input {
+  background: rgb(255 255 255 / 0.5) !important;
+  border-color: rgb(255 255 255 / 0.65) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+}
+
+/* 夜晚模式 */
+.home.home[data-theme='dark'] .home-nav-wrap .home-nav {
+  background: rgb(50 56 54 / 0.45) !important;
+  border-color: rgb(255 255 255 / 0.12) !important;
+}
+
+.home.home[data-theme='dark'] .home-pill:not(.home-pill--primary) {
+  background: rgb(50 56 54 / 0.45);
+  border-color: rgb(255 255 255 / 0.12);
+}
+
+.home.home[data-theme='dark'] .home-search .home-search-input {
+  background: rgb(46 50 51 / 0.55) !important;
+  border-color: rgb(255 255 255 / 0.12) !important;
+}
+
+/* ===== 首頁：動畫 ===== */
+@keyframes lg-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.home.home .home-topbar,
+.home.home .home-eyebrow,
+.home.home .home-title,
+.home.home .home-lead,
+.home.home .home-search {
+  animation: lg-rise 560ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.home.home .home-eyebrow { animation-delay: 60ms; }
+.home.home .home-title { animation-delay: 120ms; }
+.home.home .home-lead { animation-delay: 180ms; }
+.home.home .home-search { animation-delay: 240ms; }
+
+.home.home .home-grid > *,
+.home.home .home-list > * {
+  animation: lg-rise 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.home.home .home-grid > *:nth-child(2),
+.home.home .home-list > *:nth-child(2) { animation-delay: 50ms; }
+.home.home .home-grid > *:nth-child(3),
+.home.home .home-list > *:nth-child(3) { animation-delay: 100ms; }
+.home.home .home-grid > *:nth-child(4),
+.home.home .home-list > *:nth-child(4) { animation-delay: 150ms; }
+.home.home .home-grid > *:nth-child(n + 5),
+.home.home .home-list > *:nth-child(n + 5) { animation-delay: 200ms; }
+
+.home.home .home-pill,
+.home.home .home-nav-chip {
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.home.home .home-pill:hover { transform: translateY(-1px); }
+.home.home .home-pill:active,
+.home.home .home-nav-chip:active { transform: scale(0.95); }
+
+@media (prefers-reduced-motion: reduce) {
+  .home.home .home-topbar,
+  .home.home .home-eyebrow,
+  .home.home .home-title,
+  .home.home .home-lead,
+  .home.home .home-search,
+  .home.home .home-grid > *,
+  .home.home .home-list > * {
+    animation: none;
+  }
+
+  .home.home .home-nav-wrap .home-nav-indicator.is-ready {
+    transition: none;
+  }
+}
+/* ===== 穴道頁：玻璃（同精油頁） ===== */
+.acu-detail.acu-detail {
+  background:
+    radial-gradient(ellipse 50% 40% at 12% 8%, rgb(160 190 170 / 0.55), transparent 70%),
+    radial-gradient(ellipse 45% 38% at 92% 22%, rgb(214 196 170 / 0.5), transparent 70%),
+    radial-gradient(ellipse 55% 42% at 70% 95%, rgb(170 186 200 / 0.45), transparent 70%),
+    var(--acu-bg);
+}
+
+.acu-detail.acu-detail .acu-header {
+  background: rgb(255 255 255 / 0.38);
+  border-bottom: 1px solid rgb(255 255 255 / 0.5);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+}
+
+.acu-detail.acu-detail .acu-nav {
+  background: rgb(255 255 255 / 0.34);
+  border: 1px solid rgb(255 255 255 / 0.6);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.8),
+    0 12px 32px -14px rgb(40 55 48 / 0.35);
+}
+
+.acu-detail.acu-detail .acu-panel {
+  background: color-mix(in srgb, var(--acu-surface) 70%, transparent);
+  border: 1px solid rgb(255 255 255 / 0.55);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    var(--acu-shadow);
+}
+
+.acu-detail.acu-detail .acu-back {
+  background: rgb(255 255 255 / 0.4);
+  border-color: rgb(255 255 255 / 0.6);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  backdrop-filter: blur(10px) saturate(160%);
+}
+
+/* 夜晚模式 */
+:root[data-app-theme='dark'] .acu-detail.acu-detail {
+  background:
+    radial-gradient(ellipse 50% 40% at 12% 8%, rgb(90 120 105 / 0.5), transparent 70%),
+    radial-gradient(ellipse 45% 38% at 92% 22%, rgb(120 100 80 / 0.4), transparent 70%),
+    radial-gradient(ellipse 55% 42% at 70% 95%, rgb(80 100 125 / 0.4), transparent 70%),
+    var(--acu-bg);
+}
+
+:root[data-app-theme='dark'] .acu-detail.acu-detail .acu-header,
+:root[data-app-theme='dark'] .acu-detail.acu-detail .acu-nav,
+:root[data-app-theme='dark'] .acu-detail.acu-detail .acu-back {
+  background: rgb(50 56 54 / 0.45);
+  border-color: rgb(255 255 255 / 0.12);
+}
+
+:root[data-app-theme='dark'] .acu-detail.acu-detail .acu-panel {
+  background: color-mix(in srgb, var(--acu-surface) 68%, transparent);
+  border-color: rgb(255 255 255 / 0.1);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    var(--acu-shadow);
+}
+
+/* 減少透明度時改回實色 */
+@media (prefers-reduced-transparency: reduce) {
+  .acu-detail.acu-detail .acu-header,
+  .acu-detail.acu-detail .acu-nav,
+  .acu-detail.acu-detail .acu-back {
+    background: var(--acu-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ===== 穴道頁：動畫 ===== */
+.acu-detail.acu-detail {
+  animation: lg-page-in 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.acu-detail.acu-detail .acu-header {
+  animation: lg-slide-down 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.acu-detail.acu-detail .acu-nav {
+  animation: lg-slide-down 460ms 120ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.acu-detail.acu-detail .acu-nav-chip,
+.acu-detail.acu-detail .acu-back,
+.acu-detail.acu-detail .acu-print {
+  position: relative;
+  overflow: hidden;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 220ms ease;
+}
+
+.acu-detail.acu-detail .acu-nav-chip:hover,
+.acu-detail.acu-detail .acu-back:hover {
+  transform: translateY(-1px);
+  background: rgb(255 255 255 / 0.55);
+  box-shadow: 0 6px 16px -8px rgb(40 55 48 / 0.4);
+}
+
+.acu-detail.acu-detail .acu-nav-chip:active,
+.acu-detail.acu-detail .acu-back:active,
+.acu-detail.acu-detail .acu-print:active {
+  transform: scale(0.95);
+}
+
+.acu-detail.acu-detail .acu-nav-chip::after,
+.acu-detail.acu-detail .acu-back::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    rgb(255 255 255 / 0.55) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  pointer-events: none;
+  content: "";
+}
+
+.acu-detail.acu-detail .acu-nav-chip:hover::after,
+.acu-detail.acu-detail .acu-back:hover::after {
+  transform: translateX(120%);
+  transition: transform 700ms ease;
+}
+
+@supports (animation-timeline: view()) {
+  .acu-detail.acu-detail .acu-section {
+    animation: lg-reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acu-detail.acu-detail,
+  .acu-detail.acu-detail .acu-header,
+  .acu-detail.acu-detail .acu-nav,
+  .acu-detail.acu-detail .acu-section {
+    animation: none;
+  }
+
+  .acu-detail.acu-detail .acu-nav-chip,
+  .acu-detail.acu-detail .acu-back,
+  .acu-detail.acu-detail .acu-print {
+    transition: none;
+  }
+
+  .acu-detail.acu-detail .acu-nav-chip::after,
+  .acu-detail.acu-detail .acu-back::after {
+    display: none;
+  }
+}
+
+/* ===== 穴道頁：導覽列滑動底色 ===== */
+.acu-detail.acu-detail .acu-nav-chip {
+  position: relative;
+  z-index: 1;
+}
+
+.acu-detail.acu-detail .acu-nav-indicator {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  z-index: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.75);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 6px 16px -8px rgb(40 55 48 / 0.5);
+  pointer-events: none;
+}
+
+.acu-detail.acu-detail .acu-nav-indicator.is-ready {
+  transition:
+    transform 420ms cubic-bezier(0.34, 1.3, 0.64, 1),
+    width 420ms cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+.acu-detail.acu-detail .acu-nav-chip.is-active,
+.acu-detail.acu-detail .acu-nav-chip.is-active:hover {
+  background: transparent;
+  color: var(--acu-selected-text);
+  box-shadow: none;
+  transform: none;
+}
+
+:root[data-app-theme='dark'] .acu-detail.acu-detail .acu-nav-indicator {
+  background: rgb(255 255 255 / 0.16);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 6px 16px -8px rgb(0 0 0 / 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acu-detail.acu-detail .acu-nav-indicator.is-ready {
+    transition: none;
+  }
+}
+/* 百科標籤：全部不要圓點 */
+[class$="-detail"][class$="-detail"] [class*="-tag"]::before,
+.app-data-card .card-tag::before,
+.admin-page.admin-page .admin-category::before {
+  display: none;
+}
+
+[class$="-detail"][class$="-detail"] [class*="-tag"] {
+  padding-left: 15px;
+}

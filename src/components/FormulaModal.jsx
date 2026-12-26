@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import SectionNav from './SectionNav';
 
 const FORMULA_STYLES = `
   .formula-detail {
@@ -687,6 +688,266 @@ const FORMULA_STYLES = `
       transition: none;
     }
   }
+    
+  /* ===== 方劑頁：玻璃 ===== */
+  .formula-detail.formula-detail {
+    background:
+      radial-gradient(ellipse 50% 40% at 12% 8%, rgb(160 190 170 / 0.55), transparent 70%),
+      radial-gradient(ellipse 45% 38% at 92% 22%, rgb(214 196 170 / 0.5), transparent 70%),
+      radial-gradient(ellipse 55% 42% at 70% 95%, rgb(170 186 200 / 0.45), transparent 70%),
+      var(--formula-bg);
+  }
+
+  .formula-detail.formula-detail .formula-header {
+    background: rgb(255 255 255 / 0.38);
+    border-bottom: 1px solid rgb(255 255 255 / 0.5);
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+    backdrop-filter: blur(18px) saturate(170%);
+  }
+
+  .formula-detail.formula-detail .formula-nav {
+    background: rgb(255 255 255 / 0.34);
+    border: 1px solid rgb(255 255 255 / 0.6);
+    -webkit-backdrop-filter: blur(16px) saturate(170%);
+    backdrop-filter: blur(16px) saturate(170%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.8),
+      0 12px 32px -14px rgb(40 55 48 / 0.35);
+  }
+
+  .formula-detail.formula-detail .formula-panel {
+    background: color-mix(in srgb, var(--formula-surface) 70%, transparent);
+    border: 1px solid rgb(255 255 255 / 0.55);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.7),
+      var(--formula-shadow);
+  }
+
+  .formula-detail.formula-detail .formula-back {
+    background: rgb(255 255 255 / 0.4);
+    border-color: rgb(255 255 255 / 0.6);
+    -webkit-backdrop-filter: blur(10px) saturate(160%);
+    backdrop-filter: blur(10px) saturate(160%);
+  }
+
+  :root[data-app-theme='dark'] .formula-detail.formula-detail {
+    background:
+      radial-gradient(ellipse 50% 40% at 12% 8%, rgb(90 120 105 / 0.5), transparent 70%),
+      radial-gradient(ellipse 45% 38% at 92% 22%, rgb(120 100 80 / 0.4), transparent 70%),
+      radial-gradient(ellipse 55% 42% at 70% 95%, rgb(80 100 125 / 0.4), transparent 70%),
+      var(--formula-bg);
+  }
+
+  :root[data-app-theme='dark'] .formula-detail.formula-detail .formula-header,
+  :root[data-app-theme='dark'] .formula-detail.formula-detail .formula-nav,
+  :root[data-app-theme='dark'] .formula-detail.formula-detail .formula-back {
+    background: rgb(50 56 54 / 0.45);
+    border-color: rgb(255 255 255 / 0.12);
+  }
+
+  :root[data-app-theme='dark'] .formula-detail.formula-detail .formula-panel {
+    background: color-mix(in srgb, var(--formula-surface) 68%, transparent);
+    border-color: rgb(255 255 255 / 0.1);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      var(--formula-shadow);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .formula-detail.formula-detail .formula-header,
+    .formula-detail.formula-detail .formula-nav,
+    .formula-detail.formula-detail .formula-back {
+      background: var(--formula-surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  /* ===== 方劑頁：動畫 ===== */
+  .formula-detail.formula-detail {
+    animation: lg-page-in 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .formula-detail.formula-detail .formula-header {
+    animation: lg-slide-down 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .formula-detail.formula-detail .formula-nav {
+    animation: lg-slide-down 460ms 120ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .formula-detail.formula-detail .formula-nav-chip,
+  .formula-detail.formula-detail .formula-back,
+  .formula-detail.formula-detail .formula-print {
+    position: relative;
+    overflow: hidden;
+    transition:
+      background-color 180ms ease,
+      color 180ms ease,
+      transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      box-shadow 220ms ease;
+  }
+
+  .formula-detail.formula-detail .formula-nav-chip:hover,
+  .formula-detail.formula-detail .formula-back:hover {
+    transform: translateY(-1px);
+    background: rgb(255 255 255 / 0.55);
+    box-shadow: 0 6px 16px -8px rgb(40 55 48 / 0.4);
+  }
+
+  .formula-detail.formula-detail .formula-nav-chip:active,
+  .formula-detail.formula-detail .formula-back:active,
+  .formula-detail.formula-detail .formula-print:active {
+    transform: scale(0.95);
+  }
+
+  .formula-detail.formula-detail .formula-nav-chip::after,
+  .formula-detail.formula-detail .formula-back::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      110deg,
+      transparent 30%,
+      rgb(255 255 255 / 0.55) 50%,
+      transparent 70%
+    );
+    transform: translateX(-120%);
+    pointer-events: none;
+    content: "";
+  }
+
+  .formula-detail.formula-detail .formula-nav-chip:hover::after,
+  .formula-detail.formula-detail .formula-back:hover::after {
+    transform: translateX(120%);
+    transition: transform 700ms ease;
+  }
+
+  @supports (animation-timeline: view()) {
+    .formula-detail.formula-detail .formula-section {
+      animation: lg-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .formula-detail.formula-detail,
+    .formula-detail.formula-detail .formula-header,
+    .formula-detail.formula-detail .formula-nav,
+    .formula-detail.formula-detail .formula-section {
+      animation: none;
+    }
+
+    .formula-detail.formula-detail .formula-nav-chip,
+    .formula-detail.formula-detail .formula-back,
+    .formula-detail.formula-detail .formula-print {
+      transition: none;
+    }
+
+    .formula-detail.formula-detail .formula-nav-chip::after,
+    .formula-detail.formula-detail .formula-back::after {
+      display: none;
+    }
+  }
+
+  /* ===== 方劑頁：導覽列滑動底色 ===== */
+  .formula-detail.formula-detail .formula-nav-chip {
+    position: relative;
+    z-index: 1;
+  }
+
+  .formula-detail.formula-detail .formula-nav-indicator {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 0;
+    z-index: 0;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.75);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      0 6px 16px -8px rgb(40 55 48 / 0.5);
+    pointer-events: none;
+  }
+
+  .formula-detail.formula-detail .formula-nav-indicator.is-ready {
+    transition:
+      transform 420ms cubic-bezier(0.34, 1.3, 0.64, 1),
+      width 420ms cubic-bezier(0.34, 1.3, 0.64, 1);
+  }
+
+  .formula-detail.formula-detail .formula-nav-chip.is-active,
+  .formula-detail.formula-detail .formula-nav-chip.is-active:hover {
+    background: transparent;
+    color: var(--formula-selected-text);
+    box-shadow: none;
+    transform: none;
+  }
+
+  :root[data-app-theme='dark'] .formula-detail.formula-detail .formula-nav-indicator {
+    background: rgb(255 255 255 / 0.16);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.25),
+      0 6px 16px -8px rgb(0 0 0 / 0.6);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .formula-detail.formula-detail .formula-nav-indicator.is-ready {
+      transition: none;
+    }
+  }
+
+  /* ===== 對齊精油頁的字級與間距 ===== */
+  .formula-detail .formula-eyebrow { font-size: 11px; }
+  .formula-detail .formula-header-name { font-size: 23px; }
+
+  .formula-detail .formula-back,
+  .formula-detail .formula-print { font-size: 15px; }
+
+  .formula-detail .formula-tag { font-size: 15px; }
+  .formula-detail .formula-lead { font-size: 20px; }
+
+  .formula-detail .formula-fact { border: 0; }
+  .formula-detail .formula-fact dt { font-size: 13px; }
+  .formula-detail .formula-fact dd { font-size: 20px; }
+
+  .formula-detail .formula-nav-chip { font-size: 16px; }
+
+  .formula-detail .formula-reading { padding: 12px 56px 24px; }
+  .formula-detail .formula-section { padding: 36px 0; }
+
+  .formula-detail .formula-section-title {
+    margin: 0 0 18px;
+    font-size: 30px;
+  }
+
+  .formula-detail .formula-body {
+    color: color-mix(in srgb, var(--formula-text) 82%, var(--formula-muted));
+    font-size: 21px;
+    line-height: 2.15;
+    letter-spacing: 0.03em;
+  }
+
+  .formula-detail .formula-empty { font-size: 17px; }
+  .formula-detail .formula-inset { border: 0; }
+  .formula-detail .formula-alert { font-size: 17px; }
+  .formula-detail .formula-table { font-size: 17px; }
+
+  @media (min-width: 1200px) {
+    .formula-detail .formula-reading { padding: 16px 72px 32px; }
+  }
+
+  @media (max-width: 640px) {
+    .formula-detail .formula-header-name { font-size: 21px; }
+    .formula-detail .formula-lead { font-size: 18px; }
+    .formula-detail .formula-fact dd { font-size: 19px; }
+    .formula-detail .formula-reading { padding: 4px 24px 12px; }
+    .formula-detail .formula-section { padding: 26px 0; }
+    .formula-detail .formula-section-title { font-size: 24px; }
+    .formula-detail .formula-body { font-size: 19px; }
+    .formula-detail .formula-alert { font-size: 16px; }
+    .formula-detail .formula-table { font-size: 15px; }
+  }
 `;
 
 function asText(value) {
@@ -875,6 +1136,8 @@ export default function FormulaModal({
   onPrint,
   backLabel = '返回列表',
 }) {
+    const scrollRef = useRef(null);
+
   if (!item) return null;
 
   const handleClose = () => {
@@ -972,7 +1235,7 @@ export default function FormulaModal({
         </div>
       </header>
 
-      <main className="formula-scroll">
+            <main className="formula-scroll" ref={scrollRef}>
         <div className="formula-page">
           <section className="formula-panel formula-hero">
             <p className="formula-hero-eyebrow">
@@ -1023,19 +1286,16 @@ export default function FormulaModal({
             )}
           </section>
 
-          {navItems.length > 0 && (
-            <nav className="formula-nav" aria-label="內容導覽">
-              {navItems.map((field) => (
-                <button
-                  key={field.id}
-                  type="button"
-                  className="formula-nav-chip"
-                  onClick={() => jumpTo(field.id)}
-                >
-                  {field.title}
-                </button>
-              ))}
-            </nav>
+                    {navItems.length > 0 && (
+            <SectionNav
+              items={navItems.map((field) => ({
+                id: field.id,
+                label: field.title,
+              }))}
+              scrollRef={scrollRef}
+              onJump={jumpTo}
+              classPrefix="formula"
+            />
           )}
 
           <div className="formula-panel formula-reading">

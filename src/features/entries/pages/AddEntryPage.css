@@ -1,4 +1,4 @@
-/* 新增／編輯百科頁：共用 App 外觀設定 */
+/* 新增／編輯百科頁：共用 App 外觀設定 + 玻璃樣式 */
 
 .entry-editor-page {
   --editor-bg: var(--app-bg, #fdfbf7);
@@ -33,7 +33,56 @@
   color-scheme: dark;
 }
 
-/* 頁首 */
+/* ===== 玻璃色票（淺色） ===== */
+
+.entry-editor-page.entry-editor-page {
+  --ee-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ee-base: #f1eeea;
+  --ee-blob-1: rgb(160 190 170 / 0.55);
+  --ee-blob-2: rgb(214 196 170 / 0.5);
+  --ee-blob-3: rgb(170 186 200 / 0.45);
+  --ee-edge: rgb(255 255 255 / 0.7);
+  --ee-edge-soft: rgb(255 255 255 / 0.6);
+  --ee-highlight: rgb(255 255 255 / 0.75);
+  --ee-header: rgb(255 255 255 / 0.4);
+  --ee-panel: rgb(255 255 255 / 0.42);
+  --ee-inner: rgb(255 255 255 / 0.38);
+  --ee-field: rgb(255 255 255 / 0.5);
+  --ee-field-hover: rgb(255 255 255 / 0.62);
+  --ee-field-disabled: rgb(255 255 255 / 0.3);
+  --ee-hover: rgb(255 255 255 / 0.55);
+  --ee-bar: rgb(255 255 255 / 0.58);
+  --ee-shadow: 0 24px 56px -40px rgb(70 62 55 / 35%);
+  --ee-pill: linear-gradient(160deg, #4a6350, #3a4f3f);
+  --ee-pill-text: #ffffff;
+  --ee-pill-shadow: 0 10px 24px -14px rgb(58 79 63 / 0.7);
+}
+
+/* ===== 玻璃色票（深色） ===== */
+
+:root[data-app-theme='dark'] .entry-editor-page.entry-editor-page {
+  --ee-base: #26292a;
+  --ee-blob-1: rgb(90 120 105 / 0.5);
+  --ee-blob-2: rgb(120 100 80 / 0.4);
+  --ee-blob-3: rgb(80 100 125 / 0.4);
+  --ee-edge: rgb(255 255 255 / 0.12);
+  --ee-edge-soft: rgb(255 255 255 / 0.1);
+  --ee-highlight: rgb(255 255 255 / 0.12);
+  --ee-header: rgb(40 46 44 / 0.5);
+  --ee-panel: rgb(46 52 50 / 0.5);
+  --ee-inner: rgb(255 255 255 / 0.04);
+  --ee-field: rgb(20 24 23 / 0.45);
+  --ee-field-hover: rgb(20 24 23 / 0.6);
+  --ee-field-disabled: rgb(20 24 23 / 0.25);
+  --ee-hover: rgb(255 255 255 / 0.08);
+  --ee-bar: rgb(40 46 44 / 0.62);
+  --ee-shadow: 0 24px 56px -36px rgb(0 0 0 / 75%);
+  --ee-pill: linear-gradient(160deg, #c3dcc3, #b4cfb4);
+  --ee-pill-text: #17291e;
+  --ee-pill-shadow: 0 10px 24px -14px rgb(0 0 0 / 0.6);
+}
+
+/* ===== 頁首 ===== */
 
 .entry-editor-page > header {
   flex-wrap: wrap;
@@ -54,7 +103,7 @@
   gap: 12px;
 }
 
-/* 標籤與標題 */
+/* ===== 標籤與標題 ===== */
 
 .entry-editor-page label {
   color: var(--editor-muted);
@@ -68,7 +117,7 @@
   color: var(--editor-muted);
 }
 
-/* 目前頁面使用的固定背景色 */
+/* ===== 固定背景色與邊框 ===== */
 
 .entry-editor-page [class~='bg-white'] {
   background-color: var(--editor-surface);
@@ -78,24 +127,13 @@
   background-color: var(--editor-soft);
 }
 
-/* 基本屬性區、內容區與欄位邊框 */
-
 .entry-editor-page [class~='border-[#E5E0D8]'],
 .entry-editor-page [class~='border-[#E5E0D8]/50'],
 .entry-editor-page [class~='border-[#E5E0D8]/60'] {
   border-color: var(--editor-border);
 }
 
-/* 輸入欄位 */
-
-.entry-editor-page input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='color']),
-.entry-editor-page textarea,
-.entry-editor-page select {
-  border-color: var(--editor-border);
-  background-color: var(--editor-input);
-  color: var(--editor-text);
-  caret-color: var(--editor-text);
-}
+/* ===== 輸入欄位（基礎） ===== */
 
 .entry-editor-page input::placeholder,
 .entry-editor-page textarea::placeholder {
@@ -108,37 +146,11 @@
   color: var(--editor-text);
 }
 
-/* 輸入焦點 */
-
-.entry-editor-page input:focus-visible,
-.entry-editor-page textarea:focus-visible,
-.entry-editor-page select:focus-visible {
-  border-color: var(--editor-accent);
-  outline: 2px solid var(--editor-accent);
-  outline-offset: 2px;
-  --tw-ring-color: transparent;
-}
-
-/* 儲存中及唯讀欄位 */
-
-.entry-editor-page input:disabled,
-.entry-editor-page textarea:disabled,
-.entry-editor-page select:disabled {
-  background-color: var(--editor-soft);
-  color: var(--editor-muted);
-  cursor: not-allowed;
-  opacity: 1;
-  -webkit-text-fill-color: var(--editor-muted);
-}
-
-/* 瀏覽器自動填入 */
-
 .entry-editor-page input:-webkit-autofill,
 .entry-editor-page input:-webkit-autofill:hover,
 .entry-editor-page input:-webkit-autofill:focus {
   -webkit-text-fill-color: var(--editor-text);
-  -webkit-box-shadow:
-    0 0 0 1000px var(--editor-input) inset;
+  -webkit-box-shadow: 0 0 0 1000px var(--editor-input) inset;
   caret-color: var(--editor-text);
 }
 
@@ -148,33 +160,11 @@
   color: var(--editor-text);
 }
 
-/* 上下方的儲存按鈕 */
-
-.entry-editor-page button[class~='bg-[#3A4F3F]'] {
-  border: 1px solid var(--editor-primary-bg);
-  background: var(--editor-primary-bg);
-  color: var(--editor-primary-text);
-}
-
-.entry-editor-page button[class~='bg-[#3A4F3F]']:hover:not(:disabled) {
-  background: var(--editor-primary-bg);
-  color: var(--editor-primary-text);
-  box-shadow: 0 0 0 3px rgb(107 144 128 / 18%);
-}
-
-/* 返回／取消按鈕 */
+/* ===== 按鈕基礎 ===== */
 
 .entry-editor-page button[class~='text-[#A39284]'] {
-  border-radius: 12px;
   color: var(--editor-muted);
 }
-
-.entry-editor-page button[class~='text-[#A39284]']:hover:not(:disabled) {
-  background: var(--editor-soft);
-  color: var(--editor-text);
-}
-
-/* 按鈕焦點與停用狀態 */
 
 .entry-editor-page button:focus-visible {
   outline: 2px solid var(--editor-accent);
@@ -193,12 +183,10 @@
   color: var(--editor-error-text);
 }
 
-/* 夜晚模式下，降低面板陰影強度 */
+/* 深色模式降低陰影 */
 
-:root[data-app-theme='dark']
-  .entry-editor-page [class~='shadow-xl'],
-:root[data-app-theme='dark']
-  .entry-editor-page [class~='shadow-lg'] {
+:root[data-app-theme='dark'] .entry-editor-page [class~='shadow-xl'],
+:root[data-app-theme='dark'] .entry-editor-page [class~='shadow-lg'] {
   box-shadow: 0 16px 40px -24px rgb(0 0 0 / 65%);
 }
 
@@ -224,5 +212,355 @@
   .entry-editor-page > header > div > button {
     padding: 10px 14px;
     font-size: 14px;
+  }
+}
+
+/* =========================================================
+   玻璃樣式
+   ========================================================= */
+
+/* 整頁背景 */
+.entry-editor-page.entry-editor-page {
+  color: var(--editor-text);
+  background:
+    radial-gradient(ellipse 50% 40% at 10% 6%, var(--ee-blob-1), transparent 70%),
+    radial-gradient(ellipse 45% 38% at 94% 20%, var(--ee-blob-2), transparent 70%),
+    radial-gradient(ellipse 55% 42% at 70% 98%, var(--ee-blob-3), transparent 70%),
+    var(--ee-base);
+}
+
+/* 頂部標題列 */
+.entry-editor-page.entry-editor-page > header {
+  background: var(--ee-header);
+  border-bottom: 1px solid var(--ee-edge);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  animation: ee-slide-down 420ms var(--ee-ease) backwards;
+}
+
+.entry-editor-page.entry-editor-page > header h2 {
+  letter-spacing: 0.08em;
+}
+
+/* 內容置中，表單做成一張玻璃卡 */
+.entry-editor-page.entry-editor-page main .space-y-2 {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding-bottom: 48px;
+}
+
+.entry-editor-page.entry-editor-page main .bg-transparent {
+  padding: 32px;
+  border: 1px solid var(--ee-edge);
+  border-radius: 28px;
+  background: var(--ee-panel);
+  box-shadow: inset 0 1px 0 var(--ee-highlight), var(--ee-shadow);
+  animation: ee-rise 520ms var(--ee-ease) backwards;
+}
+
+/* 內層小區塊（精油基本屬性、名詞內容） */
+.entry-editor-page.entry-editor-page .rounded-2xl:not(button) {
+  border: 1px solid var(--ee-edge-soft);
+  border-radius: 22px;
+  background: var(--ee-inner);
+  box-shadow: inset 0 1px 0 var(--ee-highlight);
+  animation: ee-rise 480ms var(--ee-ease) 120ms backwards;
+}
+
+.entry-editor-page.entry-editor-page .rounded-2xl:not(button):focus-within {
+  border-color: rgb(58 79 63 / 0.3);
+}
+
+/* 欄位標籤 */
+.entry-editor-page.entry-editor-page label {
+  letter-spacing: 0.14em;
+  transition: color 160ms ease;
+}
+
+.entry-editor-page.entry-editor-page div:focus-within > label {
+  color: var(--editor-text);
+}
+
+/* 輸入框 */
+.entry-editor-page.entry-editor-page input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='color']),
+.entry-editor-page.entry-editor-page textarea,
+.entry-editor-page.entry-editor-page select {
+  border: 1px solid var(--ee-edge);
+  border-radius: 16px;
+  background-color: var(--ee-field);
+  color: var(--editor-text);
+  caret-color: var(--editor-text);
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.entry-editor-page.entry-editor-page input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='color']):hover:not(:disabled):not(:focus),
+.entry-editor-page.entry-editor-page textarea:hover:not(:disabled):not(:focus),
+.entry-editor-page.entry-editor-page select:hover:not(:disabled):not(:focus) {
+  border-color: rgb(58 79 63 / 0.3);
+  background-color: var(--ee-field-hover);
+}
+
+.entry-editor-page.entry-editor-page input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='color']):focus,
+.entry-editor-page.entry-editor-page textarea:focus,
+.entry-editor-page.entry-editor-page select:focus {
+  border-color: var(--editor-accent);
+  background-color: var(--ee-field-hover);
+  outline: none;
+  box-shadow: 0 0 0 4px rgb(58 79 63 / 0.12);
+  --tw-ring-color: transparent;
+}
+
+.entry-editor-page.entry-editor-page input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='color']):disabled,
+.entry-editor-page.entry-editor-page textarea:disabled,
+.entry-editor-page.entry-editor-page select:disabled {
+  background-color: var(--ee-field-disabled);
+  color: var(--editor-muted);
+  cursor: not-allowed;
+  opacity: 1;
+  -webkit-text-fill-color: var(--editor-muted);
+}
+
+/* 文字框依內容自動長高（Chrome、Edge 支援，其他瀏覽器維持原樣） */
+.entry-editor-page.entry-editor-page textarea {
+  field-sizing: content;
+  min-height: 6rem;
+  max-height: 60vh;
+}
+
+/* 檢視模式的唯讀文字框 */
+.entry-editor-page.entry-editor-page div[class*="rounded-xl"][class*="border-[#E5E0D8]"] {
+  border: 1px solid var(--ee-edge-soft);
+  border-radius: 16px;
+  background: var(--ee-field);
+}
+
+/* 主要按鈕（儲存） */
+.entry-editor-page.entry-editor-page button[class*="bg-[#3A4F3F]"] {
+  border: 1px solid var(--ee-edge);
+  border-radius: 999px;
+  background: var(--ee-pill);
+  color: var(--ee-pill-text);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), var(--ee-pill-shadow);
+  transition:
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 180ms ease;
+}
+
+.entry-editor-page.entry-editor-page button[class*="bg-[#3A4F3F]"]:hover:not(:disabled) {
+  background: var(--ee-pill);
+  color: var(--ee-pill-text);
+  transform: translateY(-1px);
+}
+
+.entry-editor-page.entry-editor-page button[class*="bg-[#3A4F3F]"]:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* 取消／關閉按鈕 */
+.entry-editor-page.entry-editor-page button[class*="text-[#A39284]"] {
+  border-radius: 999px;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.entry-editor-page.entry-editor-page button[class*="text-[#A39284]"]:hover:not(:disabled) {
+  background: var(--ee-hover);
+  color: var(--editor-text);
+}
+
+/* ===== 未儲存標籤 ===== */
+
+.entry-editor-page .ee-dirty {
+  margin-left: 12px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--editor-error-bg);
+  color: var(--editor-error-text);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  vertical-align: middle;
+  animation: ee-rise 300ms var(--ee-ease) backwards;
+}
+
+/* ===== 分類分段按鈕 ===== */
+
+.entry-editor-page .ee-segment {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px;
+  border: 1px solid var(--ee-edge);
+  border-radius: 999px;
+  background: var(--ee-field);
+  box-shadow: inset 0 1px 0 var(--ee-highlight);
+}
+
+.entry-editor-page .ee-segment-pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  z-index: 0;
+  border-radius: 999px;
+  background: var(--ee-pill);
+  box-shadow: var(--ee-pill-shadow);
+  pointer-events: none;
+}
+
+.entry-editor-page .ee-segment-pill.is-animated {
+  transition:
+    transform 420ms cubic-bezier(0.34, 1.35, 0.64, 1),
+    width 420ms cubic-bezier(0.34, 1.35, 0.64, 1),
+    opacity 200ms ease;
+}
+
+.entry-editor-page .ee-segment-item {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 20px;
+  background: transparent;
+  color: var(--editor-muted);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.entry-editor-page .ee-segment-item:hover:not(:disabled):not(.is-active) {
+  background: var(--ee-hover);
+  color: var(--editor-text);
+}
+
+.entry-editor-page .ee-segment-item.is-active {
+  background: transparent;
+  box-shadow: none;
+  color: var(--ee-pill-text);
+}
+
+.entry-editor-page .ee-segment-item:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.entry-editor-page .ee-segment-item:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* ===== 固定在底部的操作列 ===== */
+
+.entry-editor-page .ee-actionbar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 10px 12px 10px 24px;
+  border: 1px solid var(--ee-edge);
+  border-radius: 999px;
+  background: var(--ee-bar);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 var(--ee-highlight),
+    0 18px 40px -24px rgb(70 62 55 / 0.45);
+}
+
+.entry-editor-page .ee-actionbar-status {
+  color: var(--editor-muted);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  transition: color 200ms ease;
+}
+
+.entry-editor-page .ee-actionbar-status.is-dirty {
+  color: var(--editor-error-text);
+  font-weight: 600;
+}
+
+.entry-editor-page .ee-actionbar-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.entry-editor-page.entry-editor-page .ee-actionbar button {
+  min-height: 42px;
+  border-radius: 999px;
+}
+
+/* ===== 動畫 ===== */
+
+@keyframes ee-slide-down {
+  from { opacity: 0; transform: translateY(-14px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes ee-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ===== 手機版 ===== */
+
+@media (max-width: 640px) {
+  .entry-editor-page.entry-editor-page main .bg-transparent {
+    padding: 20px 16px;
+    border-radius: 22px;
+  }
+
+  .entry-editor-page .ee-actionbar {
+    border-radius: 24px;
+    padding: 12px 14px;
+  }
+
+  .entry-editor-page .ee-segment-item {
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+}
+
+/* ===== 使用者偏好 ===== */
+
+@media (prefers-reduced-transparency: reduce) {
+  .entry-editor-page.entry-editor-page > header,
+  .entry-editor-page .ee-actionbar {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entry-editor-page.entry-editor-page > header,
+  .entry-editor-page.entry-editor-page main .bg-transparent,
+  .entry-editor-page.entry-editor-page .rounded-2xl,
+  .entry-editor-page .ee-dirty {
+    animation: none;
+  }
+
+  .entry-editor-page.entry-editor-page button,
+  .entry-editor-page .ee-segment-item,
+  .entry-editor-page .ee-segment-pill.is-animated {
+    transition: none;
+    transform: none;
+  }
+
+  .entry-editor-page .ee-segment-pill {
+    transition: none;
   }
 }

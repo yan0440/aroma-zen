@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { getLocationLabel } from '../utils/locationLabel';
+import SectionNav from './SectionNav';
 
 const ACU_STYLES = `
   .acu-detail {
@@ -637,20 +638,62 @@ const ACU_STYLES = `
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .acu-detail .acu-panel {
-      animation: none;
-    }
+  
+  /* ===== 對齊精油頁的字級與間距 ===== */
+  .acu-detail .acu-eyebrow { font-size: 11px; }
+  .acu-detail .acu-header-name { font-size: 23px; }
 
-    .acu-detail .acu-scroll {
-      scroll-behavior: auto;
-    }
+  .acu-detail .acu-back,
+  .acu-detail .acu-print { font-size: 15px; }
 
-    .acu-detail .acu-back,
-    .acu-detail .acu-print,
-    .acu-detail .acu-nav-chip {
-      transition: none;
-    }
+  .acu-detail .acu-tag { font-size: 15px; }
+  .acu-detail .acu-lead { font-size: 20px; }
+
+  .acu-detail .acu-fact { border: 0; }
+  .acu-detail .acu-fact dt { font-size: 13px; }
+  .acu-detail .acu-fact dd { font-size: 20px; }
+
+  .acu-detail .acu-nav {
+    border: 0;
+    box-shadow: 0 14px 34px -26px rgb(20 33 28 / 45%);
+  }
+
+  .acu-detail .acu-nav-chip { font-size: 16px; }
+
+  .acu-detail .acu-reading { padding: 12px 56px 24px; }
+  .acu-detail .acu-section { padding: 36px 0; }
+
+  .acu-detail .acu-section-title {
+    margin: 0 0 18px;
+    font-size: 30px;
+  }
+
+  .acu-detail .acu-body {
+    color: color-mix(in srgb, var(--acu-text) 82%, var(--acu-muted));
+    font-size: 21px;
+    line-height: 2.15;
+    letter-spacing: 0.03em;
+  }
+
+  .acu-detail .acu-empty { font-size: 17px; }
+  .acu-detail .acu-inset { border: 0; box-shadow: none; }
+
+  @media (min-width: 900px) {
+    .acu-detail .acu-effects { gap: 44px; }
+  }
+
+  @media (min-width: 1200px) {
+    .acu-detail .acu-reading { padding: 16px 72px 32px; }
+  }
+
+  @media (max-width: 640px) {
+    .acu-detail .acu-header-name { font-size: 21px; }
+    .acu-detail .acu-lead { font-size: 18px; }
+    .acu-detail .acu-fact dd { font-size: 19px; }
+    .acu-detail .acu-reading { padding: 4px 24px 12px; }
+    .acu-detail .acu-section { padding: 26px 0; }
+    .acu-detail .acu-section-title { font-size: 24px; }
+    .acu-detail .acu-body { font-size: 19px; }
   }
 `;
 
@@ -815,6 +858,8 @@ export default function AcuModal({
   onPrint,
   backLabel = '返回列表',
 }) {
+    const scrollRef = useRef(null);
+
   if (!item) return null;
 
   const acuTable = item.acuTable || {};
@@ -940,7 +985,7 @@ export default function AcuModal({
         </div>
       </header>
 
-      <main className="acu-scroll">
+            <main className="acu-scroll" ref={scrollRef}>
         <div className="acu-page">
           <section className="acu-panel acu-hero">
             <p className="acu-hero-eyebrow">ACUPOINT · 穴位</p>
@@ -994,19 +1039,13 @@ export default function AcuModal({
             )}
           </section>
 
-          {navItems.length > 0 && (
-            <nav className="acu-nav" aria-label="內容導覽">
-              {navItems.map((entry) => (
-                <button
-                  key={entry.id}
-                  type="button"
-                  className="acu-nav-chip"
-                  onClick={() => jumpTo(entry.id)}
-                >
-                  {entry.label}
-                </button>
-              ))}
-            </nav>
+                    {navItems.length > 0 && (
+            <SectionNav
+              items={navItems}
+              scrollRef={scrollRef}
+              onJump={jumpTo}
+              classPrefix="acu"
+            />
           )}
 
           <div className="acu-panel acu-reading">
