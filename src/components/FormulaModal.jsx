@@ -1,28 +1,28 @@
 import React from 'react';
-
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
-const TITLE_FONT = {
-  fontFamily:
-    '"Noto Serif TC", "Source Han Serif TC", "Songti TC", "PMingLiU", serif',
-};
-
 const FORMULA_STYLES = `
   .formula-detail {
-    --formula-bg: var(--app-bg, #fdfbf7);
-    --formula-surface: var(--app-surface, #fffdf8);
-    --formula-soft: var(--app-surface-soft, #f0f3eb);
-    --formula-text: var(--app-text, #283c32);
-    --formula-muted: var(--app-muted, #657565);
-    --formula-border: var(--app-border, #dce2d7);
-    --formula-accent: var(--app-accent, #405e4c);
-    --formula-selected: var(--app-selected, #e3ebdf);
-    --formula-selected-text: var(--app-selected-text, #2f4c3b);
-    --formula-mark-bg: #efe3c9;
-    --formula-mark-text: #4b432c;
-    --formula-danger-bg: rgba(127, 29, 29, 0.08);
-    --formula-danger-text: #9b2c2c;
+    --formula-max: 1320px;
+    --formula-bg: #f1eeea;
+    --formula-surface: #faf8f5;
+    --formula-soft: #ebe6e0;
+    --formula-text: #3f4642;
+    --formula-muted: #7d827c;
+    --formula-border: #ddd7cf;
+    --formula-accent: #66786c;
+    --formula-selected: #e0e5dc;
+    --formula-selected-text: #4a5a4f;
+    --formula-accent-soft: color-mix(in srgb, var(--formula-accent) 38%, transparent);
+    --formula-accent-wash: color-mix(in srgb, var(--formula-accent) 9%, transparent);
+    --formula-mark-bg: #e6dcc9;
+    --formula-mark-text: #5a5040;
+    --formula-danger-bg: #f1e6df;
+    --formula-danger-text: #9a5f58;
+    --formula-shadow: 0 24px 56px -40px rgb(70 62 55 / 35%);
+    --formula-serif: "Noto Serif TC", "Source Han Serif TC", "Songti TC", "PMingLiU", serif;
+    --formula-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
     position: fixed;
     inset: 0;
@@ -33,21 +33,46 @@ const FORMULA_STYLES = `
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
-    background: var(--formula-bg);
+    background:
+      radial-gradient(
+        ellipse 70% 36% at 50% -8%,
+        var(--formula-accent-wash),
+        transparent 70%
+      ),
+      var(--formula-bg);
     color: var(--formula-text);
     color-scheme: light;
   }
 
+  .formula-detail,
+  .formula-detail *,
+  .formula-detail *::before,
+  .formula-detail *::after {
+    box-sizing: border-box;
+  }
+
   :root[data-app-theme='dark'] .formula-detail {
-    --formula-mark-bg: #4a4430;
-    --formula-mark-text: #eee0b5;
-    --formula-danger-bg: rgba(127, 29, 29, 0.22);
-    --formula-danger-text: #fca5a5;
+    --formula-bg: #26292a;
+    --formula-surface: #2e3233;
+    --formula-soft: #373c3c;
+    --formula-text: #e6e2db;
+    --formula-muted: #a3a8a1;
+    --formula-border: #454a49;
+    --formula-accent: #9db0a2;
+    --formula-selected: #3b4540;
+    --formula-selected-text: #d3ddd5;
+    --formula-mark-bg: #4d4637;
+    --formula-mark-text: #e6d9b8;
+    --formula-danger-bg: #3d3330;
+    --formula-danger-text: #e2b4ac;
+    --formula-shadow: 0 24px 56px -36px rgb(0 0 0 / 75%);
 
     color-scheme: dark;
   }
 
   .formula-detail .formula-header {
+    position: relative;
+    z-index: 4;
     flex-shrink: 0;
     border-bottom: 1px solid var(--formula-border);
     background: var(--formula-surface);
@@ -60,9 +85,13 @@ const FORMULA_STYLES = `
     justify-content: space-between;
     gap: 16px;
     width: 100%;
-    max-width: 1360px;
+    max-width: var(--formula-max);
     margin: 0 auto;
-    padding: 16px 24px;
+    padding: 12px 24px;
+  }
+
+  .formula-detail .formula-header-text {
+    min-width: 0;
   }
 
   .formula-detail .formula-header-actions {
@@ -73,20 +102,23 @@ const FORMULA_STYLES = `
   }
 
   .formula-detail .formula-eyebrow {
+    margin: 0;
     color: var(--formula-accent);
-    font-size: 10px;
+    font-size: 10.5px;
     font-weight: 600;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.24em;
     line-height: 1.6;
   }
 
   .formula-detail .formula-header-name {
-    margin-top: 3px;
+    margin: 1px 0 0;
     overflow: hidden;
     color: var(--formula-text);
-    font-size: 35px;
+    font-family: var(--formula-serif);
+    font-size: 21px;
     font-weight: 600;
-    line-height: 1.6;
+    letter-spacing: 0.1em;
+    line-height: 1.5;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -100,26 +132,44 @@ const FORMULA_STYLES = `
     justify-content: center;
     gap: 8px;
     border: 1px solid var(--formula-border);
-    border-radius: 12px;
-    padding: 9px 14px;
+    border-radius: 999px;
+    padding: 8px 20px;
     background: var(--formula-surface);
     color: var(--formula-text);
-    font-size: 13px;
+    font-size: 14px;
+    letter-spacing: 0.06em;
     line-height: 1.5;
     cursor: pointer;
     transition:
-      background-color 160ms ease,
-      border-color 160ms ease;
+      background-color 180ms ease,
+      border-color 180ms ease,
+      transform 180ms var(--formula-ease);
   }
 
-  .formula-detail .formula-back:hover,
-  .formula-detail .formula-print:hover {
+  .formula-detail .formula-print {
+    border-color: var(--formula-accent);
+    background: var(--formula-accent);
+    color: var(--formula-surface);
+    font-weight: 600;
+  }
+
+  .formula-detail .formula-back:hover {
     border-color: var(--formula-accent);
     background: var(--formula-soft);
   }
 
+  .formula-detail .formula-print:hover {
+    opacity: 0.92;
+  }
+
+  .formula-detail .formula-back:active,
+  .formula-detail .formula-print:active {
+    transform: scale(0.97);
+  }
+
   .formula-detail .formula-back:focus-visible,
-  .formula-detail .formula-print:focus-visible {
+  .formula-detail .formula-print:focus-visible,
+  .formula-detail .formula-nav-chip:focus-visible {
     outline: 2px solid var(--formula-accent);
     outline-offset: 3px;
   }
@@ -129,232 +179,327 @@ const FORMULA_STYLES = `
     flex: 1;
     overflow-y: auto;
     overscroll-behavior: contain;
-    scrollbar-color: var(--formula-border) var(--formula-bg);
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: var(--formula-border) transparent;
   }
 
-  .formula-detail .formula-layout {
+  .formula-detail .formula-page {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-    gap: 24px;
+    gap: 22px;
     width: 100%;
-    max-width: 1360px;
+    max-width: var(--formula-max);
     margin: 0 auto;
-    padding: 28px 24px;
-    padding-bottom: max(48px, env(safe-area-inset-bottom, 0px));
+    padding: 32px 24px;
+    padding-bottom: max(72px, env(safe-area-inset-bottom, 0px));
   }
 
   .formula-detail .formula-panel {
     min-width: 0;
     border: 1px solid var(--formula-border);
-    border-radius: 24px;
+    border-radius: 32px;
     background: var(--formula-surface);
-    box-shadow: 0 14px 36px -30px rgb(20 33 28 / 25%);
+    box-shadow: var(--formula-shadow);
+    animation: formula-rise 480ms var(--formula-ease) both;
   }
 
-  .formula-detail .formula-overview {
+  .formula-detail .formula-reading {
+    padding: 8px 56px 16px;
+    animation-delay: 90ms;
+  }
+
+  @keyframes formula-rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .formula-detail .formula-hero {
+    position: relative;
     overflow: hidden;
-  }
-
-  .formula-detail .formula-identity {
-    border-bottom: 1px solid var(--formula-border);
-    padding: 28px;
+    padding: 64px 56px 48px;
     background:
-      radial-gradient(
-        ellipse at 100% 0%,
-        rgb(107 144 128 / 10%),
-        transparent 70%
+      linear-gradient(
+        155deg,
+        var(--formula-accent-wash) 0%,
+        transparent 60%
       ),
       var(--formula-surface);
+  }
+
+  .formula-detail .formula-hero::before,
+  .formula-detail .formula-hero::after {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    content: "";
+  }
+
+  .formula-detail .formula-hero::before {
+    top: -150px;
+    right: -120px;
+    width: 440px;
+    height: 440px;
+    background: var(--formula-accent-wash);
+    opacity: 0.5;
+  }
+
+  .formula-detail .formula-hero::after {
+    top: -80px;
+    right: -50px;
+    width: 300px;
+    height: 300px;
+    background: var(--formula-accent-wash);
+    opacity: 0.9;
+  }
+
+  .formula-detail .formula-hero > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .formula-detail .formula-hero-eyebrow {
+    margin: 0 0 18px;
+    color: var(--formula-accent);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.34em;
+  }
+
+  .formula-detail .formula-name {
+    margin: 0;
+    color: var(--formula-text);
+    font-family: var(--formula-serif);
+    font-size: clamp(44px, 6.4vw, 72px);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: 0.12em;
+    overflow-wrap: anywhere;
+  }
+
+  .formula-detail .formula-alias {
+    margin: 14px 0 0;
+    color: var(--formula-muted);
+    font-family: var(--formula-serif);
+    font-size: clamp(17px, 1.8vw, 22px);
+    line-height: 1.7;
+    letter-spacing: 0.06em;
+    overflow-wrap: anywhere;
   }
 
   .formula-detail .formula-tags {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 16px;
+    gap: 10px;
+    margin-top: 26px;
   }
 
   .formula-detail .formula-tag {
     display: inline-flex;
     align-items: center;
-    border: 1px solid var(--formula-border);
-    border-radius: 7px;
-    padding: 4px 9px;
+    gap: 8px;
+    border: 0;
+    border-radius: 999px;
+    padding: 5px 15px 5px 12px;
     background: var(--formula-soft);
     color: var(--formula-muted);
-    font-size: 11px;
-    line-height: 1.6;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    line-height: 1.7;
     overflow-wrap: anywhere;
   }
 
-  .formula-detail .formula-code {
-    border-color: transparent;
-    background: var(--formula-selected);
+  .formula-detail .formula-tag::before {
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--formula-muted);
+    opacity: 0.5;
+    content: "";
+  }
+
+  .formula-detail .formula-tag--body {
+    background: var(--formula-accent-wash);
     color: var(--formula-selected-text);
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.05em;
   }
 
-  .formula-detail .formula-name {
-    margin: 0;
+  .formula-detail .formula-tag--body::before {
+    background: var(--formula-accent);
+    opacity: 1;
+  }
+
+  :root[data-app-theme='dark'] .formula-detail .formula-tag--body {
     color: var(--formula-text);
-    font-size: 36px;
-    font-weight: 600;
-    line-height: 1.5;
-    letter-spacing: 0.08em;
-    overflow-wrap: anywhere;
   }
 
-  .formula-detail .formula-alias {
-    margin-top: 8px;
-    color: var(--formula-muted);
-    font-family: Georgia, "Times New Roman", serif;
+  .formula-detail .formula-lead {
+    max-width: 74ch;
+    margin: 34px 0 0;
+    color: var(--formula-text);
+    font-family: var(--formula-serif);
     font-size: 18px;
-    font-style: italic;
-    line-height: 1.8;
+    line-height: 2.1;
+    letter-spacing: 0.03em;
+    white-space: pre-wrap;
     overflow-wrap: anywhere;
-  }
-
-  .formula-detail .formula-overview-body {
-    padding: 24px 28px 28px;
+    opacity: 0.88;
   }
 
   .formula-detail .formula-facts {
-    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 14px;
+    margin: 44px 0 0;
   }
 
   .formula-detail .formula-fact {
-    display: grid;
-    grid-template-columns: 76px minmax(0, 1fr);
-    align-items: center;
-    gap: 12px;
-    border-bottom: 1px solid var(--formula-border);
-    padding: 13px 0;
+    min-width: 0;
+    border-radius: 18px;
+    padding: 16px 20px 18px;
+    background: var(--formula-soft);
   }
 
-  .formula-detail .formula-fact:first-child {
-    padding-top: 0;
-  }
-
-  .formula-detail .formula-fact:last-child {
-    border-bottom: 0;
+  .formula-detail .formula-fact.is-wide {
+    grid-column: 1 / -1;
   }
 
   .formula-detail .formula-fact dt {
+    margin: 0 0 6px;
     color: var(--formula-muted);
     font-size: 12px;
-    line-height: 1.9;
-    letter-spacing: 0.06em;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    line-height: 1.7;
   }
 
   .formula-detail .formula-fact dd {
     min-width: 0;
     margin: 0;
     color: var(--formula-text);
-    font-size: 14px;
-    line-height: 1.9;
+    font-family: var(--formula-serif);
+    font-size: 18.5px;
+    font-weight: 500;
+    line-height: 1.8;
+    letter-spacing: 0.03em;
   }
 
-  .formula-detail .formula-summary {
-    margin-top: 0;
-    border-top: 1px solid var(--formula-border);
-    padding-top: 24px;
+  .formula-detail .formula-fact .formula-body {
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
   }
 
-  .formula-detail .formula-summary-title {
-    margin: 0 0 12px;
-    color: var(--formula-text);
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
+  .formula-detail .formula-nav {
+    position: sticky;
+    top: 12px;
+    z-index: 3;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    border-radius: 999px;
+    padding: 6px;
+    background: color-mix(in srgb, var(--formula-surface) 86%, transparent);
+    box-shadow: 0 14px 34px -26px rgb(70 62 55 / 45%);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    backdrop-filter: blur(14px) saturate(1.3);
+    scrollbar-width: none;
   }
 
-  .formula-detail .formula-summary-text {
-    margin: 0;
+  .formula-detail .formula-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .formula-detail .formula-nav-chip {
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 999px;
+    padding: 8px 18px;
+    background: transparent;
     color: var(--formula-muted);
     font-size: 14px;
-    line-height: 2;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+    letter-spacing: 0.08em;
+    line-height: 1.5;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease;
   }
 
-  .formula-detail .formula-reading {
-    padding: 8px 32px;
+  .formula-detail .formula-nav-chip:hover {
+    background: var(--formula-soft);
+    color: var(--formula-text);
   }
 
   .formula-detail .formula-section {
     min-width: 0;
-    padding: 28px 0;
-  }
-
-  .formula-detail .formula-section + .formula-section {
-    border-top: 1px solid var(--formula-border);
+    padding: 26px 0;
+    scroll-margin-top: 84px;
   }
 
   .formula-detail .formula-section-title {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0 0 16px;
+    margin: 0 0 14px;
     color: var(--formula-text);
-    font-size: 16px;
-    font-weight: 600;
-    line-height: 1.7;
-    letter-spacing: 0.08em;
-  }
-
-  .formula-detail .formula-section-title::before {
-    display: block;
-    width: 4px;
-    height: 16px;
-    flex-shrink: 0;
-    border-radius: 999px;
-    background: var(--formula-accent);
-    content: "";
+    font-family: var(--formula-serif);
+    font-size: 27px;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: 0.1em;
   }
 
   .formula-detail .formula-body {
-    color: var(--formula-muted);
-    font-size: 15px;
-    line-height: 2;
+    color: color-mix(in srgb, var(--formula-text) 78%, var(--formula-muted));
+    font-size: 19px;
+    line-height: 2.1;
+    letter-spacing: 0.02em;
     overflow-wrap: anywhere;
   }
 
   .formula-detail .formula-line + .formula-line {
-    margin-top: 6px;
+    margin-top: 8px;
   }
 
   .formula-detail .formula-blank {
-    height: 10px;
+    height: 12px;
   }
 
   .formula-detail .formula-numbered,
   .formula-detail .formula-bullet {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    gap: 10px;
+    gap: 12px;
   }
 
   .formula-detail .formula-number {
-    color: var(--formula-text);
-    font-weight: 600;
+    min-width: 1.5em;
+    color: var(--formula-accent);
+    font-family: var(--formula-serif);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
   }
 
   .formula-detail .formula-bullet-dot {
     color: var(--formula-accent);
+    font-size: 0.55em;
+    line-height: 3.9;
   }
 
   .formula-detail strong {
     color: var(--formula-text);
-    font-weight: 600;
+    font-weight: 700;
   }
 
   .formula-detail mark {
-    border-radius: 4px;
-    padding: 1px 4px;
+    border-radius: 5px;
+    padding: 1px 6px;
     background: var(--formula-mark-bg);
     color: var(--formula-mark-text);
     box-decoration-break: clone;
@@ -363,26 +508,27 @@ const FORMULA_STYLES = `
 
   .formula-detail .formula-empty {
     color: var(--formula-muted);
-    font-size: 14px;
+    font-size: 15px;
     font-style: italic;
     line-height: 1.9;
+    opacity: 0.75;
   }
 
   .formula-detail .formula-inset {
-
-  
-    border: 1px solid var(--formula-border);
-    border-radius: 16px;
-    padding: 18px 20px;
+    border-radius: 22px;
+    padding: 26px 30px;
     background: var(--formula-soft);
   }
 
   .formula-detail .formula-table-wrap {
     margin: 18px 0;
     overflow: hidden;
-    border: 1px solid var(--formula-border);
-    border-radius: 16px;
+    border-radius: 18px;
     background: var(--formula-surface);
+  }
+
+  .formula-detail .formula-inset .formula-table-wrap {
+    background: var(--formula-bg);
   }
 
   .formula-detail .formula-table-scroll {
@@ -393,61 +539,60 @@ const FORMULA_STYLES = `
     width: 100%;
     min-width: 520px;
     border-collapse: collapse;
-    font-size: 13px;
+    font-size: 15px;
     text-align: left;
   }
 
   .formula-detail .formula-table th {
-    border-bottom: 1px solid var(--formula-border);
-    padding: 12px 14px;
-    background: var(--formula-soft);
+    padding: 14px 16px;
+    background: color-mix(in srgb, var(--formula-soft) 80%, var(--formula-border));
     color: var(--formula-text);
     font-weight: 600;
+    letter-spacing: 0.06em;
     text-align: left;
   }
 
   .formula-detail .formula-table td {
     border-top: 1px solid var(--formula-border);
-    padding: 12px 14px;
+    padding: 14px 16px;
     vertical-align: top;
     color: var(--formula-muted);
     line-height: 1.9;
   }
 
-  .formula-detail .formula-table td + td,
-  .formula-detail .formula-table th + th {
-    border-left: 1px solid var(--formula-border);
-  }
-
   .formula-detail .formula-alert {
-    margin-top: 28px;
-    margin-bottom: 22px;
-    border: 1px solid rgba(155, 44, 44, 0.22);
-    border-radius: 16px;
+    margin: 26px 0 18px;
+    border-radius: 22px;
     background: var(--formula-danger-bg);
-    padding: 18px 20px;
+    padding: 22px 28px;
     color: var(--formula-danger-text);
-    font-size: 13px;
-    line-height: 1.9;
+    font-size: 15px;
+    line-height: 2;
+    letter-spacing: 0.03em;
   }
 
-  @media (min-width: 1024px) {
-    .formula-detail .formula-layout {
-      grid-template-columns: 400px minmax(0, 1fr);
-      gap: 28px;
-      padding-top: 32px;
+  .formula-detail .formula-alert strong {
+    color: inherit;
+  }
+
+  @media (min-width: 1200px) {
+    .formula-detail .formula-hero {
+      padding: 72px 72px 56px;
     }
 
-    .formula-detail .formula-overview {
-      position: sticky;
-      top: 28px;
+    .formula-detail .formula-reading {
+      padding: 12px 72px 20px;
     }
   }
 
   @media (max-width: 640px) {
     .formula-detail .formula-header-inner {
       gap: 12px;
-      padding: 14px 16px;
+      padding: 10px 16px;
+    }
+
+    .formula-detail .formula-header-name {
+      font-size: 19px;
     }
 
     .formula-detail .formula-header-actions {
@@ -456,42 +601,89 @@ const FORMULA_STYLES = `
 
     .formula-detail .formula-back,
     .formula-detail .formula-print {
-      padding: 9px 11px;
+      padding: 8px 15px;
     }
 
-    .formula-detail .formula-layout {
-      gap: 18px;
-      padding: 20px 12px 40px;
+    .formula-detail .formula-page {
+      gap: 16px;
+      padding: 16px 12px 56px;
     }
 
-    .formula-detail .formula-identity {
-      padding: 24px;
+    .formula-detail .formula-panel {
+      border-radius: 24px;
     }
 
-    .formula-detail .formula-overview-body {
-      padding: 22px 16px;
+    .formula-detail .formula-hero {
+      padding: 44px 24px 32px;
+    }
+
+    .formula-detail .formula-hero::before {
+      top: -120px;
+      right: -130px;
+    }
+
+    .formula-detail .formula-hero::after {
+      top: -70px;
+      right: -90px;
+    }
+
+    .formula-detail .formula-lead {
+      margin-top: 28px;
+      font-size: 17px;
+    }
+
+    .formula-detail .formula-facts {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      margin-top: 34px;
+    }
+
+    .formula-detail .formula-fact {
+      padding: 14px 16px 16px;
+    }
+
+    .formula-detail .formula-fact dd {
+      font-size: 17px;
     }
 
     .formula-detail .formula-reading {
-      padding: 4px 22px;
+      padding: 4px 24px 8px;
     }
 
     .formula-detail .formula-section {
-      padding: 24px 0;
+      padding: 20px 0;
+    }
+
+    .formula-detail .formula-section-title {
+      margin-bottom: 12px;
+      font-size: 21px;
+    }
+
+    .formula-detail .formula-body {
+      font-size: 16.5px;
     }
 
     .formula-detail .formula-inset {
-      padding: 16px;
+      padding: 20px;
     }
 
-    .formula-detail .formula-name {
-      font-size: 32px;
+    .formula-detail .formula-alert {
+      padding: 18px 20px;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .formula-detail .formula-panel {
+      animation: none;
+    }
+
+    .formula-detail .formula-scroll {
+      scroll-behavior: auto;
+    }
+
     .formula-detail .formula-back,
-    .formula-detail .formula-print {
+    .formula-detail .formula-print,
+    .formula-detail .formula-nav-chip {
       transition: none;
     }
   }
@@ -516,30 +708,18 @@ function renderInline(text) {
       if (!part) return null;
 
       if (part.startsWith('==') && part.endsWith('==')) {
-        return (
-          <mark key={index}>
-            {part.slice(2, -2)}
-          </mark>
-        );
+        return <mark key={index}>{part.slice(2, -2)}</mark>;
       }
 
       if (part.startsWith('**') && part.endsWith('**')) {
-        return (
-          <strong key={index}>
-            {part.slice(2, -2)}
-          </strong>
-        );
+        return <strong key={index}>{part.slice(2, -2)}</strong>;
       }
 
       if (
         (part.startsWith('《') && part.endsWith('》')) ||
         (part.startsWith('【') && part.endsWith('】'))
       ) {
-        return (
-          <strong key={index}>
-            {part}
-          </strong>
-        );
+        return <strong key={index}>{part}</strong>;
       }
 
       return part;
@@ -554,11 +734,7 @@ function FormattedText({
   const text = asText(value).replace(/\r\n?/g, '\n');
 
   if (!text.trim()) {
-    return (
-      <span className="formula-empty">
-        {emptyText}
-      </span>
-    );
+    return <span className="formula-empty">{emptyText}</span>;
   }
 
   const lines = text.split('\n');
@@ -566,23 +742,16 @@ function FormattedText({
   const result = [];
 
   const flushTable = (key) => {
-    if (tableBuffer.length === 0) {
-      return;
-    }
+    if (tableBuffer.length === 0) return;
 
     result.push(
-      <div
-        key={key}
-        className="formula-table-wrap"
-      >
+      <div key={key} className="formula-table-wrap">
         <div className="formula-table-scroll">
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             components={{
               table: ({ children }) => (
-                <table className="formula-table">
-                  {children}
-                </table>
+                <table className="formula-table">{children}</table>
               ),
             }}
           >
@@ -623,17 +792,10 @@ function FormattedText({
 
     if (numbered) {
       result.push(
-        <div
-          key={index}
-          className="formula-line formula-numbered"
-        >
-          <span className="formula-number">
-            {numbered[1]}
-          </span>
+        <div key={index} className="formula-line formula-numbered">
+          <span className="formula-number">{numbered[1]}</span>
 
-          <div>
-            {renderInline(numbered[2])}
-          </div>
+          <div>{renderInline(numbered[2])}</div>
         </div>
       );
 
@@ -642,17 +804,10 @@ function FormattedText({
 
     if (trimmed.startsWith('●')) {
       result.push(
-        <div
-          key={index}
-          className="formula-line formula-bullet"
-        >
-          <span className="formula-bullet-dot">
-            ●
-          </span>
+        <div key={index} className="formula-line formula-bullet">
+          <span className="formula-bullet-dot">●</span>
 
-          <div>
-            {renderInline(trimmed.slice(1).trim())}
-          </div>
+          <div>{renderInline(trimmed.slice(1).trim())}</div>
         </div>
       );
 
@@ -667,16 +822,9 @@ function FormattedText({
       result.push(
         <div key={index} className="formula-line">
           <strong>
-            {renderInline(
-              trimmed.slice(0, colonIndex + 1)
-            )}
-          </strong>
-
-          {' '}
-
-          {renderInline(
-            trimmed.slice(colonIndex + 1)
-          )}
+            {renderInline(trimmed.slice(0, colonIndex + 1))}
+          </strong>{' '}
+          {renderInline(trimmed.slice(colonIndex + 1))}
         </div>
       );
 
@@ -692,14 +840,11 @@ function FormattedText({
 
   flushTable('final-table');
 
-  return (
-    <div className="formula-body">
-      {result}
-    </div>
-  );
+  return <div className="formula-body">{result}</div>;
 }
 
 function DetailSection({
+  id,
   title,
   value,
   inset = false,
@@ -707,10 +852,11 @@ function DetailSection({
   emptyText = '無記載',
 }) {
   return (
-    <section className="formula-section">
-      <h3 className="formula-section-title">
-        {title}
-      </h3>
+    <section
+      id={id ? `formula-sec-${id}` : undefined}
+      className="formula-section"
+    >
+      <h3 className="formula-section-title">{title}</h3>
 
       <div className={inset ? 'formula-inset' : undefined}>
         <FormattedText
@@ -732,15 +878,11 @@ export default function FormulaModal({
   if (!item) return null;
 
   const handleClose = () => {
-    if (typeof onClose === 'function') {
-      onClose();
-    }
+    if (typeof onClose === 'function') onClose();
   };
 
   const handlePrint = () => {
-    if (typeof onPrint === 'function') {
-      onPrint();
-    }
+    if (typeof onPrint === 'function') onPrint();
   };
 
   const alertContent =
@@ -750,71 +892,35 @@ export default function FormulaModal({
       : '');
 
   const rows = [
-    {
-      label: '別名',
-      value: item.alias,
-    },
-    {
-      label: '來源',
-      value: item.source,
-    },
-    {
-      label: '功效',
-      value: item.effect,
-    },
-  ];
+    { label: '來源', value: item.source },
+    { label: '功效', value: item.effect },
+  ].filter((row) => asText(row.value).trim());
 
   const fields = [
-    {
-      title: '製法用量',
-      value: item.preparation,
-      inset: true,
-    },
-    {
-      title: '主治',
-      value: item.indications,
-    },
-    {
-      title: '文獻別錄',
-      value: item.literature,
-      inset: true,
-    },
-    {
-      title: '方義分析',
-      value: item.analysis,
-    },
-    {
-      title: '方論',
-      value: item.discussion,
-      inset: true,
-    },
-    {
-      title: '辨證要點',
-      value: item.syndrome,
-    },
-    {
-      title: '加減變化',
-      value: item.modifications,
-      inset: true,
-    },
-    {
-      title: '注意禁忌',
-      value: item.contraindication,
-    },
-    {
-      title: '現代應用',
-      value: item.modernApp,
-    },
-    {
-      title: '現代藥理',
-      value: item.modernPharmacology,
-      inset: true,
-    },
-    {
-      title: '附方',
-      value: item.prescription,
-    },
-  ];
+    { title: '製法用量', value: item.preparation, inset: true },
+    { title: '主治', value: item.indications },
+    { title: '文獻別錄', value: item.literature, inset: true },
+    { title: '方義分析', value: item.analysis },
+    { title: '方論', value: item.discussion, inset: true },
+    { title: '辨證要點', value: item.syndrome },
+    { title: '加減變化', value: item.modifications, inset: true },
+    { title: '注意禁忌', value: item.contraindication },
+    { title: '現代應用', value: item.modernApp },
+    { title: '現代藥理', value: item.modernPharmacology, inset: true },
+    { title: '附方', value: item.prescription },
+  ].map((field, index) => ({ ...field, id: `f${index}` }));
+
+  const navItems = fields.filter((field) =>
+    asText(field.value).trim()
+  );
+
+  const jumpTo = (id) => {
+    const element = document.getElementById(`formula-sec-${id}`);
+
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   return (
     <div className="formula-detail">
@@ -822,14 +928,12 @@ export default function FormulaModal({
 
       <header className="formula-header">
         <div className="formula-header-inner">
-          <div className="min-w-0">
+          <div className="formula-header-text">
             <p className="formula-eyebrow">
               本草百科 / HERBAL FORMULA
             </p>
 
-            <h1 className="formula-header-name">
-              {item.name}
-            </h1>
+            <h1 className="formula-header-name">{item.name}</h1>
           </div>
 
           <div className="formula-header-actions">
@@ -869,42 +973,44 @@ export default function FormulaModal({
       </header>
 
       <main className="formula-scroll">
-        <div className="formula-layout">
-          <aside className="formula-panel formula-overview">
-            <div className="formula-identity">
+        <div className="formula-page">
+          <section className="formula-panel formula-hero">
+            <p className="formula-hero-eyebrow">
+              HERBAL FORMULA · 方劑
+            </p>
+
+            <h2 className="formula-name">{item.name}</h2>
+
+            {item.alias && (
+              <p className="formula-alias">{item.alias}</p>
+            )}
+
+            {(item.category || item.tag) && (
               <div className="formula-tags">
                 {item.category && (
-                  <span className="formula-tag">
-                    {item.category}
-                  </span>
+                  <span className="formula-tag">{item.category}</span>
                 )}
 
-                {item.tag &&
-                  item.tag !== item.category && (
-                    <span className="formula-tag">
-                      {item.tag}
-                    </span>
-                  )}
+                {item.tag && item.tag !== item.category && (
+                  <span className="formula-tag formula-tag--body">
+                    {item.tag}
+                  </span>
+                )}
               </div>
+            )}
 
-              <h2
-                className="formula-name"
-                style={TITLE_FONT}
-              >
-                {item.name}
-              </h2>
+            <p className="formula-lead">
+              {item.description || '此條目目前尚未填寫簡介。'}
+            </p>
 
-              <p className="formula-alias">
-                {item.alias || '方劑百科'}
-              </p>
-            </div>
-
-            <div className="formula-overview-body">
+            {rows.length > 0 && (
               <dl className="formula-facts">
                 {rows.map((row) => (
                   <div
                     key={row.label}
-                    className="formula-fact"
+                    className={`formula-fact${
+                      asText(row.value).length > 24 ? ' is-wide' : ''
+                    }`}
                   >
                     <dt>{row.label}</dt>
 
@@ -914,24 +1020,29 @@ export default function FormulaModal({
                   </div>
                 ))}
               </dl>
+            )}
+          </section>
 
-              <section className="formula-summary">
-                <h3 className="formula-summary-title">
-                  簡介
-                </h3>
-
-                <p className="formula-summary-text">
-                  {item.description ||
-                    '此條目目前尚未填寫簡介。'}
-                </p>
-              </section>
-            </div>
-          </aside>
+          {navItems.length > 0 && (
+            <nav className="formula-nav" aria-label="內容導覽">
+              {navItems.map((field) => (
+                <button
+                  key={field.id}
+                  type="button"
+                  className="formula-nav-chip"
+                  onClick={() => jumpTo(field.id)}
+                >
+                  {field.title}
+                </button>
+              ))}
+            </nav>
+          )}
 
           <div className="formula-panel formula-reading">
             {fields.map((field) => (
               <DetailSection
-                key={field.title}
+                key={field.id}
+                id={field.id}
                 title={field.title}
                 value={field.value}
                 inset={field.inset}
@@ -940,8 +1051,7 @@ export default function FormulaModal({
 
             {alertContent && (
               <div className="formula-alert">
-                <strong>⚠️ 重要提醒：</strong>{' '}
-                {alertContent}
+                <strong>重要提醒：</strong> {alertContent}
               </div>
             )}
           </div>

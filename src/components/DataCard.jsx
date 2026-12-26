@@ -1,23 +1,20 @@
-import React, { memo, useCallback, useMemo } from 'react';
+import React, { memo, useCallback, useEffect, useMemo } from 'react';
 import { getCardContent } from '../utils/cardContent';
-import { getCategoryTheme } from '../config/categories';
-import Sprig from './Sprig';
 
-const TITLE_FONT = {
-  fontFamily:
-    '"Noto Serif TC", "Source Han Serif TC", "Songti TC", "PMingLiU", serif',
-};
+const STYLE_ID = 'data-card-styles';
 
 const DATA_CARD_STYLES = `
   .app-data-card {
-    --card-bg: var(--app-surface, #fffdf8);
-    --card-soft: var(--app-surface-soft, #f0f3eb);
-    --card-text: var(--app-text, #283c32);
-    --card-muted: var(--app-muted, #657565);
-    --card-border: var(--app-border, #dce2d7);
-    --card-accent: var(--app-accent, #405e4c);
-    --card-selected: var(--app-selected, #e3ebdf);
-    --card-selected-text: var(--app-selected-text, #2f4c3b);
+    --dc-surface: var(--home-surface, var(--admin-surface, #faf8f5));
+    --dc-soft: var(--home-soft, var(--admin-soft, #ebe6e0));
+    --dc-text: var(--home-text, var(--admin-text, #3f4642));
+    --dc-muted: var(--home-muted, var(--admin-muted, #7d827c));
+    --dc-border: var(--home-border, var(--admin-border, #ddd7cf));
+    --dc-accent: var(--home-accent, var(--admin-accent, #66786c));
+    --dc-on-accent: var(--home-on-accent, var(--admin-on-accent, #faf8f5));
+    --dc-shadow: var(--home-shadow, var(--admin-shadow, 0 24px 56px -40px rgb(70 62 55 / 35%)));
+    --dc-serif: "Noto Serif TC", "Source Han Serif TC", "Songti TC", "PMingLiU", serif;
+    --dc-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
     position: relative;
     isolation: isolate;
@@ -26,53 +23,43 @@ const DATA_CARD_STYLES = `
     min-width: 0;
     flex-direction: column;
     overflow: hidden;
-    border: 1px solid var(--card-border);
-    border-radius: 20px;
-    background: var(--card-bg);
-    box-shadow: 0 14px 36px -30px rgb(20 33 28 / 25%);
+    border: 1px solid var(--dc-border);
+    border-radius: 28px;
+    background: var(--dc-surface);
+    box-shadow: var(--dc-shadow);
+    color: var(--dc-text);
     cursor: pointer;
     transition:
       border-color 180ms ease,
-      box-shadow 180ms ease,
-      transform 180ms ease;
+      transform 220ms var(--dc-ease);
+  }
+
+  .app-data-card,
+  .app-data-card *,
+  .app-data-card *::before,
+  .app-data-card *::after {
+    box-sizing: border-box;
   }
 
   .app-data-card:hover {
-    border-color: var(--card-accent);
-    box-shadow: 0 18px 42px -28px rgb(20 33 28 / 32%);
+    border-color: var(--dc-accent);
     transform: translateY(-2px);
   }
 
   .app-data-card:focus-visible {
-    outline: 2px solid var(--card-accent);
+    outline: 2px solid var(--dc-accent);
     outline-offset: 4px;
   }
 
-    .app-data-card .card-decoration {
+  .app-data-card .card-decoration {
     position: absolute;
-    inset: 0;
+    top: -90px;
+    right: -70px;
     z-index: 0;
-    pointer-events: none;
-    background: radial-gradient(
-      110% 75% at 0% 0%,
-      var(--card-selected) 0%,
-      color-mix(in srgb, var(--card-selected) 55%, transparent) 35%,
-      color-mix(in srgb, var(--card-selected) 18%, transparent) 65%,
-      transparent 100%
-    );
-    opacity: 0.7;
-  }
-
-  .app-data-card .card-sprig {
-    position: absolute;
-    top: 40px;
-    right: -12px;
-    z-index: 0;
-    width: 80px;
-    height: 112px;
-    transform: rotate(12deg);
-    color: var(--card-accent);
-    opacity: 0.1;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--dc-accent) 9%, transparent);
     pointer-events: none;
   }
 
@@ -82,7 +69,7 @@ const DATA_CARD_STYLES = `
     display: flex;
     flex: 1;
     flex-direction: column;
-    padding: 22px 22px 18px;
+    padding: 28px 30px 24px;
   }
 
   .app-data-card .card-top {
@@ -90,14 +77,14 @@ const DATA_CARD_STYLES = `
     align-items: flex-start;
     justify-content: space-between;
     gap: 14px;
-    margin-bottom: 8px;
+    margin-bottom: 14px;
   }
 
   .app-data-card .card-tags {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     min-width: 0;
   }
 
@@ -105,69 +92,86 @@ const DATA_CARD_STYLES = `
     display: inline-flex;
     max-width: 100%;
     align-items: center;
-    border: 1px solid var(--card-border);
-    border-radius: 7px;
-    padding: 4px 9px;
-    background: var(--card-soft);
-    color: var(--card-muted);
-    font-size: 11px;
-    line-height: 1.6;
+    gap: 7px;
+    border: 0;
+    border-radius: 999px;
+    padding: 3px 13px 3px 10px;
+    background: var(--dc-soft);
+    color: var(--dc-muted);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    line-height: 1.7;
     overflow-wrap: anywhere;
   }
 
+  .app-data-card .card-tag::before {
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--dc-muted);
+    opacity: 0.5;
+    content: "";
+  }
+
   .app-data-card .card-code {
-    border-color: transparent;
-    background: var(--card-accent);
-    color: #fff;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.05em;
+    padding: 3px 13px;
+    background: color-mix(in srgb, var(--dc-accent) 14%, transparent);
+    color: var(--dc-accent);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+
+  .app-data-card .card-code::before {
+    display: none;
   }
 
   .app-data-card .card-category {
     flex-shrink: 0;
     padding-top: 4px;
-    color: var(--card-muted);
-    font-size: 10px;
+    color: var(--dc-accent);
+    font-size: 11px;
     font-weight: 600;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.24em;
     text-transform: uppercase;
   }
 
   .app-data-card .card-title {
     margin: 0;
     overflow-wrap: anywhere;
-    color: var(--card-text);
-    font-size: 25px;
-    font-weight: 600;
+    color: var(--dc-text);
+    font-family: var(--dc-serif);
+    font-size: 27px;
+    font-weight: 700;
     line-height: 1.5;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
   }
 
   .app-data-card .card-english {
-    margin-top: 8px;
+    margin-top: 6px;
     overflow-wrap: anywhere;
-    color: var(--card-muted);
+    color: var(--dc-muted);
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 17px;
+    font-size: 18px;
     font-style: italic;
-    line-height: 1.8;
+    line-height: 1.7;
   }
 
   .app-data-card .card-alias {
     margin-top: 6px;
     overflow-wrap: anywhere;
-    color: var(--card-muted);
-    font-size: 15px;
+    color: var(--dc-muted);
+    font-size: 16px;
     line-height: 1.8;
   }
 
   .app-data-card .card-meta {
     margin-top: 10px;
     overflow-wrap: anywhere;
-    color: var(--card-muted);
-    font-size: 13px;
+    color: var(--dc-muted);
+    font-size: 15px;
     line-height: 1.9;
+    letter-spacing: 0.02em;
   }
 
   .app-data-card .card-meta.is-clamp {
@@ -179,13 +183,13 @@ const DATA_CARD_STYLES = `
 
   .app-data-card .card-meta-label {
     margin-right: 8px;
-    color: var(--card-accent);
+    color: var(--dc-text);
     font-weight: 600;
   }
 
   .app-data-card .card-footer {
     margin-top: auto;
-    padding-top: 22px;
+    padding-top: 24px;
   }
 
   .app-data-card .card-footer-inner {
@@ -193,65 +197,74 @@ const DATA_CARD_STYLES = `
     align-items: center;
     justify-content: space-between;
     gap: 14px;
-    border-top: 1px solid var(--card-border);
-    padding-top: 14px;
   }
 
   .app-data-card .card-footer-actions {
-    border-top: 1px solid var(--card-border);
-    padding-top: 14px;
+    padding-top: 2px;
   }
 
   .app-data-card .card-action {
-    color: var(--card-muted);
-    font-size: 11px;
+    color: var(--dc-muted);
+    font-size: 13px;
     font-weight: 600;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.2em;
     transition: color 180ms ease;
   }
 
   .app-data-card:hover .card-action {
-    color: var(--card-text);
+    color: var(--dc-text);
   }
 
   .app-data-card .card-arrow {
     display: grid;
-    width: 32px;
-    height: 32px;
+    width: 40px;
+    height: 40px;
     flex-shrink: 0;
     place-items: center;
-    border: 1px solid var(--card-border);
-    border-radius: 999px;
-    color: var(--card-accent);
+    border-radius: 50%;
+    background: var(--dc-soft);
+    color: var(--dc-muted);
     transition:
       background-color 180ms ease,
-      border-color 180ms ease,
       color 180ms ease;
   }
 
   .app-data-card:hover .card-arrow {
-    border-color: var(--card-accent);
-    background: var(--card-accent);
-    color: #fff;
+    background: var(--dc-accent);
+    color: var(--dc-on-accent);
   }
 
   .app-data-card .card-arrow svg {
-    width: 16px;
-    height: 16px;
-    transition: transform 180ms ease;
+    width: 18px;
+    height: 18px;
+    transition: transform 180ms var(--dc-ease);
   }
 
   .app-data-card:hover .card-arrow svg {
     transform: translateX(2px);
   }
 
+  .app-data-card .card-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
   @media (max-width: 640px) {
+    .app-data-card {
+      border-radius: 24px;
+    }
+
     .app-data-card .card-content {
-      padding: 18px 18px 16px;
+      padding: 22px 22px 20px;
     }
 
     .app-data-card .card-title {
-      font-size: 23px;
+      font-size: 24px;
     }
   }
 
@@ -262,36 +275,39 @@ const DATA_CARD_STYLES = `
     .app-data-card .card-action {
       transition: none;
     }
+
+    .app-data-card:hover {
+      transform: none;
+    }
   }
 `;
 
-const THEME_CATEGORY = {
-  oil: '精油',
-  acupoint: '穴道',
-  herb: '中藥',
-};
+function useDataCardStyles() {
+  useEffect(() => {
+    if (document.getElementById(STYLE_ID)) return;
+
+    const style = document.createElement('style');
+
+    style.id = STYLE_ID;
+    style.textContent = DATA_CARD_STYLES;
+
+    document.head.appendChild(style);
+  }, []);
+}
 
 const DataCard = memo(function DataCard({
   item = {},
   onSelectItem,
   actions = null,
 }) {
+  useDataCardStyles();
+
   const hasActions = Boolean(actions);
 
   const content = useMemo(
     () => getCardContent(item),
     [item]
   );
-
-  const theme = getCategoryTheme(
-    THEME_CATEGORY[content.kind] || item.category
-  );
-
-  const cardStyle = {
-    '--cat-deep': theme?.deep || '#527565',
-    '--cat-mid': theme?.mid || '#9AAE9F',
-    '--cat-tint': theme?.tint || '#EEF2EA',
-  };
 
   const handleClick = useCallback(() => {
     onSelectItem?.(item);
@@ -321,19 +337,11 @@ const DataCard = memo(function DataCard({
           ? undefined
           : `查看${content.name}的詳細內容`
       }
-      style={cardStyle}
       className="app-data-card"
     >
-      <style>{DATA_CARD_STYLES}</style>
-
       <div
         aria-hidden="true"
         className="card-decoration"
-      />
-
-      <Sprig
-        aria-hidden="true"
-        className="card-sprig"
       />
 
       <div className="card-content">
@@ -345,9 +353,7 @@ const DataCard = memo(function DataCard({
                   key={`code-${tag.text}`}
                   className="card-tag card-code"
                 >
-                  <span className="sr-only">
-                    國際代碼：
-                  </span>
+                  <span className="card-sr">國際代碼：</span>
 
                   {tag.text}
                 </span>
@@ -362,9 +368,7 @@ const DataCard = memo(function DataCard({
             )}
 
             {content.tags.length === 0 && (
-              <span className="card-tag">
-                本草與芳香
-              </span>
+              <span className="card-tag">本草與芳香</span>
             )}
           </div>
 
@@ -376,12 +380,7 @@ const DataCard = memo(function DataCard({
         </div>
 
         <div>
-          <h3
-            className="card-title"
-            style={TITLE_FONT}
-          >
-            {content.name}
-          </h3>
+          <h3 className="card-title">{content.name}</h3>
 
           {content.lines.map((line, index) => {
             const key = `${line.type}-${index}`;
@@ -427,19 +426,14 @@ const DataCard = memo(function DataCard({
             </div>
           ) : (
             <div className="card-footer-inner">
-              <span className="card-action">
-                查看詳情
-              </span>
+              <span className="card-action">查看詳情</span>
 
-              <span
-                aria-hidden="true"
-                className="card-arrow"
-              >
+              <span aria-hidden="true" className="card-arrow">
                 <svg
                   viewBox="0 0 20 20"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="1.4"
+                  strokeWidth="1.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 >

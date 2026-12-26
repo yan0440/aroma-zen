@@ -7,24 +7,25 @@ const CONTENT_TYPE = '內文';
 const INTRODUCTION_TYPE = '簡介';
 const INTRODUCTION_ID = '__book_introduction__';
 
-const TITLE_FONT = {
-  fontFamily:
-    '"Noto Serif TC", "Source Han Serif TC", "Songti TC", "PMingLiU", serif',
-};
-
 const BOOK_STYLES = `
   .book-detail {
-    --book-bg: var(--app-bg, #fdfbf7);
-    --book-surface: var(--app-surface, #fffdf8);
-    --book-soft: var(--app-surface-soft, #f0f3eb);
-    --book-text: var(--app-text, #283c32);
-    --book-muted: var(--app-muted, #657565);
-    --book-border: var(--app-border, #dce2d7);
-    --book-accent: var(--app-accent, #405e4c);
-    --book-selected: var(--app-selected, #e3ebdf);
-    --book-selected-text: var(--app-selected-text, #2f4c3b);
-    --book-mark-bg: #efe3c9;
-    --book-mark-text: #4b432c;
+    --book-max: 1320px;
+    --book-bg: #f1eeea;
+    --book-surface: #faf8f5;
+    --book-soft: #ebe6e0;
+    --book-text: #3f4642;
+    --book-muted: #7d827c;
+    --book-border: #ddd7cf;
+    --book-accent: #66786c;
+    --book-selected: #e0e5dc;
+    --book-selected-text: #4a5a4f;
+    --book-on-accent: #faf8f5;
+    --book-accent-wash: color-mix(in srgb, var(--book-accent) 9%, transparent);
+    --book-mark-bg: #e6dcc9;
+    --book-mark-text: #5a5040;
+    --book-shadow: 0 24px 56px -40px rgb(70 62 55 / 35%);
+    --book-serif: "Noto Serif TC", "Source Han Serif TC", "Songti TC", "PMingLiU", serif;
+    --book-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
     position: fixed;
     inset: 0;
@@ -35,19 +36,49 @@ const BOOK_STYLES = `
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
-    background: var(--book-bg);
+    background:
+      radial-gradient(
+        ellipse 70% 36% at 50% -8%,
+        var(--book-accent-wash),
+        transparent 70%
+      ),
+      var(--book-bg);
     color: var(--book-text);
     color-scheme: light;
   }
 
+  .book-detail,
+  .book-detail *,
+  .book-detail *::before,
+  .book-detail *::after {
+    box-sizing: border-box;
+  }
+
   :root[data-app-theme='dark'] .book-detail {
-    --book-mark-bg: #4a4430;
-    --book-mark-text: #eee0b5;
+    --book-bg: #26292a;
+    --book-surface: #2e3233;
+    --book-soft: #373c3c;
+    --book-text: #e6e2db;
+    --book-muted: #a3a8a1;
+    --book-border: #454a49;
+    --book-accent: #9db0a2;
+    --book-selected: #3b4540;
+    --book-selected-text: #d3ddd5;
+    --book-on-accent: #26292a;
+    --book-mark-bg: #4d4637;
+    --book-mark-text: #e6d9b8;
+    --book-shadow: 0 24px 56px -36px rgb(0 0 0 / 75%);
 
     color-scheme: dark;
   }
 
+  .book-detail button {
+    font: inherit;
+  }
+
   .book-detail .book-header {
+    position: relative;
+    z-index: 4;
     flex-shrink: 0;
     border-bottom: 1px solid var(--book-border);
     background: var(--book-surface);
@@ -60,9 +91,13 @@ const BOOK_STYLES = `
     justify-content: space-between;
     gap: 16px;
     width: 100%;
-    max-width: 1360px;
+    max-width: var(--book-max);
     margin: 0 auto;
-    padding: 16px 24px;
+    padding: 12px 24px;
+  }
+
+  .book-detail .book-header-text {
+    min-width: 0;
   }
 
   .book-detail .book-header-actions {
@@ -73,20 +108,23 @@ const BOOK_STYLES = `
   }
 
   .book-detail .book-eyebrow {
+    margin: 0;
     color: var(--book-accent);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.24em;
     line-height: 1.6;
   }
 
   .book-detail .book-header-name {
-    margin-top: 3px;
+    margin: 1px 0 0;
     overflow: hidden;
     color: var(--book-text);
-    font-size: 35px;
+    font-family: var(--book-serif);
+    font-size: 23px;
     font-weight: 600;
-    line-height: 1.6;
+    letter-spacing: 0.1em;
+    line-height: 1.5;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -100,26 +138,42 @@ const BOOK_STYLES = `
     justify-content: center;
     gap: 8px;
     border: 1px solid var(--book-border);
-    border-radius: 12px;
-    padding: 9px 14px;
+    border-radius: 999px;
+    padding: 8px 20px;
     background: var(--book-surface);
     color: var(--book-text);
-    font-size: 13px;
+    font-size: 15px;
+    letter-spacing: 0.06em;
     line-height: 1.5;
     cursor: pointer;
     transition:
-      background-color 160ms ease,
-      border-color 160ms ease;
+      background-color 180ms ease,
+      border-color 180ms ease,
+      transform 180ms var(--book-ease);
   }
 
-  .book-detail .book-back:hover,
-  .book-detail .book-print:hover {
+  .book-detail .book-print {
+    border-color: var(--book-accent);
+    background: var(--book-accent);
+    color: var(--book-on-accent);
+    font-weight: 600;
+  }
+
+  .book-detail .book-back:hover {
     border-color: var(--book-accent);
     background: var(--book-soft);
   }
 
-  .book-detail .book-back:focus-visible,
-  .book-detail .book-print:focus-visible {
+  .book-detail .book-print:hover {
+    opacity: 0.92;
+  }
+
+  .book-detail .book-back:active,
+  .book-detail .book-print:active {
+    transform: scale(0.97);
+  }
+
+  .book-detail button:focus-visible {
     outline: 2px solid var(--book-accent);
     outline-offset: 3px;
   }
@@ -130,70 +184,93 @@ const BOOK_STYLES = `
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
-    scrollbar-color: var(--book-border) var(--book-bg);
+    scrollbar-width: thin;
+    scrollbar-color: var(--book-border) transparent;
   }
 
   .book-detail .book-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
-    gap: 24px;
+    gap: 22px;
     width: 100%;
-    max-width: 1360px;
+    max-width: var(--book-max);
     margin: 0 auto;
-    padding: 28px 24px;
-    padding-bottom: max(48px, env(safe-area-inset-bottom, 0px));
+    padding: 32px 24px;
+    padding-bottom: max(72px, env(safe-area-inset-bottom, 0px));
   }
 
   .book-detail .book-panel {
     min-width: 0;
     border: 1px solid var(--book-border);
-    border-radius: 24px;
+    border-radius: 32px;
     background: var(--book-surface);
-    box-shadow: 0 14px 36px -30px rgb(20 33 28 / 25%);
+    box-shadow: var(--book-shadow);
+    animation: book-rise 480ms var(--book-ease) both;
+  }
+
+  @keyframes book-rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 
   .book-detail .book-directory {
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
   }
 
   .book-detail .book-directory-head {
-    border-bottom: 1px solid var(--book-border);
-    padding: 24px 24px 20px;
+    padding: 28px 28px 12px;
   }
 
   .book-detail .book-directory-title {
-    margin: 0;
+    margin: 4px 0 0;
     color: var(--book-text);
-    font-size: 16px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
+    font-family: var(--book-serif);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 1.5;
   }
 
   .book-detail .book-directory-list {
     min-height: 0;
+    max-height: 60vh;
     overflow-y: auto;
-    padding: 16px;
+    padding: 8px 16px 20px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--book-border) transparent;
   }
 
   .book-detail .book-item {
     width: 100%;
   }
 
+  .book-detail .book-item + .book-item {
+    margin-top: 2px;
+  }
+
   .book-detail .book-item-row {
     display: flex;
     align-items: stretch;
-    gap: 6px;
+    gap: 4px;
     width: 100%;
   }
 
   .book-detail .book-item-button {
-    position: relative;
     min-width: 0;
     flex: 1;
     overflow: hidden;
-    border: 1px solid transparent;
-    border-radius: 12px;
+    border: 0;
+    border-radius: 14px;
     padding: 10px 12px;
     background: transparent;
     color: var(--book-muted);
@@ -201,20 +278,17 @@ const BOOK_STYLES = `
     cursor: pointer;
     transition:
       background-color 160ms ease,
-      border-color 160ms ease,
       color 160ms ease;
   }
 
   .book-detail .book-item-button:hover {
-    border-color: var(--book-border);
-    background: var(--book-surface);
+    background: var(--book-soft);
     color: var(--book-text);
   }
 
   .book-detail .book-item-button.is-active {
-    border-color: var(--book-accent);
     background: var(--book-accent);
-    color: #fff;
+    color: var(--book-on-accent);
   }
 
   .book-detail .book-item-button:focus-visible,
@@ -226,24 +300,25 @@ const BOOK_STYLES = `
   .book-detail .book-item-main {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     min-width: 0;
   }
 
   .book-detail .book-type {
     flex-shrink: 0;
-    border-radius: 6px;
-    padding: 2px 7px;
-    background: var(--book-soft);
+    border-radius: 999px;
+    padding: 2px 9px;
+    background: var(--book-accent-wash);
     color: var(--book-accent);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
+    line-height: 1.7;
   }
 
   .book-detail .is-active .book-type {
-    background: rgb(255 255 255 / 18%);
-    color: #fff;
+    background: color-mix(in srgb, var(--book-on-accent) 22%, transparent);
+    color: var(--book-on-accent);
   }
 
   .book-detail .book-item-title {
@@ -251,126 +326,154 @@ const BOOK_STYLES = `
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 14px;
+    font-size: 17px;
     font-weight: 500;
+    letter-spacing: 0.03em;
   }
 
   .book-detail .book-toggle {
     display: flex;
-    width: 34px;
+    width: 36px;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    border: 1px solid transparent;
-    border-radius: 12px;
+    border: 0;
+    border-radius: 14px;
     background: transparent;
     color: var(--book-accent);
-    font-size: 12px;
+    font-size: 13px;
     cursor: pointer;
-    transition:
-      background-color 160ms ease,
-      border-color 160ms ease;
+    transition: background-color 160ms ease;
   }
 
   .book-detail .book-toggle:hover {
-    border-color: var(--book-border);
-    background: var(--book-surface);
+    background: var(--book-soft);
   }
 
   .book-detail .book-toggle.is-active {
-    border-color: var(--book-accent);
     background: var(--book-accent);
-    color: #fff;
+    color: var(--book-on-accent);
   }
 
   .book-detail .book-children {
-    margin-top: 6px;
-    padding-left: 14px;
-    border-left: 1px solid var(--book-border);
+    margin-top: 2px;
+    padding-left: 16px;
   }
 
   .book-detail .book-reader {
     min-width: 0;
-    padding: 8px 32px;
+    padding: 8px 56px 24px;
+    animation-delay: 90ms;
   }
 
   .book-detail .book-reader-head {
-    border-bottom: 1px solid var(--book-border);
-    padding: 20px 0 22px;
+    padding: 44px 0 6px;
   }
 
   .book-detail .book-breadcrumb {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-bottom: 12px;
-    color: var(--book-muted);
-    font-size: 12px;
+    margin-bottom: 14px;
+    color: var(--book-accent);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.24em;
   }
 
   .book-detail .book-title {
     margin: 0;
     color: var(--book-text);
-    font-size: 32px;
-    font-weight: 600;
-    line-height: 1.5;
-    letter-spacing: 0.08em;
+    font-family: var(--book-serif);
+    font-size: clamp(32px, 4.4vw, 52px);
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0.1em;
     overflow-wrap: anywhere;
   }
 
   .book-detail .book-alias {
     display: inline-flex;
     align-items: center;
-    margin-top: 10px;
-    border: 1px solid var(--book-border);
-    border-radius: 7px;
-    padding: 4px 9px;
+    margin-top: 16px;
+    border-radius: 999px;
+    padding: 5px 15px;
     background: var(--book-soft);
     color: var(--book-muted);
-    font-size: 11px;
-    line-height: 1.6;
+    font-size: 15px;
+    letter-spacing: 0.06em;
+    line-height: 1.7;
+  }
+
+  .book-detail .book-meta {
+    margin-bottom: 22px;
+    border-radius: 22px;
+    padding: 20px 26px;
+    background: var(--book-soft);
+  }
+
+  .book-detail .book-meta-english {
+    margin: 0;
+    color: var(--book-muted);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 21px;
+    font-style: italic;
+    line-height: 1.8;
+  }
+
+  .book-detail .book-meta-author {
+    margin: 6px 0 0;
+    color: var(--book-accent);
+    font-weight: 600;
+    letter-spacing: 0.04em;
   }
 
   .book-detail .book-article {
-    padding: 28px 0;
-    color: var(--book-muted);
-    font-size: 15px;
-    line-height: 2;
+    padding: 24px 0 20px;
+    color: color-mix(in srgb, var(--book-text) 82%, var(--book-muted));
+    font-size: 21px;
+    line-height: 2.15;
+    letter-spacing: 0.03em;
     overflow-wrap: anywhere;
   }
 
   .book-detail .book-line + .book-line {
-    margin-top: 6px;
+    margin-top: 8px;
   }
 
   .book-detail .book-blank {
-    height: 10px;
+    height: 12px;
   }
 
   .book-detail .book-numbered,
   .book-detail .book-bullet {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    gap: 10px;
+    gap: 12px;
   }
 
   .book-detail .book-number {
-    color: var(--book-text);
-    font-weight: 600;
+    min-width: 1.5em;
+    color: var(--book-accent);
+    font-family: var(--book-serif);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
   }
 
   .book-detail .book-bullet-dot {
     color: var(--book-accent);
+    font-size: 0.55em;
+    line-height: 3.9;
   }
 
   .book-detail strong {
     color: var(--book-text);
-    font-weight: 600;
+    font-weight: 700;
   }
 
   .book-detail mark {
-    border-radius: 4px;
-    padding: 1px 4px;
+    border-radius: 5px;
+    padding: 1px 6px;
     background: var(--book-mark-bg);
     color: var(--book-mark-text);
     box-decoration-break: clone;
@@ -378,33 +481,20 @@ const BOOK_STYLES = `
   }
 
   .book-detail .book-heading {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 24px 0 14px;
+    margin: 36px 0 14px;
     color: var(--book-text);
-    font-size: 17px;
-    font-weight: 600;
-    line-height: 1.7;
-    letter-spacing: 0.08em;
-  }
-
-  .book-detail .book-heading::before {
-    display: block;
-    width: 4px;
-    height: 16px;
-    flex-shrink: 0;
-    border-radius: 999px;
-    background: var(--book-accent);
-    content: "";
+    font-family: var(--book-serif);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.6;
+    letter-spacing: 0.1em;
   }
 
   .book-detail .book-table-wrap {
-    margin: 20px 0;
+    margin: 22px 0;
     overflow: hidden;
-    border: 1px solid var(--book-border);
-    border-radius: 16px;
-    background: var(--book-surface);
+    border-radius: 18px;
+    background: var(--book-soft);
   }
 
   .book-detail .book-table-scroll {
@@ -415,105 +505,107 @@ const BOOK_STYLES = `
     width: 100%;
     min-width: 520px;
     border-collapse: collapse;
-    font-size: 13px;
+    font-size: 18px;
     text-align: left;
   }
 
   .book-detail .book-table td {
     border-top: 1px solid var(--book-border);
-    padding: 12px 14px;
+    padding: 13px 18px;
     vertical-align: top;
-    color: var(--book-muted);
+    color: color-mix(in srgb, var(--book-text) 78%, var(--book-muted));
     line-height: 1.9;
     white-space: pre-wrap;
   }
 
   .book-detail .book-table tr:first-child td {
     border-top: 0;
-    background: var(--book-soft);
+    background: color-mix(in srgb, var(--book-soft) 80%, var(--book-border));
     color: var(--book-text);
     font-weight: 600;
   }
 
-  .book-detail .book-table td + td {
-    border-left: 1px solid var(--book-border);
-  }
-
   .book-detail .book-empty {
     color: var(--book-muted);
-    font-size: 14px;
+    font-size: 17px;
     font-style: italic;
     line-height: 1.9;
+    opacity: 0.75;
   }
 
   .book-detail .book-empty-state {
     display: flex;
-    min-height: 420px;
+    min-height: 360px;
     align-items: center;
     justify-content: center;
-    border: 1px dashed var(--book-border);
-    border-radius: 20px;
+    border-radius: 22px;
     background: var(--book-soft);
     padding: 32px 24px;
     text-align: center;
   }
 
+  .book-detail .book-directory .book-empty-state {
+    min-height: 160px;
+  }
+
   .book-detail .book-empty-title {
-    margin: 12px 0 0;
+    margin: 0;
     color: var(--book-text);
-    font-size: 20px;
-    font-weight: 600;
+    font-family: var(--book-serif);
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
   }
 
   .book-detail .book-empty-text {
-    margin: 8px 0 0;
+    margin: 10px 0 0;
     color: var(--book-muted);
-    font-size: 14px;
+    font-size: 17px;
     line-height: 1.9;
   }
 
   .book-detail .book-footer {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    margin-top: 24px;
+    margin-top: 28px;
     color: var(--book-muted);
-    font-size: 12px;
-  }
-
-  .book-detail .book-footer-line {
-    width: 40px;
-    height: 1px;
-    background: var(--book-border);
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    text-align: center;
+    opacity: 0.7;
   }
 
   @media (min-width: 1024px) {
     .book-detail .book-layout {
-      grid-template-columns: 330px minmax(0, 1fr);
-      gap: 28px;
+      grid-template-columns: 340px minmax(0, 1fr);
+      gap: 24px;
       padding-top: 32px;
     }
 
     .book-detail .book-directory {
       position: sticky;
-      top: 28px;
-      max-height: calc(100dvh - 160px);
-      display: flex;
-      flex-direction: column;
+      top: 0;
+      max-height: calc(100dvh - 170px);
     }
 
     .book-detail .book-directory-list {
       flex: 1;
-      min-height: 0;
-      overflow-y: auto;
+      max-height: none;
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .book-detail .book-reader {
+      padding: 12px 72px 28px;
     }
   }
 
   @media (max-width: 640px) {
     .book-detail .book-header-inner {
       gap: 12px;
-      padding: 14px 16px;
+      padding: 10px 16px;
+    }
+
+    .book-detail .book-header-name {
+      font-size: 21px;
     }
 
     .book-detail .book-header-actions {
@@ -522,32 +614,53 @@ const BOOK_STYLES = `
 
     .book-detail .book-back,
     .book-detail .book-print {
-      padding: 9px 11px;
+      padding: 8px 15px;
     }
 
     .book-detail .book-layout {
-      gap: 18px;
-      padding: 20px 16px 40px;
+      gap: 16px;
+      padding: 16px 12px 56px;
+    }
+
+    .book-detail .book-panel {
+      border-radius: 24px;
     }
 
     .book-detail .book-directory-head {
-      padding: 20px 20px 16px;
+      padding: 22px 22px 8px;
     }
 
     .book-detail .book-directory-list {
-      padding: 12px;
+      max-height: 46vh;
+      padding: 6px 12px 16px;
     }
 
     .book-detail .book-reader {
-      padding: 4px 22px;
+      padding: 4px 24px 16px;
     }
 
-    .book-detail .book-title {
-      font-size: 28px;
+    .book-detail .book-reader-head {
+      padding-top: 28px;
+    }
+
+    .book-detail .book-article {
+      font-size: 19px;
+    }
+
+    .book-detail .book-heading {
+      font-size: 24px;
+    }
+
+    .book-detail .book-meta {
+      padding: 16px 20px;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .book-detail .book-panel {
+      animation: none;
+    }
+
     .book-detail .book-back,
     .book-detail .book-print,
     .book-detail .book-item-button,
@@ -616,18 +729,12 @@ function renderInline(text) {
       if (!part) return null;
 
       if (part.startsWith('==') && part.endsWith('==')) {
-        return (
-          <mark key={`inline-${index}`}>
-            {part.slice(2, -2)}
-          </mark>
-        );
+        return <mark key={`inline-${index}`}>{part.slice(2, -2)}</mark>;
       }
 
       if (part.startsWith('**') && part.endsWith('**')) {
         return (
-          <strong key={`inline-${index}`}>
-            {part.slice(2, -2)}
-          </strong>
+          <strong key={`inline-${index}`}>{part.slice(2, -2)}</strong>
         );
       }
 
@@ -635,11 +742,7 @@ function renderInline(text) {
         (part.startsWith('《') && part.endsWith('》')) ||
         (part.startsWith('【') && part.endsWith('】'))
       ) {
-        return (
-          <strong key={`inline-${index}`}>
-            {part}
-          </strong>
-        );
+        return <strong key={`inline-${index}`}>{part}</strong>;
       }
 
       return part;
@@ -674,34 +777,20 @@ function FormattedText({ value }) {
 
         if (numbered) {
           return (
-            <div
-              key={index}
-              className="book-line book-numbered"
-            >
-              <span className="book-number">
-                {numbered[1]}
-              </span>
+            <div key={index} className="book-line book-numbered">
+              <span className="book-number">{numbered[1]}</span>
 
-              <div>
-                {renderInline(numbered[2])}
-              </div>
+              <div>{renderInline(numbered[2])}</div>
             </div>
           );
         }
 
         if (trimmed.startsWith('●')) {
           return (
-            <div
-              key={index}
-              className="book-line book-bullet"
-            >
-              <span className="book-bullet-dot">
-                ●
-              </span>
+            <div key={index} className="book-line book-bullet">
+              <span className="book-bullet-dot">●</span>
 
-              <div>
-                {renderInline(trimmed.slice(1).trim())}
-              </div>
+              <div>{renderInline(trimmed.slice(1).trim())}</div>
             </div>
           );
         }
@@ -710,10 +799,7 @@ function FormattedText({ value }) {
 
         if (heading) {
           return (
-            <h3
-              key={index}
-              className="book-heading"
-            >
+            <h3 key={index} className="book-heading">
               {heading[1].trim()}
             </h3>
           );
@@ -725,49 +811,6 @@ function FormattedText({ value }) {
           </div>
         );
       })}
-    </div>
-  );
-}
-
-function BookTable({ rows }) {
-  const tableRows = rows
-    .map((row) =>
-      String(row || '')
-        .split('|')
-        .map((cell) => cell.trim())
-        .filter(
-          (cell, index, array) =>
-            !(index === 0 && cell === '') &&
-            !(index === array.length - 1 && cell === '')
-        )
-    )
-    .filter(
-      (cells) =>
-        cells.length > 0 &&
-        !cells.every((cell) => /^:?-{3,}:?$/.test(cell))
-    );
-
-  if (!tableRows.length) {
-    return null;
-  }
-
-  return (
-    <div className="book-table-wrap">
-      <div className="book-table-scroll">
-        <table className="book-table">
-          <tbody>
-            {tableRows.map((cells, rowIndex) => (
-              <tr key={`row-${rowIndex}`}>
-                {cells.map((cell, cellIndex) => (
-                  <td key={`cell-${rowIndex}-${cellIndex}`}>
-                    {renderInline(cell)}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
     </div>
   );
 }
@@ -785,6 +828,7 @@ export default function BookModal({
   );
 
   const scrollRef = useRef(null);
+  const readerRef = useRef(null);
 
   const [chapterTree, setChapterTree] = useState(null);
   const [printDialogOpen, setPrintDialogOpen] = useState(false);
@@ -819,7 +863,7 @@ export default function BookModal({
   const handleBack =
     typeof onClose === 'function' ? onClose : onBack;
 
-    const handlePrint = () => {
+  const handlePrint = () => {
     if (typeof onPrint === 'function') {
       setPrintDialogOpen(true);
     }
@@ -921,6 +965,23 @@ export default function BookModal({
     }
   };
 
+  const scrollToReader = () => {
+    requestAnimationFrame(() => {
+      const isDesktop = window.matchMedia(
+        '(min-width: 1024px)'
+      ).matches;
+
+      if (isDesktop) {
+        scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        readerRef.current?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
+      }
+    });
+  };
+
   const renderDirectory = (items, level = 0) => (
     <div className="book-directory-list-inner">
       {items.map((directoryItem) => {
@@ -931,21 +992,16 @@ export default function BookModal({
           : [];
 
         const hasChildren = children.length > 0;
-        const isIntroduction =
-          directoryItem.id === INTRODUCTION_ID;
+        const isIntroduction = directoryItem.id === INTRODUCTION_ID;
         const isContent =
           isIntroduction || directoryItem.type === CONTENT_TYPE;
         const hasOwnText = Boolean(
           String(directoryItem.text || '').trim()
         );
-        const canRead =
-          isIntroduction || isContent || hasOwnText;
+        const canRead = isIntroduction || isContent || hasOwnText;
         const isExpandable = hasChildren;
-        const isActive =
-          selectedContent?.id === directoryItem.id;
-        const isExpanded = expandedDirectories.has(
-          directoryItem.id
-        );
+        const isActive = selectedContent?.id === directoryItem.id;
+        const isExpanded = expandedDirectories.has(directoryItem.id);
 
         const toggleExpanded = (event) => {
           event.stopPropagation();
@@ -966,14 +1022,7 @@ export default function BookModal({
         const handleDirectoryClick = () => {
           if (canRead) {
             setSelectedContent(directoryItem);
-
-            requestAnimationFrame(() => {
-              scrollRef.current?.scrollTo({
-                top: 0,
-                behavior: 'smooth',
-              });
-            });
-
+            scrollToReader();
             return;
           }
 
@@ -987,23 +1036,10 @@ export default function BookModal({
           : isContent
             ? CONTENT_TYPE
             : directoryItem.type ||
-              LEVEL_TYPES[
-                Math.min(level, LEVEL_TYPES.length - 1)
-              ];
-
-        const icon = isIntroduction
-          ? '📖'
-          : isExpandable
-            ? isExpanded
-              ? '📂'
-              : '📁'
-            : '📄';
+              LEVEL_TYPES[Math.min(level, LEVEL_TYPES.length - 1)];
 
         return (
-          <div
-            key={directoryItem.id}
-            className="book-item"
-          >
+          <div key={directoryItem.id} className="book-item">
             <div className="book-item-row">
               <button
                 type="button"
@@ -1013,16 +1049,10 @@ export default function BookModal({
                 }`}
               >
                 <div className="book-item-main">
-                  <span>{icon}</span>
-
-                  <span className="book-type">
-                    {typeLabel}
-                  </span>
+                  <span className="book-type">{typeLabel}</span>
 
                   <span className="book-item-title">
-                    {getRawTitle(
-                      directoryItem.title || '無標題內容'
-                    )}
+                    {getRawTitle(directoryItem.title || '無標題內容')}
                   </span>
                 </div>
               </button>
@@ -1057,18 +1087,15 @@ export default function BookModal({
   const selectedIsIntroduction =
     selectedContent?.id === INTRODUCTION_ID;
 
-  const selectedTitle = getRawTitle(
-    selectedContent?.title || ''
-  );
+  const selectedTitle = getRawTitle(selectedContent?.title || '');
 
-  const selectedAlias = getAliasTitle(
-    selectedContent?.title || ''
-  );
+  const selectedAlias = getAliasTitle(selectedContent?.title || '');
 
   return (
     <div className="book-detail">
       <style>{BOOK_STYLES}</style>
-            {printDialogOpen && (
+
+      {printDialogOpen && (
         <PrintSelectDialog
           title="列印書籍"
           nodes={printNodes}
@@ -1079,14 +1106,10 @@ export default function BookModal({
 
       <header className="book-header">
         <div className="book-header-inner">
-          <div className="min-w-0">
-            <p className="book-eyebrow">
-              本草百科 / BOOK READER
-            </p>
+          <div className="book-header-text">
+            <p className="book-eyebrow">本草百科 / BOOK READER</p>
 
-            <h1 className="book-header-name">
-              {item.name}
-            </h1>
+            <h1 className="book-header-name">{item.name}</h1>
           </div>
 
           <div className="book-header-actions">
@@ -1131,13 +1154,9 @@ export default function BookModal({
         <div className="book-layout">
           <aside className="book-panel book-directory">
             <div className="book-directory-head">
-              <p className="book-eyebrow">
-                CONTENTS
-              </p>
+              <p className="book-eyebrow">CONTENTS</p>
 
-              <h2 className="book-directory-title">
-                目錄
-              </h2>
+              <h2 className="book-directory-title">目錄</h2>
             </div>
 
             <div className="book-directory-list">
@@ -1145,19 +1164,16 @@ export default function BookModal({
                 renderDirectory(directoryItems)
               ) : (
                 <div className="book-empty-state">
-                  <div>
-                    <div>📚</div>
-
-                    <p className="book-empty-text">
-                      目前沒有目錄內容
-                    </p>
-                  </div>
+                  <p className="book-empty-text">目前沒有目錄內容</p>
                 </div>
               )}
             </div>
           </aside>
 
-          <section className="book-panel book-reader">
+          <section
+            className="book-panel book-reader"
+            ref={readerRef}
+          >
             {selectedContent ? (
               <div>
                 <div className="book-reader-head">
@@ -1165,17 +1181,11 @@ export default function BookModal({
                     <span>目錄</span>
                     <span>/</span>
                     <span>
-                      {getLevelLabel(
-                        selectedContent.type,
-                        0
-                      )}
+                      {getLevelLabel(selectedContent.type, 0)}
                     </span>
                   </div>
 
-                  <h2
-                    className="book-title"
-                    style={TITLE_FONT}
-                  >
+                  <h2 className="book-title">
                     {selectedTitle || '無標題內容'}
                   </h2>
 
@@ -1189,34 +1199,15 @@ export default function BookModal({
                 {selectedIsIntroduction ? (
                   <div className="book-article">
                     {(bookEnglishName || bookAuthor) && (
-                      <div
-                        style={{
-                          marginBottom: 18,
-                          paddingBottom: 16,
-                          borderBottom:
-                            '1px solid var(--book-border)',
-                        }}
-                      >
+                      <div className="book-meta">
                         {bookEnglishName && (
-                          <p
-                            style={{
-                              margin: '0 0 6px',
-                              color: 'var(--book-muted)',
-                              fontStyle: 'italic',
-                            }}
-                          >
+                          <p className="book-meta-english">
                             {bookEnglishName}
                           </p>
                         )}
 
                         {bookAuthor && (
-                          <p
-                            style={{
-                              margin: 0,
-                              color: 'var(--book-accent)',
-                              fontWeight: 600,
-                            }}
-                          >
+                          <p className="book-meta-author">
                             作者／編著：{bookAuthor}
                           </p>
                         )}
@@ -1239,17 +1230,11 @@ export default function BookModal({
                     )}
                   </div>
                 ) : selectedContent.text ? (
-                  <FormattedText
-                    value={selectedContent.text}
-                  />
+                  <FormattedText value={selectedContent.text} />
                 ) : (
                   <div className="book-empty-state">
                     <div>
-                      <div>✦</div>
-
-                      <h3 className="book-empty-title">
-                        尚無內容
-                      </h3>
+                      <h3 className="book-empty-title">尚無內容</h3>
 
                       <p className="book-empty-text">
                         此章節目前還沒有編輯內容。
@@ -1258,23 +1243,15 @@ export default function BookModal({
                   </div>
                 )}
 
-                <div className="book-footer">
-                  <span className="book-footer-line" />
-                  <span>本草與芳香數位百科</span>
-                  <span className="book-footer-line" />
-                </div>
+                <div className="book-footer">本草與芳香數位百科</div>
               </div>
             ) : (
-              <div className="book-empty-state">
+              <div className="book-empty-state" style={{ margin: '24px 0' }}>
                 <div>
-                  <div>📖</div>
-
-                  <h3 className="book-empty-title">
-                    開始閱讀
-                  </h3>
+                  <h3 className="book-empty-title">開始閱讀</h3>
 
                   <p className="book-empty-text">
-                    請從左側目錄選擇一個篇章
+                    請從目錄選擇一個篇章
                     <br />
                     閱讀完整百科內容
                   </p>

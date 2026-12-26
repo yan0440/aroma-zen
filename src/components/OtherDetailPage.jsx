@@ -1,27 +1,27 @@
 import React, { useRef, useState } from 'react';
 import PrintSelectDialog from './PrintSelectDialog';
 
-const TITLE_FONT = {
-  fontFamily:
-    '"Noto Serif TC", "Source Han Serif TC", "Songti TC", "PMingLiU", serif',
-};
-
 const OTHER_DETAIL_STYLES = `
   .other-detail {
-    --other-bg: var(--app-bg, #fdfbf7);
-    --other-surface: var(--app-surface, #fffdf8);
-    --other-soft: var(--app-surface-soft, #f0f3eb);
-    --other-text: var(--app-text, #283c32);
-    --other-muted: var(--app-muted, #657565);
-    --other-border: var(--app-border, #dce2d7);
-    --other-accent: var(--app-accent, #405e4c);
-    --other-selected: var(--app-selected, #e3ebdf);
-    --other-selected-text: var(--app-selected-text, #2f4c3b);
-    --other-mark-bg: #efe3c9;
-    --other-mark-text: #4b432c;
-    --other-danger-bg: #fbefec;
-    --other-danger-text: #9c544b;
-    --other-danger-border: #e7c6bf;
+    --other-max: 1320px;
+    --other-bg: #f1eeea;
+    --other-surface: #faf8f5;
+    --other-soft: #ebe6e0;
+    --other-text: #3f4642;
+    --other-muted: #7d827c;
+    --other-border: #ddd7cf;
+    --other-accent: #66786c;
+    --other-selected: #e0e5dc;
+    --other-selected-text: #4a5a4f;
+    --other-accent-soft: color-mix(in srgb, var(--other-accent) 38%, transparent);
+    --other-accent-wash: color-mix(in srgb, var(--other-accent) 9%, transparent);
+    --other-mark-bg: #e6dcc9;
+    --other-mark-text: #5a5040;
+    --other-danger-bg: #f1e6df;
+    --other-danger-text: #9a5f58;
+    --other-shadow: 0 24px 56px -40px rgb(70 62 55 / 35%);
+    --other-serif: "Noto Serif TC", "Source Han Serif TC", "Songti TC", "PMingLiU", serif;
+    --other-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
     position: fixed;
     inset: 0;
@@ -32,7 +32,13 @@ const OTHER_DETAIL_STYLES = `
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
-    background: var(--other-bg);
+    background:
+      radial-gradient(
+        ellipse 70% 36% at 50% -8%,
+        var(--other-accent-wash),
+        transparent 70%
+      ),
+      var(--other-bg);
     color: var(--other-text);
     color-scheme: light;
   }
@@ -45,11 +51,21 @@ const OTHER_DETAIL_STYLES = `
   }
 
   :root[data-app-theme='dark'] .other-detail {
-    --other-mark-bg: #4a4430;
-    --other-mark-text: #eee0b5;
-    --other-danger-bg: #402b2b;
-    --other-danger-text: #edb6ac;
-    --other-danger-border: #6b4541;
+    --other-bg: #26292a;
+    --other-surface: #2e3233;
+    --other-soft: #373c3c;
+    --other-text: #e6e2db;
+    --other-muted: #a3a8a1;
+    --other-border: #454a49;
+    --other-accent: #9db0a2;
+    --other-selected: #3b4540;
+    --other-selected-text: #d3ddd5;
+    --other-mark-bg: #4d4637;
+    --other-mark-text: #e6d9b8;
+    --other-danger-bg: #3d3330;
+    --other-danger-text: #e2b4ac;
+    --other-shadow: 0 24px 56px -36px rgb(0 0 0 / 75%);
+
     color-scheme: dark;
   }
 
@@ -58,6 +74,8 @@ const OTHER_DETAIL_STYLES = `
   }
 
   .other-detail .other-header {
+    position: relative;
+    z-index: 4;
     flex-shrink: 0;
     border-bottom: 1px solid var(--other-border);
     background: var(--other-surface);
@@ -68,11 +86,11 @@ const OTHER_DETAIL_STYLES = `
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
+    gap: 16px;
     width: 100%;
-    max-width: 1360px;
+    max-width: var(--other-max);
     margin: 0 auto;
-    padding: 16px 24px;
+    padding: 12px 24px;
   }
 
   .other-detail .other-header-text {
@@ -89,19 +107,21 @@ const OTHER_DETAIL_STYLES = `
   .other-detail .other-eyebrow {
     margin: 0;
     color: var(--other-accent);
-    font-size: 10px;
+    font-size: 10.5px;
     font-weight: 600;
-    letter-spacing: 0.18em;
-    line-height: 1.8;
+    letter-spacing: 0.24em;
+    line-height: 1.6;
   }
 
   .other-detail .other-header-name {
-    margin: 4px 0 0;
+    margin: 1px 0 0;
     overflow: hidden;
     color: var(--other-text);
-    font-size: 35px;
+    font-family: var(--other-serif);
+    font-size: 21px;
     font-weight: 600;
-    line-height: 1.4;
+    letter-spacing: 0.1em;
+    line-height: 1.5;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -115,21 +135,39 @@ const OTHER_DETAIL_STYLES = `
     justify-content: center;
     gap: 8px;
     border: 1px solid var(--other-border);
-    border-radius: 12px;
-    padding: 9px 14px;
+    border-radius: 999px;
+    padding: 8px 20px;
     background: var(--other-surface);
     color: var(--other-text);
-    font-size: 13px;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    line-height: 1.5;
     cursor: pointer;
     transition:
-      background-color 160ms ease,
-      border-color 160ms ease;
+      background-color 180ms ease,
+      border-color 180ms ease,
+      transform 180ms var(--other-ease);
   }
 
-  .other-detail .other-back:hover,
-  .other-detail .other-print:hover {
+  .other-detail .other-print {
+    border-color: var(--other-accent);
+    background: var(--other-accent);
+    color: var(--other-surface);
+    font-weight: 600;
+  }
+
+  .other-detail .other-back:hover {
     border-color: var(--other-accent);
     background: var(--other-soft);
+  }
+
+  .other-detail .other-print:hover {
+    opacity: 0.92;
+  }
+
+  .other-detail .other-back:active,
+  .other-detail .other-print:active {
+    transform: scale(0.97);
   }
 
   .other-detail button:focus-visible {
@@ -142,149 +180,232 @@ const OTHER_DETAIL_STYLES = `
     flex: 1;
     overflow-y: auto;
     overscroll-behavior: contain;
-    scrollbar-color: var(--other-border) var(--other-bg);
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: var(--other-border) transparent;
   }
 
-  .other-detail .other-layout {
+  .other-detail .other-page {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-    gap: 24px;
+    gap: 22px;
     width: 100%;
-    max-width: 1360px;
+    max-width: var(--other-max);
     margin: 0 auto;
-    padding: 28px 24px;
-    padding-bottom: max(48px, env(safe-area-inset-bottom, 0px));
+    padding: 32px 24px;
+    padding-bottom: max(72px, env(safe-area-inset-bottom, 0px));
   }
 
   .other-detail .other-panel {
     min-width: 0;
     border: 1px solid var(--other-border);
-    border-radius: 24px;
+    border-radius: 32px;
     background: var(--other-surface);
-    box-shadow: 0 14px 36px -30px rgb(20 33 28 / 25%);
+    box-shadow: var(--other-shadow);
+    animation: other-rise 480ms var(--other-ease) both;
   }
 
-  .other-detail .other-overview {
+  .other-detail .other-reading {
+    padding: 8px 56px 16px;
+    animation-delay: 90ms;
+  }
+
+  @keyframes other-rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .other-detail .other-hero {
+    position: relative;
     overflow: hidden;
-  }
-
-  .other-detail .other-identity {
-    border-bottom: 1px solid var(--other-border);
-    padding: 28px;
+    padding: 64px 56px 48px;
     background:
-      radial-gradient(
-        ellipse at 100% 0%,
-        rgb(107 144 128 / 10%),
-        transparent 70%
+      linear-gradient(
+        155deg,
+        var(--other-accent-wash) 0%,
+        transparent 60%
       ),
       var(--other-surface);
+  }
+
+  .other-detail .other-hero::before,
+  .other-detail .other-hero::after {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    content: "";
+  }
+
+  .other-detail .other-hero::before {
+    top: -150px;
+    right: -120px;
+    width: 440px;
+    height: 440px;
+    background: var(--other-accent-wash);
+    opacity: 0.5;
+  }
+
+  .other-detail .other-hero::after {
+    top: -80px;
+    right: -50px;
+    width: 300px;
+    height: 300px;
+    background: var(--other-accent-wash);
+    opacity: 0.9;
+  }
+
+  .other-detail .other-hero > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .other-detail .other-hero-eyebrow {
+    margin: 0 0 18px;
+    color: var(--other-accent);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.34em;
+  }
+
+  .other-detail .other-name {
+    margin: 0;
+    color: var(--other-text);
+    font-family: var(--other-serif);
+    font-size: clamp(44px, 6.4vw, 72px);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: 0.12em;
+    overflow-wrap: anywhere;
+  }
+
+  .other-detail .other-english {
+    margin: 14px 0 0;
+    color: var(--other-muted);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(18px, 2vw, 24px);
+    font-style: italic;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
   }
 
   .other-detail .other-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 16px;
+    align-items: center;
+    gap: 10px;
+    margin-top: 26px;
   }
 
   .other-detail .other-tag {
     display: inline-flex;
     max-width: 100%;
     align-items: center;
-    border: 1px solid var(--other-border);
-    border-radius: 7px;
-    padding: 4px 9px;
+    gap: 8px;
+    border: 0;
+    border-radius: 999px;
+    padding: 5px 15px 5px 12px;
     background: var(--other-soft);
     color: var(--other-muted);
-    font-size: 11px;
-    line-height: 1.6;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    line-height: 1.7;
     overflow-wrap: anywhere;
   }
 
-  .other-detail .other-name {
-    margin: 0;
+  .other-detail .other-tag::before {
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--other-muted);
+    opacity: 0.5;
+    content: "";
+  }
+
+  .other-detail .other-tag--body {
+    background: var(--other-accent-wash);
+    color: var(--other-selected-text);
+  }
+
+  .other-detail .other-tag--body::before {
+    background: var(--other-accent);
+    opacity: 1;
+  }
+
+  :root[data-app-theme='dark'] .other-detail .other-tag--body {
     color: var(--other-text);
-    font-size: 36px;
-    font-weight: 600;
-    line-height: 1.5;
-    letter-spacing: 0.08em;
-    overflow-wrap: anywhere;
   }
 
-  .other-detail .other-english {
-    margin: 8px 0 0;
-    color: var(--other-muted);
-    font-family: Georgia, "Times New Roman", serif;
+  .other-detail .other-lead {
+    max-width: 74ch;
+    margin: 34px 0 0;
+    color: var(--other-text);
+    font-family: var(--other-serif);
     font-size: 18px;
-    font-style: italic;
-    line-height: 1.8;
+    line-height: 2.1;
+    letter-spacing: 0.03em;
+    white-space: pre-wrap;
     overflow-wrap: anywhere;
-  }
-
-  .other-detail .other-overview-body {
-    padding: 24px 28px 28px;
+    opacity: 0.88;
   }
 
   .other-detail .other-facts {
-    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 14px;
+    margin: 44px 0 0;
   }
 
   .other-detail .other-fact {
-    display: grid;
-    grid-template-columns: 76px minmax(0, 1fr);
-    align-items: center;
-    gap: 12px;
-    border-bottom: 1px solid var(--other-border);
-    padding: 13px 0;
+    min-width: 0;
+    border-radius: 18px;
+    padding: 16px 20px 18px;
+    background: var(--other-soft);
   }
 
-  .other-detail .other-fact:first-child {
-    padding-top: 0;
-  }
-
-  .other-detail .other-fact:last-child {
-    border-bottom: 0;
+  .other-detail .other-fact.is-wide {
+    grid-column: 1 / -1;
   }
 
   .other-detail .other-fact dt {
+    margin: 0 0 6px;
     color: var(--other-muted);
     font-size: 12px;
-    line-height: 1.9;
-    letter-spacing: 0.06em;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    line-height: 1.7;
   }
 
   .other-detail .other-fact dd {
     min-width: 0;
     margin: 0;
-  }
-
-  .other-detail .other-summary {
-    margin-top: 0;
-    padding-top: 24px;
-  }
-
-  .other-detail .other-facts + .other-summary {
-    border-top: 1px solid var(--other-border);
-  }
-
-  .other-detail .other-summary:first-child {
-    padding-top: 0;
-  }
-
-  .other-detail .other-small-title {
-    margin: 0 0 12px;
     color: var(--other-text);
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
+    font-family: var(--other-serif);
+    font-size: 18px;
+    font-weight: 500;
     line-height: 1.8;
+    letter-spacing: 0.03em;
+  }
+
+  .other-detail .other-fact .other-body {
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
   }
 
   .other-detail .other-toc {
-    margin-top: 24px;
-    border-top: 1px solid var(--other-border);
-    padding-top: 24px;
+    border-radius: 28px;
+    padding: 24px 28px 22px;
+    background: var(--other-surface);
+    box-shadow: var(--other-shadow);
+    animation: other-rise 480ms var(--other-ease) both;
+    animation-delay: 45ms;
   }
 
   .other-detail .other-toc-head {
@@ -292,26 +413,34 @@ const OTHER_DETAIL_STYLES = `
     align-items: baseline;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
   }
 
-  .other-detail .other-toc-head .other-small-title {
+  .other-detail .other-small-title {
     margin: 0;
+    color: var(--other-text);
+    font-family: var(--other-serif);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    line-height: 1.6;
   }
 
   .other-detail .other-toc-count {
     color: var(--other-muted);
-    font-size: 11px;
+    font-size: 12px;
+    letter-spacing: 0.06em;
     white-space: nowrap;
   }
 
   .other-detail .other-toc-list {
-    display: flex;
-    max-height: 320px;
-    flex-direction: column;
-    gap: 4px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 4px 12px;
+    max-height: 280px;
     overflow-y: auto;
-    padding: 3px;
+    padding: 2px;
+    scrollbar-width: thin;
     scrollbar-color: var(--other-border) transparent;
   }
 
@@ -320,20 +449,19 @@ const OTHER_DETAIL_STYLES = `
     align-items: baseline;
     gap: 10px;
     width: 100%;
-    border: 1px solid transparent;
-    border-radius: 10px;
-    padding: 9px 10px;
+    border: 0;
+    border-radius: 12px;
+    padding: 8px 12px;
     background: transparent;
     color: var(--other-muted);
     text-align: left;
     cursor: pointer;
     transition:
       background-color 160ms ease,
-      border-color 160ms ease;
+      color 160ms ease;
   }
 
   .other-detail .other-toc-link:hover {
-    border-color: var(--other-border);
     background: var(--other-soft);
     color: var(--other-text);
   }
@@ -341,92 +469,78 @@ const OTHER_DETAIL_STYLES = `
   .other-detail .other-toc-number {
     flex-shrink: 0;
     color: var(--other-accent);
-    font-size: 11px;
+    font-size: 12px;
     font-variant-numeric: tabular-nums;
     line-height: 1.9;
   }
 
   .other-detail .other-toc-label {
     min-width: 0;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.9;
     overflow-wrap: anywhere;
   }
 
-  .other-detail .other-reading {
-    padding: 8px 32px;
-  }
-
   .other-detail .other-section {
     min-width: 0;
-    padding: 28px 0;
-  }
-
-  .other-detail .other-section + .other-section {
-    border-top: 1px solid var(--other-border);
+    padding: 26px 0;
   }
 
   .other-detail .other-section-title {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0 0 18px;
+    margin: 0 0 14px;
     color: var(--other-text);
-    font-size: 16px;
-    font-weight: 600;
-    line-height: 1.7;
-    letter-spacing: 0.08em;
-  }
-
-  .other-detail .other-section-title::before {
-    display: block;
-    width: 4px;
-    height: 16px;
-    flex-shrink: 0;
-    border-radius: 999px;
-    background: var(--other-accent);
-    content: "";
+    font-family: var(--other-serif);
+    font-size: 27px;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: 0.1em;
   }
 
   .other-detail .other-body {
-    color: var(--other-muted);
-    font-size: 15px;
-    line-height: 2;
+    color: color-mix(in srgb, var(--other-text) 78%, var(--other-muted));
+    font-size: 17px;
+    line-height: 2.1;
+    letter-spacing: 0.02em;
     overflow-wrap: anywhere;
   }
 
   .other-detail .other-line + .other-line {
-    margin-top: 6px;
+    margin-top: 8px;
   }
 
   .other-detail .other-blank {
-    height: 10px;
+    height: 12px;
   }
 
   .other-detail .other-numbered,
   .other-detail .other-bullet {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    gap: 10px;
+    gap: 12px;
   }
 
   .other-detail .other-number {
-    color: var(--other-text);
-    font-weight: 600;
+    min-width: 1.5em;
+    color: var(--other-accent);
+    font-family: var(--other-serif);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
   }
 
   .other-detail .other-bullet-dot {
     color: var(--other-accent);
+    font-size: 0.55em;
+    line-height: 3.9;
   }
 
   .other-detail strong {
     color: var(--other-text);
-    font-weight: 600;
+    font-weight: 700;
   }
 
   .other-detail mark {
-    border-radius: 4px;
-    padding: 1px 4px;
+    border-radius: 5px;
+    padding: 1px 6px;
     background: var(--other-mark-bg);
     color: var(--other-mark-text);
     box-decoration-break: clone;
@@ -434,9 +548,8 @@ const OTHER_DETAIL_STYLES = `
   }
 
   .other-detail .other-inset {
-    border: 1px solid var(--other-border);
-    border-radius: 16px;
-    padding: 18px 20px;
+    border-radius: 22px;
+    padding: 26px 30px;
     background: var(--other-soft);
   }
 
@@ -446,22 +559,20 @@ const OTHER_DETAIL_STYLES = `
   }
 
   .other-detail .other-knowledge + .other-knowledge {
-    margin-top: 30px;
-    border-top: 1px solid var(--other-border);
-    padding-top: 28px;
+    margin-top: 34px;
   }
 
   .other-detail .other-knowledge-head {
     display: flex;
     align-items: baseline;
     gap: 12px;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
 
   .other-detail .other-section-number {
     flex-shrink: 0;
     color: var(--other-accent);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     line-height: 1.8;
     font-variant-numeric: tabular-nums;
@@ -471,22 +582,22 @@ const OTHER_DETAIL_STYLES = `
     min-width: 0;
     margin: 0;
     color: var(--other-text);
-    font-size: 22px;
-    font-weight: 600;
+    font-family: var(--other-serif);
+    font-size: 23px;
+    font-weight: 700;
     line-height: 1.7;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
     overflow-wrap: anywhere;
   }
 
   .other-detail .other-knowledge-children {
-    margin-top: 24px;
-    border-left: 1px solid var(--other-border);
-    padding-left: 20px;
+    margin-top: 26px;
+    padding-left: 22px;
   }
 
   .other-detail .other-knowledge-children .other-knowledge-title {
-    font-size: 17px;
-    letter-spacing: 0.02em;
+    font-size: 19px;
+    letter-spacing: 0.04em;
   }
 
   .other-detail .other-block + .other-block {
@@ -495,20 +606,18 @@ const OTHER_DETAIL_STYLES = `
 
   .other-detail .other-subtitle {
     margin: 0;
-    border-left: 3px solid var(--other-accent);
-    padding-left: 12px;
-    color: var(--other-text);
-    font-size: 16px;
-    font-weight: 600;
+    color: var(--other-accent);
+    font-size: 17px;
+    font-weight: 700;
     line-height: 1.8;
+    letter-spacing: 0.06em;
   }
 
   .other-detail .other-table-wrap {
     max-width: 100%;
     overflow: hidden;
-    border: 1px solid var(--other-border);
-    border-radius: 16px;
-    background: var(--other-surface);
+    border-radius: 18px;
+    background: var(--other-soft);
   }
 
   .other-detail .other-table-scroll {
@@ -525,7 +634,7 @@ const OTHER_DETAIL_STYLES = `
   .other-detail .other-table td,
   .other-detail .other-table th {
     border-top: 1px solid var(--other-border);
-    padding: 14px 16px;
+    padding: 14px 18px;
     vertical-align: middle;
   }
 
@@ -536,20 +645,19 @@ const OTHER_DETAIL_STYLES = `
 
   .other-detail .other-table th {
     width: 28%;
-    border-right: 1px solid var(--other-border);
-    background: var(--other-soft);
+    background: color-mix(in srgb, var(--other-soft) 80%, var(--other-border));
     color: var(--other-text);
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 600;
+    letter-spacing: 0.04em;
     line-height: 1.9;
     text-align: left;
     overflow-wrap: anywhere;
   }
 
   .other-detail .other-alert {
-    border: 1px solid var(--other-danger-border);
-    border-radius: 16px;
-    padding: 18px 20px;
+    border-radius: 22px;
+    padding: 22px 28px;
     background: var(--other-danger-bg);
   }
 
@@ -561,36 +669,40 @@ const OTHER_DETAIL_STYLES = `
   .other-detail .other-empty {
     margin: 0;
     color: var(--other-muted);
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.9;
   }
 
   .other-detail .other-empty-state {
     margin: 24px 0;
-    border: 1px dashed var(--other-border);
-    border-radius: 16px;
-    padding: 36px 20px;
+    border-radius: 22px;
+    padding: 40px 24px;
     background: var(--other-soft);
     text-align: center;
   }
 
-  @media (min-width: 1024px) {
-    .other-detail .other-layout {
-      grid-template-columns: 400px minmax(0, 1fr);
-      gap: 28px;
-      padding-top: 32px;
+  .other-detail .other-empty-state .other-small-title {
+    margin-bottom: 8px;
+  }
+
+  @media (min-width: 1200px) {
+    .other-detail .other-hero {
+      padding: 72px 72px 56px;
     }
 
-    .other-detail .other-overview {
-      position: sticky;
-      top: 28px;
+    .other-detail .other-reading {
+      padding: 12px 72px 20px;
     }
   }
 
   @media (max-width: 640px) {
     .other-detail .other-header-inner {
       gap: 12px;
-      padding: 14px 16px;
+      padding: 10px 16px;
+    }
+
+    .other-detail .other-header-name {
+      font-size: 19px;
     }
 
     .other-detail .other-header-actions {
@@ -599,41 +711,81 @@ const OTHER_DETAIL_STYLES = `
 
     .other-detail .other-back,
     .other-detail .other-print {
-      padding: 9px 11px;
+      padding: 8px 15px;
     }
 
-    .other-detail .other-layout {
-      gap: 18px;
-      padding: 20px 12px 40px;
+    .other-detail .other-page {
+      gap: 16px;
+      padding: 16px 12px 56px;
     }
 
-    .other-detail .other-identity {
-      padding: 24px;
+    .other-detail .other-panel,
+    .other-detail .other-toc {
+      border-radius: 24px;
     }
 
-    .other-detail .other-name {
-      font-size: 32px;
+    .other-detail .other-hero {
+      padding: 44px 24px 32px;
     }
 
-    .other-detail .other-overview-body {
-      padding: 22px 16px;
+    .other-detail .other-hero::before {
+      top: -120px;
+      right: -130px;
+    }
+
+    .other-detail .other-hero::after {
+      top: -70px;
+      right: -90px;
+    }
+
+    .other-detail .other-lead {
+      margin-top: 28px;
+      font-size: 17px;
+    }
+
+    .other-detail .other-facts {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      margin-top: 34px;
+    }
+
+    .other-detail .other-fact {
+      padding: 14px 16px 16px;
+    }
+
+    .other-detail .other-fact dd {
+      font-size: 17px;
+    }
+
+    .other-detail .other-toc {
+      padding: 20px;
+    }
+
+    .other-detail .other-toc-list {
+      grid-template-columns: minmax(0, 1fr);
+      max-height: 240px;
     }
 
     .other-detail .other-reading {
-      padding: 4px 20px;
+      padding: 4px 24px 8px;
     }
 
     .other-detail .other-section {
-      padding: 24px 0;
+      padding: 20px 0;
+    }
+
+    .other-detail .other-section-title {
+      margin-bottom: 12px;
+      font-size: 21px;
+    }
+
+    .other-detail .other-body {
+      font-size: 16.5px;
     }
 
     .other-detail .other-inset,
     .other-detail .other-alert {
-      padding: 16px;
-    }
-
-    .other-detail .other-toc-list {
-      max-height: 240px;
+      padding: 20px;
     }
 
     .other-detail .other-knowledge-children {
@@ -646,6 +798,15 @@ const OTHER_DETAIL_STYLES = `
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .other-detail .other-panel,
+    .other-detail .other-toc {
+      animation: none;
+    }
+
+    .other-detail .other-scroll {
+      scroll-behavior: auto;
+    }
+
     .other-detail .other-back,
     .other-detail .other-print,
     .other-detail .other-toc-link {
@@ -656,8 +817,6 @@ const OTHER_DETAIL_STYLES = `
 
 const DETAIL_FIELDS = [
   ['alias', '別名'],
-  ['englishName', '英文名稱'],
-  ['type', '類型'],
   ['tag', '核心標籤'],
 ];
 
@@ -783,11 +942,7 @@ function buildKnowledgeToc(
           title: getSectionTitle(section, index),
           level: parentPath.length,
         },
-        ...buildKnowledgeToc(
-          section.children,
-          number,
-          path
-        ),
+        ...buildKnowledgeToc(section.children, number, path),
       ];
     }
   );
@@ -799,26 +954,12 @@ function renderInline(value) {
     .map((part, index) => {
       if (!part) return null;
 
-      if (
-        part.startsWith('==') &&
-        part.endsWith('==')
-      ) {
-        return (
-          <mark key={index}>
-            {part.slice(2, -2)}
-          </mark>
-        );
+      if (part.startsWith('==') && part.endsWith('==')) {
+        return <mark key={index}>{part.slice(2, -2)}</mark>;
       }
 
-      if (
-        part.startsWith('**') &&
-        part.endsWith('**')
-      ) {
-        return (
-          <strong key={index}>
-            {part.slice(2, -2)}
-          </strong>
-        );
+      if (part.startsWith('**') && part.endsWith('**')) {
+        return <strong key={index}>{part.slice(2, -2)}</strong>;
       }
 
       if (
@@ -858,13 +999,8 @@ function FormattedText({ value }) {
 
         if (numbered) {
           return (
-            <div
-              key={index}
-              className="other-line other-numbered"
-            >
-              <span className="other-number">
-                {numbered[1]}
-              </span>
+            <div key={index} className="other-line other-numbered">
+              <span className="other-number">{numbered[1]}</span>
 
               <div>{renderInline(numbered[2])}</div>
             </div>
@@ -873,20 +1009,12 @@ function FormattedText({ value }) {
 
         if (trimmed.startsWith('●')) {
           return (
-            <div
-              key={index}
-              className="other-line other-bullet"
-            >
-              <span
-                className="other-bullet-dot"
-                aria-hidden="true"
-              >
+            <div key={index} className="other-line other-bullet">
+              <span className="other-bullet-dot" aria-hidden="true">
                 ●
               </span>
 
-              <div>
-                {renderInline(trimmed.slice(1).trim())}
-              </div>
+              <div>{renderInline(trimmed.slice(1).trim())}</div>
             </div>
           );
         }
@@ -907,8 +1035,7 @@ function KnowledgeBlock({ block }) {
   if (type === 'table') {
     const rows = normalizeSections(block?.rows).filter(
       (row) =>
-        asText(row.left).trim() ||
-        asText(row.right).trim()
+        asText(row.left).trim() || asText(row.right).trim()
     );
 
     if (!rows.length) return null;
@@ -926,9 +1053,7 @@ function KnowledgeBlock({ block }) {
               <tbody>
                 {rows.map((row, index) => (
                   <tr key={`${row.id || 'row'}-${index}`}>
-                    <th scope="row">
-                      {renderInline(row.left)}
-                    </th>
+                    <th scope="row">{renderInline(row.left)}</th>
 
                     <td>
                       <FormattedText value={row.right} />
@@ -954,9 +1079,7 @@ function KnowledgeBlock({ block }) {
   if (type === 'subtitle') {
     return (
       <div className="other-block">
-        <h4 className="other-subtitle">
-          {renderInline(text)}
-        </h4>
+        <h4 className="other-subtitle">{renderInline(text)}</h4>
       </div>
     );
   }
@@ -980,9 +1103,7 @@ function KnowledgeSections({
   return (
     <div
       className={
-        parentPath.length
-          ? 'other-knowledge-children'
-          : undefined
+        parentPath.length ? 'other-knowledge-children' : undefined
       }
     >
       {sectionList.map((section, index) => {
@@ -993,10 +1114,7 @@ function KnowledgeSections({
           : `${index + 1}`;
 
         const blocks = normalizeBlocks(section);
-
-        const children = normalizeSections(
-          section.children
-        );
+        const children = normalizeSections(section.children);
 
         return (
           <article
@@ -1005,18 +1123,9 @@ function KnowledgeSections({
             className="other-knowledge"
           >
             <div className="other-knowledge-head">
-              <span className="other-section-number">
-                {number}
-              </span>
+              <span className="other-section-number">{number}</span>
 
-              <h3
-                className="other-knowledge-title"
-                style={
-                  parentPath.length === 0
-                    ? TITLE_FONT
-                    : undefined
-                }
-              >
+              <h3 className="other-knowledge-title">
                 {getSectionTitle(section, index)}
               </h3>
             </div>
@@ -1040,16 +1149,10 @@ function KnowledgeSections({
   );
 }
 
-function DetailSection({
-  title,
-  children,
-  inset = false,
-}) {
+function DetailSection({ title, children, inset = false }) {
   return (
     <section className="other-section">
-      <h2 className="other-section-title">
-        {title}
-      </h2>
+      <h2 className="other-section-title">{title}</h2>
 
       <div className={inset ? 'other-inset' : undefined}>
         {children}
@@ -1071,24 +1174,17 @@ export default function OtherDetailPage({
 
   const name = asText(item.name).trim() || '未命名';
 
-  const englishName = getFieldValue(
-    item,
-    'englishName'
-  ).trim();
+  const englishName = getFieldValue(item, 'englishName').trim();
 
   const type = getFieldValue(item, 'type').trim();
 
-  const categoryLabel = getCategoryLabel(
-    item.category
-  );
+  const categoryLabel = getCategoryLabel(item.category);
 
-  const fields = DETAIL_FIELDS
-    .map(([key, label]) => ({
-      key,
-      label,
-      value: getFieldValue(item, key),
-    }))
-    .filter((field) => field.value.trim());
+  const fields = DETAIL_FIELDS.map(([key, label]) => ({
+    key,
+    label,
+    value: getFieldValue(item, key),
+  })).filter((field) => field.value.trim());
 
   const description = asText(item.description).trim();
 
@@ -1110,13 +1206,10 @@ export default function OtherDetailPage({
   const tocItems = buildKnowledgeToc(sections);
 
   const hasReadingContent = Boolean(
-    introduction ||
-    sections.length ||
-    note ||
-    caution
+    introduction || sections.length || note || caution
   );
 
-    const handlePrint = () => {
+  const handlePrint = () => {
     if (typeof onPrint !== 'function') return;
 
     if (sections.length > 0) {
@@ -1138,9 +1231,7 @@ export default function OtherDetailPage({
   const scrollToSection = (id) => {
     const element = rootRef.current
       ? Array.from(
-          rootRef.current.querySelectorAll(
-            '.other-knowledge[id]'
-          )
+          rootRef.current.querySelectorAll('.other-knowledge[id]')
         ).find((node) => node.id === id)
       : null;
 
@@ -1159,7 +1250,8 @@ export default function OtherDetailPage({
   return (
     <div className="other-detail" ref={rootRef}>
       <style>{OTHER_DETAIL_STYLES}</style>
-            {printDialogOpen && (
+
+      {printDialogOpen && (
         <PrintSelectDialog
           title="列印名詞材料"
           nodes={buildPrintNodes(sections)}
@@ -1172,12 +1264,10 @@ export default function OtherDetailPage({
         <div className="other-header-inner">
           <div className="other-header-text">
             <p className="other-eyebrow">
-              本草百科 / GLOSSARY & MATERIAL
+              本草百科 / GLOSSARY &amp; MATERIAL
             </p>
 
-            <h1 className="other-header-name">
-              {name}
-            </h1>
+            <h1 className="other-header-name">{name}</h1>
           </div>
 
           <div className="other-header-actions">
@@ -1221,108 +1311,85 @@ export default function OtherDetailPage({
       </header>
 
       <main className="other-scroll">
-        <div className="other-layout">
-          <aside className="other-panel other-overview">
-            <div className="other-identity">
-              <div className="other-tags">
-                <span className="other-tag">
-                  {categoryLabel}
-                </span>
+        <div className="other-page">
+          <section className="other-panel other-hero">
+            <p className="other-hero-eyebrow">
+              GLOSSARY · 名詞材料
+            </p>
 
-                {type && type !== categoryLabel && (
-                  <span className="other-tag">
-                    {type}
-                  </span>
-                )}
+            <h2 className="other-name">{name}</h2>
+
+            {englishName && (
+              <p className="other-english">{englishName}</p>
+            )}
+
+            <div className="other-tags">
+              <span className="other-tag">{categoryLabel}</span>
+
+              {type && type !== categoryLabel && (
+                <span className="other-tag other-tag--body">
+                  {type}
+                </span>
+              )}
+            </div>
+
+            {description && (
+              <p className="other-lead">{description}</p>
+            )}
+
+            {fields.length > 0 && (
+              <dl className="other-facts">
+                {fields.map((field) => (
+                  <div
+                    key={field.key}
+                    className={`other-fact${
+                      field.value.length > 24 ? ' is-wide' : ''
+                    }`}
+                  >
+                    <dt>{field.label}</dt>
+
+                    <dd>
+                      <FormattedText value={field.value} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </section>
+
+          {tocItems.length > 0 && (
+            <nav className="other-toc" aria-label="內容目錄">
+              <div className="other-toc-head">
+                <h3 className="other-small-title">內容目錄</h3>
+
+                <span className="other-toc-count">
+                  {tocItems.length} 個章節
+                </span>
               </div>
 
-              <h2
-                className="other-name"
-                style={TITLE_FONT}
-              >
-                {name}
-              </h2>
-
-              {englishName && (
-                <p className="other-english">
-                  {englishName}
-                </p>
-              )}
-            </div>
-
-            <div className="other-overview-body">
-              {fields.length > 0 && (
-                <dl className="other-facts">
-                  {fields.map((field) => (
-                    <div
-                      key={field.key}
-                      className="other-fact"
-                    >
-                      <dt>{field.label}</dt>
-
-                      <dd>
-                        <FormattedText
-                          value={field.value}
-                        />
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-
-              {description && (
-                <section className="other-summary">
-                  <h3 className="other-small-title">
-                    簡介
-                  </h3>
-
-                  <FormattedText value={description} />
-                </section>
-              )}
-
-              {tocItems.length > 0 && (
-                <nav
-                  className="other-toc"
-                  aria-label="內容目錄"
-                >
-                  <div className="other-toc-head">
-                    <h3 className="other-small-title">
-                      內容目錄
-                    </h3>
-
-                    <span className="other-toc-count">
-                      {tocItems.length} 個章節
+              <div className="other-toc-list">
+                {tocItems.map((entry) => (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    className="other-toc-link"
+                    style={{
+                      paddingLeft: 12 + Math.min(entry.level, 4) * 14,
+                    }}
+                    onClick={() => scrollToSection(entry.id)}
+                  >
+                    <span className="other-toc-number">
+                      {entry.number}
                     </span>
-                  </div>
 
-                  <div className="other-toc-list">
-                    {tocItems.map((entry) => (
-                      <button
-                        key={entry.id}
-                        type="button"
-                        className="other-toc-link"
-                        style={{
-                          paddingLeft:
-                            10 + Math.min(entry.level, 4) * 12,
-                        }}
-                        onClick={() =>
-                          scrollToSection(entry.id)
-                        }
-                      >
-                        <span className="other-toc-number">
-                          {entry.number}
-                        </span>
-
-                        <span className="other-toc-label">
-                          {entry.title}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </nav>
-              )}
-            </div>
-          </aside>
+                    <span className="other-toc-label">
+                      {entry.title}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </nav>
+          )}
 
           <div className="other-panel other-reading">
             {introduction && (
@@ -1355,7 +1422,7 @@ export default function OtherDetailPage({
               <div className="other-empty-state">
                 <h2 className="other-small-title">
                   {description || fields.length
-                    ? '基本資料已列於資料卡'
+                    ? '基本資料已列於上方'
                     : '尚無詳細內容'}
                 </h2>
 

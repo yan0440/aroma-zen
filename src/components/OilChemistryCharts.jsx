@@ -80,23 +80,23 @@ const CLASS_MAP = {
 };
 
 const GROUP_COLORS = {
-  烴類: '#3d5f2d',
-  酚類: '#cc3a1e',
-  酮類: '#1f2577',
-  氧化物類: '#7fc4e0',
-  醇類: '#dda013',
-  醛類: '#d6d321',
-  醚類: '#2a7f9a',
-  酯類: '#4db748',
-  內酯類: '#4a55b8',
-  酸類: '#6a1f8a',
-  香豆素類: '#1f8f66',
-  其他: '#b9bdb5',
+  烴類: '#7d9170',
+  酚類: '#b8776a',
+  酮類: '#6f7a9a',
+  氧化物類: '#8fb0bf',
+  醇類: '#cfa86a',
+  醛類: '#c9c07f',
+  醚類: '#6f9a9a',
+  酯類: '#8fb08a',
+  內酯類: '#8e93b8',
+  酸類: '#9a7f9f',
+  香豆素類: '#78a08c',
+  其他: '#b5b2aa',
 };
 
 const PALETTE = [
-  '#5b8a72', '#c47f5a', '#7a6aa8', '#b3a24a',
-  '#4f8fb0', '#a8566f', '#8a9a5b',
+  '#8aa08f', '#c29a80', '#9a90b0', '#c2b27a',
+  '#8aa8b8', '#b5808f', '#a0aa80',
 ];
 
 const INFER_GROUP = [
@@ -127,7 +127,7 @@ const CHART_OPTIONS = [
 ];
 
 const PRINT_KEY = 'oil-chart-print';
-const DEFAULT_PRINT = ['donut'];
+const DEFAULT_PRINT = CHART_OPTIONS.map((option) => option.id);
 
 function readPrintSelection() {
   if (typeof window === 'undefined') return DEFAULT_PRINT;
@@ -1162,6 +1162,25 @@ const CHART_STYLES = `
     font-size: 13px;
   }
 
+  .oil-charts-root .oil-chart-selectall {
+    border: 1px solid var(--c-border);
+    border-radius: 999px;
+    padding: 3px 12px;
+    background: var(--c-surface);
+    color: var(--c-text);
+    font-size: 12px;
+    line-height: 1.6;
+    cursor: pointer;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease;
+  }
+
+  .oil-charts-root .oil-chart-selectall:hover {
+    border-color: var(--c-accent);
+    background: var(--c-soft);
+  }
+
   .oil-charts-root .oil-chart-printpick label {
     display: inline-flex;
     align-items: center;
@@ -1484,6 +1503,14 @@ export default function OilChemistryCharts({
     );
   };
 
+    const allSelected = printIds.length === CHART_OPTIONS.length;
+
+  const toggleAll = () => {
+    setPrintIds(
+      allSelected ? [] : CHART_OPTIONS.map((option) => option.id)
+    );
+  };
+
   return (
     <section className="oil-section">
       <h3 className="oil-section-title">化學結構圖</h3>
@@ -1516,6 +1543,13 @@ export default function OilChemistryCharts({
             aria-label="列印時包含的圖表"
           >
             <span>列印包含：</span>
+                        <button
+              type="button"
+              className="oil-chart-selectall"
+              onClick={toggleAll}
+            >
+              {allSelected ? '取消全選' : '全選'}
+            </button>
 
             {CHART_OPTIONS.map((option) => (
               <label key={option.id}>

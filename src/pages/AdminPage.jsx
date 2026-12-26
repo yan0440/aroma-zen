@@ -28,133 +28,148 @@ const STAT_ITEMS = [
 
 const ADMIN_STYLES = `
   .admin-page {
-    --admin-bg: var(--app-bg, #fdfbf7);
-    --admin-surface: var(--app-surface, #fffdf8);
-    --admin-soft: var(--app-surface-soft, #f0f3eb);
-    --admin-input: var(--app-input, #ffffff);
-    --admin-text: var(--app-text, #283c32);
-    --admin-muted: var(--app-muted, #657565);
-    --admin-border: var(--app-border, #dce2d7);
-    --admin-accent: var(--app-accent, #405e4c);
-    --admin-selected: var(--app-selected, #e3ebdf);
-    --admin-selected-text: var(--app-selected-text, #2f4c3b);
-
-    --admin-primary-bg: #405e4c;
-    --admin-primary-text: #fffdf8;
-    --admin-danger-bg: #fbefec;
-    --admin-danger-text: #9c544b;
-    --admin-danger-border: #e7c6bf;
+    --admin-max: 1320px;
+    --admin-bg: #f1eeea;
+    --admin-surface: #faf8f5;
+    --admin-soft: #ebe6e0;
+    --admin-input: #f4f1ed;
+    --admin-text: #3f4642;
+    --admin-muted: #7d827c;
+    --admin-border: #ddd7cf;
+    --admin-accent: #66786c;
+    --admin-on-accent: #faf8f5;
+    --admin-selected: #e0e5dc;
+    --admin-selected-text: #4a5a4f;
+    --admin-accent-wash: color-mix(in srgb, var(--admin-accent) 9%, transparent);
+    --admin-danger-bg: #f1e6df;
+    --admin-danger-text: #9a5f58;
+    --admin-shadow: 0 24px 56px -40px rgb(70 62 55 / 35%);
+    --admin-serif: "Noto Serif TC", "Source Han Serif TC", "Songti TC", "PMingLiU", serif;
+    --admin-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
     min-height: 100vh;
     width: 100%;
     overflow-x: hidden;
-    background: var(--admin-bg);
+    background:
+      radial-gradient(
+        ellipse 70% 36% at 50% -8%,
+        var(--admin-accent-wash),
+        transparent 70%
+      ),
+      var(--admin-bg);
     color: var(--admin-text);
     color-scheme: light;
   }
 
+  .admin-page,
+  .admin-page *,
+  .admin-page *::before,
+  .admin-page *::after {
+    box-sizing: border-box;
+  }
+
   :root[data-app-theme='dark'] .admin-page {
-    --admin-primary-bg: #b4cfb4;
-    --admin-primary-text: #17291e;
-    --admin-danger-bg: #402b2b;
-    --admin-danger-text: #edb6ac;
-    --admin-danger-border: #6b4541;
+    --admin-bg: #26292a;
+    --admin-surface: #2e3233;
+    --admin-soft: #373c3c;
+    --admin-input: #262a2b;
+    --admin-text: #e6e2db;
+    --admin-muted: #a3a8a1;
+    --admin-border: #454a49;
+    --admin-accent: #9db0a2;
+    --admin-on-accent: #26292a;
+    --admin-selected: #3b4540;
+    --admin-selected-text: #d3ddd5;
+    --admin-danger-bg: #3d3330;
+    --admin-danger-text: #e2b4ac;
+    --admin-shadow: 0 24px 56px -36px rgb(0 0 0 / 75%);
 
     color-scheme: dark;
   }
 
-  .admin-page .admin-header {
-    border-color: var(--admin-border);
-    background: var(--admin-soft);
+  .admin-page button,
+  .admin-page input {
+    font: inherit;
   }
 
-  .admin-page .admin-brand-mark {
-    background: var(--admin-primary-bg);
-    color: var(--admin-primary-text);
-  }
-
-  .admin-page .admin-muted {
-    color: var(--admin-muted);
-  }
-
-  .admin-page .admin-accent {
-    color: var(--admin-accent);
-  }
-
-  .admin-page .admin-dashboard {
-    border: 1px solid var(--admin-border);
-    background:
-      radial-gradient(
-        ellipse at 95% 5%,
-        rgb(107 144 128 / 12%),
-        transparent 60%
-      ),
-      var(--admin-soft);
-  }
-
-  .admin-page .admin-dashboard-label {
-    background: var(--admin-surface);
-    color: var(--admin-accent);
-  }
-
-  .admin-page .admin-stat-card {
-    min-width: 0;
-    border: 1px solid var(--admin-border);
-    background: var(--admin-surface);
-  }
-
-  .admin-page .admin-stat-number {
-    color: var(--admin-text);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .admin-page .admin-toolbar {
-    border: 1px solid var(--admin-border);
-    background: var(--admin-surface);
-  }
-
-  .admin-page .admin-search {
+  .admin-page .admin-wrap {
     width: 100%;
-    border: 1px solid var(--admin-border);
-    border-radius: 12px;
-    background: var(--admin-input);
+    max-width: var(--admin-max);
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  .admin-page .admin-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    border-bottom: 1px solid var(--admin-border);
+    background: color-mix(in srgb, var(--admin-surface) 90%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    backdrop-filter: blur(14px) saturate(1.3);
+  }
+
+  .admin-page .admin-header-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  .admin-page .admin-brand {
+    min-width: 0;
+  }
+
+  .admin-page .admin-eyebrow {
+    margin: 0;
+    color: var(--admin-accent);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.28em;
+    line-height: 1.6;
+  }
+
+  .admin-page .admin-title {
+    margin: 2px 0 0;
     color: var(--admin-text);
-    padding: 12px 16px 12px 44px;
-    font-size: 14px;
-    outline: none;
+    font-family: var(--admin-serif);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 1.4;
   }
 
-  .admin-page .admin-search::placeholder {
-    color: var(--admin-muted);
-    opacity: 0.85;
-  }
-
-  .admin-page .admin-search:focus-visible {
-    border-color: var(--admin-accent);
-    outline: 2px solid var(--admin-accent);
-    outline-offset: 2px;
+  .admin-page .admin-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
   }
 
   .admin-page .admin-button {
     display: inline-flex;
-    min-height: 40px;
+    min-height: 42px;
     align-items: center;
     justify-content: center;
     gap: 6px;
     border: 1px solid var(--admin-border);
-    border-radius: 12px;
-    padding: 8px 14px;
+    border-radius: 999px;
+    padding: 8px 20px;
     background: var(--admin-surface);
     color: var(--admin-text);
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 20px;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    line-height: 1.5;
     white-space: nowrap;
     cursor: pointer;
     transition:
-      background-color 160ms ease,
-      border-color 160ms ease,
-      box-shadow 160ms ease;
+      background-color 180ms ease,
+      border-color 180ms ease,
+      transform 180ms var(--admin-ease);
   }
 
   .admin-page .admin-button:hover {
@@ -162,7 +177,12 @@ const ADMIN_STYLES = `
     background: var(--admin-soft);
   }
 
-  .admin-page .admin-button:focus-visible {
+  .admin-page .admin-button:active {
+    transform: scale(0.97);
+  }
+
+  .admin-page .admin-button:focus-visible,
+  .admin-page .admin-search:focus-visible {
     outline: 2px solid var(--admin-accent);
     outline-offset: 3px;
   }
@@ -174,20 +194,22 @@ const ADMIN_STYLES = `
 
   .admin-page .admin-button-primary,
   .admin-page .admin-button-primary:hover {
-    border-color: var(--admin-primary-bg);
-    background: var(--admin-primary-bg);
-    color: var(--admin-primary-text);
+    border-color: var(--admin-accent);
+    background: var(--admin-accent);
+    color: var(--admin-on-accent);
+    font-weight: 600;
   }
 
   .admin-page .admin-button-primary:hover {
-    box-shadow: 0 0 0 3px rgb(107 144 128 / 18%);
+    opacity: 0.92;
   }
 
   .admin-page .admin-button-selected,
   .admin-page .admin-button-selected:hover {
-    border-color: var(--admin-accent);
-    background: var(--admin-selected);
-    color: var(--admin-selected-text);
+    border-color: transparent;
+    background: var(--admin-accent);
+    color: var(--admin-on-accent);
+    font-weight: 600;
   }
 
   .admin-page .admin-button-edit {
@@ -202,7 +224,7 @@ const ADMIN_STYLES = `
   }
 
   .admin-page .admin-button-danger {
-    border-color: var(--admin-danger-border);
+    border-color: transparent;
     background: var(--admin-danger-bg);
     color: var(--admin-danger-text);
   }
@@ -212,28 +234,246 @@ const ADMIN_STYLES = `
     background: var(--admin-danger-bg);
   }
 
+  .admin-page .admin-main {
+    padding-top: 32px;
+    padding-bottom: 96px;
+  }
+
+  .admin-page .admin-dashboard {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    margin-bottom: 24px;
+    border: 1px solid var(--admin-border);
+    border-radius: 32px;
+    padding: 48px 44px;
+    background:
+      linear-gradient(
+        155deg,
+        var(--admin-accent-wash) 0%,
+        transparent 60%
+      ),
+      var(--admin-surface);
+    box-shadow: var(--admin-shadow);
+  }
+
+  .admin-page .admin-dashboard::before,
+  .admin-page .admin-dashboard::after {
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    background: var(--admin-accent-wash);
+    pointer-events: none;
+    content: "";
+  }
+
+  .admin-page .admin-dashboard::before {
+    top: -150px;
+    right: -120px;
+    width: 440px;
+    height: 440px;
+    opacity: 0.5;
+  }
+
+  .admin-page .admin-dashboard::after {
+    top: -80px;
+    right: -50px;
+    width: 300px;
+    height: 300px;
+    opacity: 0.9;
+  }
+
+  .admin-page .admin-dashboard-grid {
+    display: grid;
+    gap: 32px;
+  }
+
+  .admin-page .admin-dashboard-label {
+    margin: 0 0 14px;
+    color: var(--admin-accent);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.34em;
+  }
+
+  .admin-page .admin-dashboard-title {
+    margin: 0;
+    color: var(--admin-text);
+    font-family: var(--admin-serif);
+    font-size: clamp(30px, 4vw, 44px);
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0.1em;
+  }
+
+  .admin-page .admin-dashboard-text {
+    max-width: 34em;
+    margin: 16px 0 0;
+    color: var(--admin-muted);
+    font-family: var(--admin-serif);
+    font-size: 17px;
+    line-height: 2;
+    letter-spacing: 0.03em;
+  }
+
+  .admin-page .admin-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .admin-page .admin-stat-card {
+    min-width: 0;
+    border-radius: 20px;
+    padding: 18px 20px 20px;
+    background: var(--admin-soft);
+  }
+
+  .admin-page .admin-stat-label {
+    color: var(--admin-muted);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+  }
+
+  .admin-page .admin-stat-number {
+    margin-top: 8px;
+    color: var(--admin-text);
+    font-family: var(--admin-serif);
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .admin-page .admin-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 28px;
+    border: 1px solid var(--admin-border);
+    border-radius: 28px;
+    padding: 20px;
+    background: var(--admin-surface);
+    box-shadow: var(--admin-shadow);
+  }
+
+  .admin-page .admin-toolbar-row {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .admin-page .admin-search-wrap {
+    position: relative;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .admin-page .admin-search-icon {
+    position: absolute;
+    top: 50%;
+    left: 20px;
+    color: var(--admin-muted);
+    pointer-events: none;
+    transform: translateY(-50%);
+  }
+
+  .admin-page .admin-search {
+    width: 100%;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 14px 22px 14px 52px;
+    background: var(--admin-input);
+    color: var(--admin-text);
+    font-size: 17px;
+    letter-spacing: 0.03em;
+    outline: none;
+    transition: border-color 160ms ease;
+  }
+
+  .admin-page .admin-search::placeholder {
+    color: var(--admin-muted);
+    opacity: 0.85;
+  }
+
+  .admin-page .admin-search:focus {
+    border-color: var(--admin-accent);
+  }
+
   .admin-page .admin-view-controls {
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
+  }
+
+  .admin-page .admin-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .admin-page .admin-list-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .admin-page .admin-list-title {
+    margin: 0;
+    color: var(--admin-text);
+    font-family: var(--admin-serif);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+
+  .admin-page .admin-list-count {
+    margin-left: 12px;
+    color: var(--admin-muted);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .admin-page .admin-note {
+    margin: 0;
+    color: var(--admin-muted);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+  }
+
+  .admin-page .admin-list {
+    display: grid;
+    gap: 14px;
+  }
+
+  .admin-page .admin-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
   }
 
   .admin-page .admin-entry {
     min-width: 0;
     border: 1px solid var(--admin-border);
-    border-radius: 18px;
+    border-radius: 26px;
     background: var(--admin-surface);
-    padding: 20px;
-    box-shadow: 0 6px 20px rgb(20 33 28 / 3%);
+    padding: 22px 26px;
+    box-shadow: var(--admin-shadow);
     transition:
-      border-color 160ms ease,
-      box-shadow 160ms ease;
+      border-color 180ms ease,
+      transform 180ms var(--admin-ease);
   }
 
   .admin-page .admin-entry:hover {
     border-color: var(--admin-accent);
-    box-shadow: 0 12px 28px -20px rgb(20 33 28 / 35%);
   }
 
   .admin-page .admin-entry-inner {
@@ -243,11 +483,58 @@ const ADMIN_STYLES = `
     gap: 16px;
   }
 
+  .admin-page .admin-entry-main {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .admin-page .admin-entry-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .admin-page .admin-entry-name {
+    margin: 0;
+    color: var(--admin-text);
+    font-family: var(--admin-serif);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.6;
+    letter-spacing: 0.06em;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-page .admin-entry-summary {
+    display: -webkit-box;
+    margin: 4px 0 0;
+    overflow: hidden;
+    color: var(--admin-muted);
+    font-size: 16px;
+    line-height: 1.9;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-page .admin-updated {
+    color: var(--admin-muted);
+    font-size: 12px;
+  }
+
   .admin-page .admin-entry-actions {
     display: flex;
     flex-shrink: 0;
     flex-wrap: wrap;
     gap: 8px;
+  }
+
+  .admin-page .admin-entry-actions .admin-button {
+    min-height: 38px;
+    padding: 6px 16px;
+    font-size: 14px;
   }
 
   .admin-page .admin-card-actions {
@@ -258,121 +545,209 @@ const ADMIN_STYLES = `
   }
 
   .admin-page .admin-card-actions .admin-button {
-    min-height: 34px;
+    min-height: 36px;
     flex: 1 1 auto;
-    padding: 6px 10px;
-    font-size: 13px;
+    padding: 6px 12px;
+    font-size: 14px;
   }
 
   .admin-page .admin-category {
     display: inline-flex;
     align-items: center;
-    border: 1px solid transparent;
+    gap: 8px;
     border-radius: 999px;
-    padding: 3px 9px;
-    background: var(--admin-soft);
-    color: var(--admin-muted);
-    font-size: 11px;
+    padding: 3px 14px 3px 11px;
+    background: var(--admin-accent-wash);
+    color: var(--admin-selected-text);
+    font-size: 13px;
     font-weight: 600;
-    line-height: 18px;
+    letter-spacing: 0.06em;
+    line-height: 1.7;
   }
 
-  .admin-page .admin-category[data-category='精油'] {
-    background: #eaf2ed;
-    color: #466a56;
+  .admin-page .admin-category::before {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--admin-accent);
+    content: "";
   }
 
-  .admin-page .admin-category[data-category='穴道'] {
-    background: #f2ede3;
-    color: #7e643f;
-  }
-
-  .admin-page .admin-category[data-category='中藥'] {
-    background: #f3e9e4;
-    color: #805747;
-  }
-
-  .admin-page .admin-category[data-category='方劑'] {
-    background: #eaeaf2;
-    color: #5d5d82;
-  }
-
-  .admin-page .admin-category[data-category='書籍'] {
-    background: #e8eef4;
-    color: #4c6781;
-  }
-
-  .admin-page .admin-category[data-category='其他'] {
-    background: #f0e9f1;
-    color: #765c7d;
-  }
-
-  :root[data-app-theme='dark']
-    .admin-page .admin-category[data-category='精油'] {
-    background: #2e4637;
-    color: #c3d9bb;
-  }
-
-  :root[data-app-theme='dark']
-    .admin-page .admin-category[data-category='穴道'] {
-    background: #454032;
-    color: #dfd1aa;
-  }
-
-  :root[data-app-theme='dark']
-    .admin-page .admin-category[data-category='中藥'] {
-    background: #48372f;
-    color: #e2c3b2;
-  }
-
-  :root[data-app-theme='dark']
-    .admin-page .admin-category[data-category='方劑'] {
-    background: #39394b;
-    color: #cecae6;
-  }
-
-  :root[data-app-theme='dark']
-    .admin-page .admin-category[data-category='書籍'] {
-    background: #2d404b;
-    color: #bdd2e1;
-  }
-
-  :root[data-app-theme='dark']
-    .admin-page .admin-category[data-category='其他'] {
-    background: #443548;
-    color: #dcc4df;
+  :root[data-app-theme='dark'] .admin-page .admin-category {
+    color: var(--admin-text);
   }
 
   .admin-page .admin-empty {
-    border: 1px dashed var(--admin-border);
-    background: var(--admin-surface);
+    margin-top: 8px;
+    border-radius: 28px;
+    padding: 64px 24px;
+    background: var(--admin-soft);
     color: var(--admin-muted);
+    font-size: 17px;
+    line-height: 1.9;
+    text-align: center;
   }
 
   .admin-page .admin-toast {
-    border: 1px solid var(--admin-accent);
-    background: var(--admin-primary-bg);
-    color: var(--admin-primary-text);
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    z-index: 50;
+    width: max-content;
+    max-width: 90%;
+    border-radius: 999px;
+    padding: 12px 24px;
+    background: var(--admin-accent);
+    box-shadow: var(--admin-shadow);
+    color: var(--admin-on-accent);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-align: center;
+    transform: translateX(-50%);
+  }
+
+  @media (min-width: 768px) {
+    .admin-page .admin-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-page .admin-stats {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 
   @media (min-width: 1024px) {
+    .admin-page .admin-toolbar-row {
+      flex-direction: row;
+      align-items: center;
+    }
+
     .admin-page .admin-list .admin-entry-inner {
       flex-direction: row;
       align-items: center;
     }
 
-    .admin-page .admin-toolbar-divider {
-      border-left: 1px solid var(--admin-border);
-      padding-left: 12px;
+    .admin-page .admin-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .admin-page .admin-dashboard-grid {
+      grid-template-columns: minmax(240px, 0.8fr) minmax(0, 2fr);
+      align-items: center;
+    }
+  }
+
+  @media (min-width: 1400px) {
+    .admin-page .admin-stats {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .admin-page .admin-wrap {
+      padding: 0 14px;
+    }
+
+    .admin-page .admin-title {
+      font-size: 22px;
+    }
+
+    .admin-page .admin-main {
+      padding-top: 20px;
+    }
+
+    .admin-page .admin-dashboard {
+      border-radius: 24px;
+      padding: 32px 24px;
+    }
+
+    .admin-page .admin-toolbar {
+      border-radius: 24px;
+      padding: 16px;
+    }
+
+    .admin-page .admin-entry {
+      border-radius: 22px;
+      padding: 18px 20px;
+    }
+
+    .admin-page .admin-list-title {
+      font-size: 22px;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .admin-page .admin-button,
-    .admin-page .admin-entry {
+    .admin-page .admin-entry,
+    .admin-page .admin-search {
       transition: none;
     }
   }
+  .admin-page .admin-dashboard::before,
+  .admin-page .admin-dashboard::after {
+    display: none;
+  }
+
+  .admin-page .admin-dashboard {
+    padding: 44px 48px 40px;
+    background:
+      linear-gradient(
+        160deg,
+        var(--admin-accent-wash) 0%,
+        transparent 55%
+      ),
+      var(--admin-surface);
+  }
+
+  .admin-page .admin-dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+  }
+
+  .admin-page .admin-dashboard-title {
+    max-width: 18em;
+    font-size: clamp(30px, 3.6vw, 42px);
+    text-wrap: balance;
+  }
+
+  .admin-page .admin-dashboard-text {
+    max-width: 36em;
+    text-wrap: pretty;
+  }
+
+  .admin-page .admin-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .admin-page .admin-stat-card {
+    background: color-mix(
+      in srgb,
+      var(--admin-soft) 55%,
+      var(--admin-surface)
+    );
+  }
+
+  @media (min-width: 640px) {
+    .admin-page .admin-stats {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .admin-page .admin-stats {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .admin-page .admin-dashboard {
+      padding: 32px 22px 26px;
+    }
+  }    
 `;
 
 function normalizeCategory(category = '') {
@@ -474,7 +849,8 @@ function SearchIcon() {
     <svg
       aria-hidden="true"
       viewBox="0 0 24 24"
-      className="h-5 w-5"
+      width="20"
+      height="20"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.8"
@@ -491,7 +867,8 @@ function ListIcon() {
     <svg
       aria-hidden="true"
       viewBox="0 0 24 24"
-      className="h-5 w-5"
+      width="18"
+      height="18"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.8"
@@ -508,7 +885,8 @@ function GridIcon() {
     <svg
       aria-hidden="true"
       viewBox="0 0 24 24"
-      className="h-5 w-5"
+      width="18"
+      height="18"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.8"
@@ -523,14 +901,10 @@ function GridIcon() {
 
 function StatCard({ label, value }) {
   return (
-    <div className="admin-stat-card rounded-2xl p-4">
-      <div className="admin-muted text-xs font-medium">
-        {label}
-      </div>
+    <div className="admin-stat-card">
+      <div className="admin-stat-label">{label}</div>
 
-      <div className="admin-stat-number mt-3 text-3xl font-semibold">
-        {value}
-      </div>
+      <div className="admin-stat-number">{value}</div>
     </div>
   );
 }
@@ -543,8 +917,9 @@ export default function AdminPage({
   onCard,
   onEdit,
   onDelete,
-  onPrint,
+    onPrint,
   onLogout,
+  onSettings,
 }) {
   const [activeCategory, setActiveCategory] =
     useState('all');
@@ -773,38 +1148,30 @@ export default function AdminPage({
     <div className="admin-page">
       <style>{ADMIN_STYLES}</style>
 
-      <header className="admin-header sticky top-0 z-20 border-b px-5 py-5 md:px-10">
-        <div className="mx-auto flex w-full max-w-[1500px] flex-wrap items-center justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-3 md:gap-4">
-            <div
-              aria-hidden="true"
-              className="admin-brand-mark flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl"
-            >
-              ✦
-            </div>
+      <header className="admin-header">
+        <div className="admin-wrap admin-header-inner">
+          <div className="admin-brand">
+            <p className="admin-eyebrow">KNOWLEDGE STUDIO</p>
 
-            <div className="min-w-0">
-              <div className="admin-accent text-[10px] font-semibold uppercase tracking-[0.2em] md:text-xs">
-                Knowledge Studio
-              </div>
-
-              <h1 className="mt-1 text-2xl font-semibold tracking-tight md:text-3xl">
-                開發者專區
-              </h1>
-
-              <p className="admin-muted mt-1 text-xs leading-5">
-                管理、編輯與整理你的百科資料
-              </p>
-            </div>
+            <h1 className="admin-title">開發者專區</h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="admin-header-actions">
             <button
               type="button"
               onClick={onBack}
               className="admin-button"
             >
               首頁
+            </button>
+
+                        <button
+              type="button"
+              onClick={onSettings}
+              aria-haspopup="dialog"
+              className="admin-button"
+            >
+              設定
             </button>
 
             <button
@@ -826,31 +1193,31 @@ export default function AdminPage({
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1500px] px-5 py-8 md:px-10">
+      <main className="admin-wrap admin-main">
         <section
           aria-labelledby="admin-dashboard-title"
-          className="admin-dashboard mb-8 rounded-[28px] p-6 md:p-8"
+          className="admin-dashboard"
         >
-          <div className="grid gap-7 xl:grid-cols-[minmax(240px,0.8fr)_minmax(0,2fr)] xl:items-center">
+          <div className="admin-dashboard-grid">
             <div>
-              <div className="admin-dashboard-label mb-3 inline-flex rounded-full px-3 py-1 text-[10px] font-semibold tracking-[0.12em]">
+              <p className="admin-dashboard-label">
                 CONTENT DASHBOARD
-              </div>
+              </p>
 
               <h2
                 id="admin-dashboard-title"
-                className="text-2xl font-semibold leading-snug tracking-tight md:text-3xl"
+                className="admin-dashboard-title"
               >
                 讓知識整理更從容
               </h2>
 
-              <p className="admin-muted mt-3 max-w-xl text-sm leading-7">
+              <p className="admin-dashboard-text">
                 集中管理本草、芳療、穴道與書籍資料，
                 快速找到需要編輯的內容。
               </p>
             </div>
 
-            <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-6">
+            <div className="admin-stats">
               {STAT_ITEMS.map((stat) => (
                 <StatCard
                   key={stat.key}
@@ -864,11 +1231,11 @@ export default function AdminPage({
 
         <section
           aria-label="資料篩選與顯示方式"
-          className="admin-toolbar mb-6 flex flex-col gap-4 rounded-2xl p-4"
+          className="admin-toolbar"
         >
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-            <div className="relative min-w-0 flex-1">
-              <span className="admin-muted pointer-events-none absolute left-4 top-1/2 -translate-y-1/2">
+          <div className="admin-toolbar-row">
+            <div className="admin-search-wrap">
+              <span className="admin-search-icon">
                 <SearchIcon />
               </span>
 
@@ -887,7 +1254,7 @@ export default function AdminPage({
             <div
               role="group"
               aria-label="資料顯示方式"
-              className="admin-view-controls admin-toolbar-divider"
+              className="admin-view-controls"
             >
               <button
                 type="button"
@@ -930,7 +1297,7 @@ export default function AdminPage({
           <div
             role="group"
             aria-label="百科分類"
-            className="flex flex-wrap gap-2"
+            className="admin-chips"
           >
             {NAV_ITEMS.map((item) => {
               const isActive =
@@ -957,28 +1324,22 @@ export default function AdminPage({
           </div>
         </section>
 
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <p>
-            <span className="text-sm font-semibold">
-              {activeLabel}
-            </span>
+        <div className="admin-list-head">
+          <h2 className="admin-list-title">
+            {activeLabel}
 
-            <span className="admin-muted ml-2 text-xs tabular-nums">
+            <span className="admin-list-count">
               {filtered.length} 筆
             </span>
-          </p>
+          </h2>
 
-          <p className="admin-muted text-xs">
-            與首頁共用外觀設定
-          </p>
+          <p className="admin-note">與首頁共用外觀設定</p>
         </div>
 
         <section
           aria-label={`${activeLabel}清單`}
           className={
-            viewMode === 'grid'
-              ? 'admin-grid grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3'
-              : 'admin-list space-y-3'
+            viewMode === 'grid' ? 'admin-grid' : 'admin-list'
           }
         >
           {filtered.map((item) => {
@@ -1000,13 +1361,10 @@ export default function AdminPage({
             }
 
             return (
-              <article
-                key={entryKey}
-                className="admin-entry"
-              >
+              <article key={entryKey} className="admin-entry">
                 <div className="admin-entry-inner">
-                  <div className="min-w-0 flex-1">
-                    <div className="mb-1 flex flex-wrap items-center gap-2">
+                  <div className="admin-entry-main">
+                    <div className="admin-entry-meta">
                       <span
                         className="admin-category"
                         data-category={category}
@@ -1015,17 +1373,17 @@ export default function AdminPage({
                       </span>
 
                       {item?.updatedAt && (
-                        <span className="admin-muted text-[11px]">
+                        <span className="admin-updated">
                           已更新
                         </span>
                       )}
                     </div>
 
-                    <h3 className="break-words text-lg font-semibold leading-7">
+                    <h3 className="admin-entry-name">
                       {item.name || '未命名'}
                     </h3>
 
-                    <p className="admin-muted mt-1 line-clamp-2 break-words text-sm leading-6">
+                    <p className="admin-entry-summary">
                       {getSummary(item)}
                     </p>
                   </div>
@@ -1038,20 +1396,14 @@ export default function AdminPage({
         </section>
 
         {filtered.length === 0 && (
-          <div
-            role="status"
-            className="admin-empty rounded-2xl px-6 py-16 text-center text-sm leading-7"
-          >
+          <div role="status" className="admin-empty">
             找不到符合條件的資料，請調整搜尋文字或分類。
           </div>
         )}
       </main>
 
       {toast && (
-        <div
-          role="status"
-          className="admin-toast fixed bottom-6 left-1/2 z-50 w-max max-w-[90%] -translate-x-1/2 rounded-full px-5 py-3 text-center text-sm font-medium shadow-xl"
-        >
+        <div role="status" className="admin-toast">
           {toast}
         </div>
       )}
