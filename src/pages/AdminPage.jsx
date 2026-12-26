@@ -16,7 +16,7 @@ const NAV_ITEMS = [
   { key: '方劑', label: '方劑' },
   { key: '其他', label: '名詞材料' },
 ];
-
+const PAGE_SIZE = 10;
 const STAT_ITEMS = [
   { key: 'total', label: '全部資料' },
   { key: 'books', label: '書籍' },
@@ -935,13 +935,24 @@ const ADMIN_STYLES = `
       transition: none;
     }
 
-    .admin-page.admin-page .admin-button:hover,
+        .admin-page.admin-page .admin-button:hover,
     .admin-page.admin-page .admin-entry:hover,
     .admin-page.admin-page .admin-stat-card:hover {
       transform: none;
     }
   }
-        
+
+  /* ===== 後台：載入更多 ===== */
+  .admin-page .admin-load-more {
+    display: flex;
+    justify-content: center;
+    margin-top: 28px;
+  }
+
+  .admin-page .admin-load-more .admin-button {
+    min-width: 220px;
+    padding: 10px 32px;
+  }
 `;
 
 function normalizeCategory(category = '') {
@@ -1119,6 +1130,7 @@ export default function AdminPage({
     useState('all');
 
   const [query, setQuery] = useState('');
+    const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const [viewMode, setViewMode] = useState(() => {
     try {
@@ -1245,7 +1257,19 @@ export default function AdminPage({
     activeCategory,
     query,
   ]);
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [activeCategory, query]);
 
+  const visibleItems = useMemo(
+    () => filtered.slice(0, visibleCount),
+    [filtered, visibleCount]
+  );
+
+  const remainingCount = Math.max(
+    filtered.length - visibleItems.length,
+    0
+  );
   const activeLabel =
     activeCategory === 'all'
       ? '全部資料'
@@ -1536,7 +1560,7 @@ export default function AdminPage({
             viewMode === 'grid' ? 'admin-grid' : 'admin-list'
           }
         >
-          {filtered.map((item) => {
+                    {visibleItems.map((item) => {
             const category = getCategory(item);
             const entryKey = getEntryKey(item);
 
@@ -1587,7 +1611,21 @@ export default function AdminPage({
               </article>
             );
           })}
-        </section>
+                </section>
+
+        {remainingCount > 0 && (
+          <div className="admin-load-more">
+                        <button
+              type="button"
+              onClick={() => {
+                setVisibleCount((count) => count + PAGE_SIZE);
+              }}
+              className="admin-button admin-button-primary"
+            >
+              載入更多
+            </button>
+          </div>
+        )}
 
         {filtered.length === 0 && (
           <div role="status" className="admin-empty">
