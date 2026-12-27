@@ -5,7 +5,7 @@ import SectionNav from './SectionNav';
 
 const FORMULA_STYLES = `
   .formula-detail {
-    --formula-max: 1320px;
+    --formula-max: 1600px;
     --formula-bg: #f1eeea;
     --formula-surface: #faf8f5;
     --formula-soft: #ebe6e0;

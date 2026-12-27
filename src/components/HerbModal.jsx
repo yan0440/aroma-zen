@@ -3,7 +3,7 @@ import SectionNav from './SectionNav';
 
 const HERB_STYLES = `
   .herb-detail {
-    --herb-max: 1320px;
+    --herb-max: 1600px;
     --herb-bg: #f1eeea;
     --herb-surface: #faf8f5;
     --herb-soft: #ebe6e0;

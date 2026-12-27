@@ -4,7 +4,7 @@ import OilChemistryCharts from './OilChemistryCharts';
 
 const OIL_STYLES = `
   .oil-detail {
-    --oil-max: 1320px;
+    --oil-max: 1600px;
     --oil-bg: #f1eeea;
     --oil-surface: #faf8f5;
     --oil-soft: #ebe6e0;

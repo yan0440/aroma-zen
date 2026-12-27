@@ -4,7 +4,7 @@ import SectionNav from './SectionNav';
 
 const ACU_STYLES = `
   .acu-detail {
-    --acu-max: 1320px;
+    --acu-max: 1600px;
     --acu-bg: #f1eeea;
     --acu-surface: #faf8f5;
     --acu-soft: #ebe6e0;

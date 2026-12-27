@@ -26,7 +26,7 @@ function CardViewer({
   return (
     <div className="fixed inset-0 z-[110]">
       <div
-        className="absolute inset-0 bg-black/35"
+        className="absolute inset-0 bg-black/30 backdrop-blur-md"
         onClick={handleClose}
       />
 

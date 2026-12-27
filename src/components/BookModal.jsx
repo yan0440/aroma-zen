@@ -9,7 +9,7 @@ const INTRODUCTION_ID = '__book_introduction__';
 
 const BOOK_STYLES = `
   .book-detail {
-    --book-max: 1320px;
+    --book-max: 1600px;
     --book-bg: #f1eeea;
     --book-surface: #faf8f5;
     --book-soft: #ebe6e0;
@@ -196,7 +196,7 @@ const BOOK_STYLES = `
     width: 100%;
     max-width: var(--book-max);
     margin: 0 auto;
-    padding: 32px 24px;
+    padding: 32px 16px;
     padding-bottom: max(72px, env(safe-area-inset-bottom, 0px));
   }
 
@@ -362,7 +362,7 @@ const BOOK_STYLES = `
 
   .book-detail .book-reader {
     min-width: 0;
-    padding: 8px 56px 24px;
+    padding: 8px 32px 24px;
     animation-delay: 90ms;
   }
 
@@ -450,6 +450,9 @@ const BOOK_STYLES = `
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: 12px;
+  }
+      .book-detail .book-bullet {
+    padding-left: 1.2em;
   }
 
   .book-detail .book-number {
@@ -592,9 +595,9 @@ const BOOK_STYLES = `
     }
   }
 
-  @media (min-width: 1200px) {
+    @media (min-width: 1200px) {
     .book-detail .book-reader {
-      padding: 12px 72px 28px;
+      padding: 12px 40px 28px;
     }
   }
 
