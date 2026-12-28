@@ -1,5 +1,6 @@
 /* 共用外觀變數 */
 
+
 :root {
   --app-bg: #fdfbf7;
   --app-surface: #fffdf8;
@@ -12,6 +13,7 @@
   --app-selected: #e3ebdf;
   --app-selected-text: #2f4c3b;
 }
+
 
 :root[data-app-theme='dark'] {
   --app-bg: #14211c;
@@ -26,16 +28,20 @@
   --app-selected-text: #17291e;
 }
 
+
 /* 主頁 */
+
 
 .encyclopedia-home {
   background-color: var(--app-bg);
   color: var(--app-text);
 }
 
+
 .appearance-muted {
   color: var(--app-muted);
 }
+
 
 .appearance-button {
   border: 1px solid var(--app-border);
@@ -47,10 +53,12 @@
     border-color 160ms ease;
 }
 
+
 .appearance-button:hover {
   background: var(--app-surface-soft);
   border-color: var(--app-accent);
 }
+
 
 .appearance-button:focus-visible,
 .appearance-entry-row:focus-visible {
@@ -58,7 +66,9 @@
   outline-offset: 4px;
 }
 
+
 /* 設定視窗 */
+
 
 .appearance-dialog {
   position: fixed;
@@ -77,14 +87,17 @@
   box-shadow: 0 24px 80px rgb(0 0 0 / 25%);
 }
 
+
 :root[data-app-theme='dark'] .appearance-dialog {
   color-scheme: dark;
 }
+
 
 .appearance-dialog::backdrop {
   background: rgb(7 16 11 / 60%);
   backdrop-filter: blur(5px);
 }
+
 
 .appearance-choice {
   display: inline-flex;
@@ -99,23 +112,28 @@
   cursor: pointer;
 }
 
+
 .appearance-choice:has(input:checked) {
   border-color: var(--app-accent);
   background: var(--app-selected);
   color: var(--app-selected-text);
 }
 
+
 .appearance-choice:focus-within {
   outline: 2px solid var(--app-accent);
   outline-offset: 3px;
 }
+
 
 .appearance-choice input {
   margin: 0;
   accent-color: #527565;
 }
 
+
 /* 列表 */
+
 
 .appearance-entry-row {
   display: flex;
@@ -134,10 +152,12 @@
     border-color 160ms ease;
 }
 
+
 .appearance-entry-row:hover {
   border-color: var(--app-accent);
   background: var(--app-surface-soft);
 }
+
 
 .appearance-entry-tag,
 .appearance-entry-code {
@@ -149,11 +169,13 @@
   line-height: 20px;
 }
 
+
 .appearance-entry-tag {
   border: 1px solid var(--app-border);
   background: var(--app-surface-soft);
   color: var(--app-muted);
 }
+
 
 .appearance-entry-code {
   background: var(--app-selected);
@@ -161,11 +183,14 @@
   font-weight: 600;
 }
 
+
 /* 主頁夜晚模式 */
+
 
 .encyclopedia-home[data-theme='dark'] {
   color-scheme: dark;
 }
+
 
 .encyclopedia-home[data-theme='dark'] .hero-wash {
   background:
@@ -177,21 +202,26 @@
     linear-gradient(135deg, #1b2c24, #14211c);
 }
 
+
 .encyclopedia-home[data-theme='dark'] .hero-pattern {
   opacity: 0.1;
 }
+
 
 .encyclopedia-home[data-theme='dark'] nav {
   border-color: var(--app-border);
   background: rgb(20 33 28 / 94%);
 }
 
+
 /* 對應目前主頁既有的文字色工具類別 */
+
 
 .encyclopedia-home[data-theme='dark'] [class~='text-ink'],
 .encyclopedia-home[data-theme='dark'] [class~='text-leaf-deep'] {
   color: var(--app-text);
 }
+
 
 .encyclopedia-home[data-theme='dark'] [class~='text-ink/40'],
 .encyclopedia-home[data-theme='dark'] [class~='text-ink/45'],
@@ -200,18 +230,22 @@
   color: var(--app-muted);
 }
 
+
 .encyclopedia-home[data-theme='dark'] input[type='text'] {
   background: var(--app-input);
   color: var(--app-text);
   --tw-ring-color: var(--app-border);
 }
 
+
 .encyclopedia-home[data-theme='dark'] input[type='text']::placeholder {
   color: var(--app-muted);
   opacity: 0.85;
 }
 
+
 /* 覆蓋目前分類按鈕的日間行內配色 */
+
 
 .encyclopedia-home[data-theme='dark']
   nav button[aria-pressed='true'] {
@@ -219,26 +253,32 @@
   color: #e0ebd9 !important;
 }
 
+
 .encyclopedia-home[data-theme='dark']
   nav button[aria-pressed='true'] > span[aria-hidden='true'] {
   background-color: #b4cfb4 !important;
 }
+
 
 .encyclopedia-home[data-theme='dark']
   nav button[aria-pressed='false'] {
   color: var(--app-muted);
 }
 
+
 .encyclopedia-home[data-theme='dark']
   nav + div > div:first-child > p:first-child {
   color: var(--app-accent) !important;
 }
 
+
 .encyclopedia-home[data-theme='dark'] [class~='bg-white/70'] {
   background-color: var(--app-surface);
 }
 
+
 /* 目前 DataCard 的夜晚配色 */
+
 
 .encyclopedia-home[data-theme='dark']
   .appearance-card-shell > [role='button'] {
@@ -247,15 +287,18 @@
   box-shadow: 0 12px 30px -24px rgb(0 0 0 / 70%);
 }
 
+
 .encyclopedia-home[data-theme='dark']
   .appearance-card-shell > [role='button']:hover {
   border-color: #78937b;
 }
 
+
 .encyclopedia-home[data-theme='dark']
   .appearance-card-shell h3 {
   color: var(--app-text);
 }
+
 
 .encyclopedia-home[data-theme='dark']
   .appearance-card-shell [class~='bg-[#FFFDF8]/80'] {
@@ -264,10 +307,12 @@
   color: #c7d6c5;
 }
 
+
 .encyclopedia-home[data-theme='dark']
   .appearance-card-shell [class~='text-[#627B69]'] {
   color: #bdd0b8;
 }
+
 
 .encyclopedia-home[data-theme='dark']
   .appearance-card-shell [class~='text-[#596358]'],
@@ -278,12 +323,14 @@
   color: var(--app-muted);
 }
 
+
 .encyclopedia-home[data-theme='dark']
   .appearance-card-shell [class~='border-[#E6E7DD]'],
 .encyclopedia-home[data-theme='dark']
   .appearance-card-shell [class~='border-[#DDE2D6]'] {
   border-color: var(--app-border);
 }
+
 
 .encyclopedia-home[data-theme='dark']
   .appearance-card-shell [class~='bg-[#324D3D]'] {
@@ -292,11 +339,13 @@
   color: #f2efe6;
 }
 
+
 .encyclopedia-home[data-theme='dark']
   main > div.mt-8 > button {
   border-color: var(--app-accent);
   color: var(--app-accent);
 }
+
 
 .encyclopedia-home[data-theme='dark']
   main > div.mt-8 > button:hover {
@@ -304,10 +353,12 @@
   color: var(--app-selected-text);
 }
 
+
 @media (max-width: 640px) {
   .appearance-dialog {
     padding: 22px;
   }
+
 
   .appearance-entry-row {
     gap: 12px;
@@ -315,12 +366,16 @@
   }
 }
 
+
 @media (prefers-reduced-motion: reduce) {
   .appearance-button,
   .appearance-entry-row {
     transition: none;
   }
 }
+
+
+/* ===== 精油頁：玻璃 ===== */
 .oil-detail .oil-nav {
   background: rgb(255 255 255 / 0.42);
   border: 1px solid rgb(255 255 255 / 0.55);
@@ -331,6 +386,7 @@
     0 10px 30px -14px rgb(40 50 45 / 0.35);
 }
 
+
 :root[data-app-theme='dark'] .oil-detail .oil-nav {
   background: rgb(60 66 64 / 0.45);
   border-color: rgb(255 255 255 / 0.12);
@@ -338,6 +394,7 @@
     inset 0 1px 0 rgb(255 255 255 / 0.15),
     0 10px 30px -14px rgb(0 0 0 / 0.6);
 }
+
 
 /* 背景色塊：讓玻璃有東西可以透出來 */
 .oil-detail.oil-detail {
@@ -348,6 +405,7 @@
     var(--oil-bg);
 }
 
+
 /* 頂部標題列 */
 .oil-detail.oil-detail .oil-header {
   background: rgb(255 255 255 / 0.38);
@@ -355,6 +413,7 @@
   -webkit-backdrop-filter: blur(18px) saturate(170%);
   backdrop-filter: blur(18px) saturate(170%);
 }
+
 
 /* 浮動導覽列 */
 .oil-detail.oil-detail .oil-nav {
@@ -367,6 +426,7 @@
     0 12px 32px -14px rgb(40 55 48 / 0.35);
 }
 
+
 /* 卡片：略帶透明，不加模糊以免捲動卡頓 */
 .oil-detail.oil-detail .oil-panel {
   background: color-mix(in srgb, var(--oil-surface) 70%, transparent);
@@ -376,6 +436,7 @@
     var(--oil-shadow);
 }
 
+
 /* 返回與列印按鈕 */
 .oil-detail.oil-detail .oil-back {
   background: rgb(255 255 255 / 0.4);
@@ -383,6 +444,7 @@
   -webkit-backdrop-filter: blur(10px) saturate(160%);
   backdrop-filter: blur(10px) saturate(160%);
 }
+
 
 /* 夜晚模式 */
 :root[data-app-theme='dark'] .oil-detail.oil-detail {
@@ -393,12 +455,14 @@
     var(--oil-bg);
 }
 
+
 :root[data-app-theme='dark'] .oil-detail.oil-detail .oil-header,
 :root[data-app-theme='dark'] .oil-detail.oil-detail .oil-nav,
 :root[data-app-theme='dark'] .oil-detail.oil-detail .oil-back {
   background: rgb(50 56 54 / 0.45);
   border-color: rgb(255 255 255 / 0.12);
 }
+
 
 :root[data-app-theme='dark'] .oil-detail.oil-detail .oil-panel {
   background: color-mix(in srgb, var(--oil-surface) 68%, transparent);
@@ -407,6 +471,7 @@
     inset 0 1px 0 rgb(255 255 255 / 0.12),
     var(--oil-shadow);
 }
+
 
 /* 系統設定為減少透明度時，自動改回實色 */
 @media (prefers-reduced-transparency: reduce) {
@@ -417,13 +482,19 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-}@media (prefers-reduced-transparency: reduce) {
+}
+
+
+@media (prefers-reduced-transparency: reduce) {
   .oil-detail .oil-nav {
     background: var(--oil-surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
 }
+
+
+/* ===== 精油頁：動畫 ===== */
 /* 頁面開啟：整頁淡入並微微放大 */
 @keyframes lg-page-in {
   from {
@@ -436,9 +507,11 @@
   }
 }
 
+
 .oil-detail.oil-detail {
   animation: lg-page-in 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
+
 
 /* 頂部列與導覽列：從上方滑入 */
 @keyframes lg-slide-down {
@@ -452,13 +525,16 @@
   }
 }
 
+
 .oil-detail.oil-detail .oil-header {
   animation: lg-slide-down 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
+
 .oil-detail.oil-detail .oil-nav {
   animation: lg-slide-down 460ms 120ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
+
 
 /* 按鈕與導覽標籤：按下有彈性，滑過有高光 */
 .oil-detail.oil-detail .oil-nav-chip,
@@ -473,6 +549,7 @@
     box-shadow 220ms ease;
 }
 
+
 .oil-detail.oil-detail .oil-nav-chip:hover,
 .oil-detail.oil-detail .oil-back:hover {
   transform: translateY(-1px);
@@ -480,11 +557,13 @@
   box-shadow: 0 6px 16px -8px rgb(40 55 48 / 0.4);
 }
 
+
 .oil-detail.oil-detail .oil-nav-chip:active,
 .oil-detail.oil-detail .oil-back:active,
 .oil-detail.oil-detail .oil-print:active {
   transform: scale(0.95);
 }
+
 
 .oil-detail.oil-detail .oil-nav-chip::after,
 .oil-detail.oil-detail .oil-back::after {
@@ -501,11 +580,13 @@
   content: "";
 }
 
+
 .oil-detail.oil-detail .oil-nav-chip:hover::after,
 .oil-detail.oil-detail .oil-back:hover::after {
   transform: translateX(120%);
   transition: transform 700ms ease;
 }
+
 
 /* 內容區塊：捲動到時淡入（支援的瀏覽器才會有） */
 @supports (animation-timeline: view()) {
@@ -520,12 +601,14 @@
     }
   }
 
+
   .oil-detail.oil-detail .oil-section {
     animation: lg-reveal linear both;
     animation-timeline: view();
     animation-range: entry 0% entry 35%;
   }
 }
+
 
 /* 系統設定為減少動態時，全部關掉 */
 @media (prefers-reduced-motion: reduce) {
@@ -536,21 +619,27 @@
     animation: none;
   }
 
+
   .oil-detail.oil-detail .oil-nav-chip,
   .oil-detail.oil-detail .oil-back,
   .oil-detail.oil-detail .oil-print {
     transition: none;
   }
 
+
   .oil-detail.oil-detail .oil-nav-chip::after,
   .oil-detail.oil-detail .oil-back::after {
     display: none;
   }
 }
+
+
+/* ===== 精油頁：導覽列滑動底色 ===== */
 .oil-detail.oil-detail .oil-nav-chip {
   position: relative;
   z-index: 1;
 }
+
 
 .oil-detail.oil-detail .oil-nav-indicator {
   position: absolute;
@@ -566,11 +655,13 @@
   pointer-events: none;
 }
 
+
 .oil-detail.oil-detail .oil-nav-indicator.is-ready {
   transition:
     transform 420ms cubic-bezier(0.34, 1.3, 0.64, 1),
     width 420ms cubic-bezier(0.34, 1.3, 0.64, 1);
 }
+
 
 .oil-detail.oil-detail .oil-nav-chip.is-active,
 .oil-detail.oil-detail .oil-nav-chip.is-active:hover {
@@ -580,6 +671,7 @@
   transform: none;
 }
 
+
 :root[data-app-theme='dark'] .oil-detail.oil-detail .oil-nav-indicator {
   background: rgb(255 255 255 / 0.16);
   box-shadow:
@@ -587,11 +679,14 @@
     0 6px 16px -8px rgb(0 0 0 / 0.6);
 }
 
+
 @media (prefers-reduced-motion: reduce) {
   .oil-detail.oil-detail .oil-nav-indicator.is-ready {
     transition: none;
   }
 }
+
+
 /* ===== 首頁：玻璃 ===== */
 .home.home .home-nav-wrap .home-nav {
   position: relative;
@@ -603,6 +698,7 @@
     inset 0 1px 0 rgb(255 255 255 / 0.8),
     0 12px 32px -14px rgb(40 55 48 / 0.35) !important;
 }
+
 
 .home.home .home-nav-wrap .home-nav-indicator {
   position: absolute;
@@ -618,22 +714,26 @@
   pointer-events: none;
 }
 
+
 .home.home .home-nav-wrap .home-nav-indicator.is-ready {
   transition:
     transform 420ms cubic-bezier(0.34, 1.3, 0.64, 1),
     width 420ms cubic-bezier(0.34, 1.3, 0.64, 1);
 }
 
+
 .home.home .home-nav-wrap .home-nav .home-nav-chip {
   position: relative;
   z-index: 1;
 }
+
 
 .home.home .home-nav-wrap .home-nav .home-nav-chip.is-active,
 .home.home .home-nav-wrap .home-nav .home-nav-chip.is-active:hover {
   background: transparent !important;
   color: var(--home-on-accent) !important;
 }
+
 
 .home.home .home-pill:not(.home-pill--primary) {
   background: rgb(255 255 255 / 0.4);
@@ -642,6 +742,7 @@
   backdrop-filter: blur(10px) saturate(160%);
 }
 
+
 .home.home .home-search .home-search-input {
   background: rgb(255 255 255 / 0.5) !important;
   border-color: rgb(255 255 255 / 0.65) !important;
@@ -649,21 +750,25 @@
   backdrop-filter: blur(14px) saturate(160%);
 }
 
+
 /* 夜晚模式 */
 .home.home[data-theme='dark'] .home-nav-wrap .home-nav {
   background: rgb(50 56 54 / 0.45) !important;
   border-color: rgb(255 255 255 / 0.12) !important;
 }
 
+
 .home.home[data-theme='dark'] .home-pill:not(.home-pill--primary) {
   background: rgb(50 56 54 / 0.45);
   border-color: rgb(255 255 255 / 0.12);
 }
 
+
 .home.home[data-theme='dark'] .home-search .home-search-input {
   background: rgb(46 50 51 / 0.55) !important;
   border-color: rgb(255 255 255 / 0.12) !important;
 }
+
 
 /* ===== 首頁：動畫 ===== */
 @keyframes lg-rise {
@@ -677,6 +782,7 @@
   }
 }
 
+
 .home.home .home-topbar,
 .home.home .home-eyebrow,
 .home.home .home-title,
@@ -685,15 +791,18 @@
   animation: lg-rise 560ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
+
 .home.home .home-eyebrow { animation-delay: 60ms; }
 .home.home .home-title { animation-delay: 120ms; }
 .home.home .home-lead { animation-delay: 180ms; }
 .home.home .home-search { animation-delay: 240ms; }
 
+
 .home.home .home-grid > *,
 .home.home .home-list > * {
   animation: lg-rise 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
+
 
 .home.home .home-grid > *:nth-child(2),
 .home.home .home-list > *:nth-child(2) { animation-delay: 50ms; }
@@ -704,6 +813,7 @@
 .home.home .home-grid > *:nth-child(n + 5),
 .home.home .home-list > *:nth-child(n + 5) { animation-delay: 200ms; }
 
+
 .home.home .home-pill,
 .home.home .home-nav-chip {
   transition:
@@ -712,9 +822,11 @@
     transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+
 .home.home .home-pill:hover { transform: translateY(-1px); }
 .home.home .home-pill:active,
 .home.home .home-nav-chip:active { transform: scale(0.95); }
+
 
 @media (prefers-reduced-motion: reduce) {
   .home.home .home-topbar,
@@ -727,10 +839,13 @@
     animation: none;
   }
 
+
   .home.home .home-nav-wrap .home-nav-indicator.is-ready {
     transition: none;
   }
 }
+
+
 /* ===== 穴道頁：玻璃（同精油頁） ===== */
 .acu-detail.acu-detail {
   background:
@@ -740,12 +855,14 @@
     var(--acu-bg);
 }
 
+
 .acu-detail.acu-detail .acu-header {
   background: rgb(255 255 255 / 0.38);
   border-bottom: 1px solid rgb(255 255 255 / 0.5);
   -webkit-backdrop-filter: blur(18px) saturate(170%);
   backdrop-filter: blur(18px) saturate(170%);
 }
+
 
 .acu-detail.acu-detail .acu-nav {
   background: rgb(255 255 255 / 0.34);
@@ -757,6 +874,7 @@
     0 12px 32px -14px rgb(40 55 48 / 0.35);
 }
 
+
 .acu-detail.acu-detail .acu-panel {
   background: color-mix(in srgb, var(--acu-surface) 70%, transparent);
   border: 1px solid rgb(255 255 255 / 0.55);
@@ -765,12 +883,14 @@
     var(--acu-shadow);
 }
 
+
 .acu-detail.acu-detail .acu-back {
   background: rgb(255 255 255 / 0.4);
   border-color: rgb(255 255 255 / 0.6);
   -webkit-backdrop-filter: blur(10px) saturate(160%);
   backdrop-filter: blur(10px) saturate(160%);
 }
+
 
 /* 夜晚模式 */
 :root[data-app-theme='dark'] .acu-detail.acu-detail {
@@ -781,12 +901,14 @@
     var(--acu-bg);
 }
 
+
 :root[data-app-theme='dark'] .acu-detail.acu-detail .acu-header,
 :root[data-app-theme='dark'] .acu-detail.acu-detail .acu-nav,
 :root[data-app-theme='dark'] .acu-detail.acu-detail .acu-back {
   background: rgb(50 56 54 / 0.45);
   border-color: rgb(255 255 255 / 0.12);
 }
+
 
 :root[data-app-theme='dark'] .acu-detail.acu-detail .acu-panel {
   background: color-mix(in srgb, var(--acu-surface) 68%, transparent);
@@ -795,6 +917,7 @@
     inset 0 1px 0 rgb(255 255 255 / 0.12),
     var(--acu-shadow);
 }
+
 
 /* 減少透明度時改回實色 */
 @media (prefers-reduced-transparency: reduce) {
@@ -807,18 +930,22 @@
   }
 }
 
+
 /* ===== 穴道頁：動畫 ===== */
 .acu-detail.acu-detail {
   animation: lg-page-in 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
+
 .acu-detail.acu-detail .acu-header {
   animation: lg-slide-down 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
+
 .acu-detail.acu-detail .acu-nav {
   animation: lg-slide-down 460ms 120ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
+
 
 .acu-detail.acu-detail .acu-nav-chip,
 .acu-detail.acu-detail .acu-back,
@@ -832,6 +959,7 @@
     box-shadow 220ms ease;
 }
 
+
 .acu-detail.acu-detail .acu-nav-chip:hover,
 .acu-detail.acu-detail .acu-back:hover {
   transform: translateY(-1px);
@@ -839,11 +967,13 @@
   box-shadow: 0 6px 16px -8px rgb(40 55 48 / 0.4);
 }
 
+
 .acu-detail.acu-detail .acu-nav-chip:active,
 .acu-detail.acu-detail .acu-back:active,
 .acu-detail.acu-detail .acu-print:active {
   transform: scale(0.95);
 }
+
 
 .acu-detail.acu-detail .acu-nav-chip::after,
 .acu-detail.acu-detail .acu-back::after {
@@ -860,11 +990,13 @@
   content: "";
 }
 
+
 .acu-detail.acu-detail .acu-nav-chip:hover::after,
 .acu-detail.acu-detail .acu-back:hover::after {
   transform: translateX(120%);
   transition: transform 700ms ease;
 }
+
 
 @supports (animation-timeline: view()) {
   .acu-detail.acu-detail .acu-section {
@@ -874,6 +1006,7 @@
   }
 }
 
+
 @media (prefers-reduced-motion: reduce) {
   .acu-detail.acu-detail,
   .acu-detail.acu-detail .acu-header,
@@ -882,11 +1015,13 @@
     animation: none;
   }
 
+
   .acu-detail.acu-detail .acu-nav-chip,
   .acu-detail.acu-detail .acu-back,
   .acu-detail.acu-detail .acu-print {
     transition: none;
   }
+
 
   .acu-detail.acu-detail .acu-nav-chip::after,
   .acu-detail.acu-detail .acu-back::after {
@@ -894,11 +1029,13 @@
   }
 }
 
+
 /* ===== 穴道頁：導覽列滑動底色 ===== */
 .acu-detail.acu-detail .acu-nav-chip {
   position: relative;
   z-index: 1;
 }
+
 
 .acu-detail.acu-detail .acu-nav-indicator {
   position: absolute;
@@ -914,11 +1051,13 @@
   pointer-events: none;
 }
 
+
 .acu-detail.acu-detail .acu-nav-indicator.is-ready {
   transition:
     transform 420ms cubic-bezier(0.34, 1.3, 0.64, 1),
     width 420ms cubic-bezier(0.34, 1.3, 0.64, 1);
 }
+
 
 .acu-detail.acu-detail .acu-nav-chip.is-active,
 .acu-detail.acu-detail .acu-nav-chip.is-active:hover {
@@ -928,6 +1067,7 @@
   transform: none;
 }
 
+
 :root[data-app-theme='dark'] .acu-detail.acu-detail .acu-nav-indicator {
   background: rgb(255 255 255 / 0.16);
   box-shadow:
@@ -935,11 +1075,14 @@
     0 6px 16px -8px rgb(0 0 0 / 0.6);
 }
 
+
 @media (prefers-reduced-motion: reduce) {
   .acu-detail.acu-detail .acu-nav-indicator.is-ready {
     transition: none;
   }
 }
+
+
 /* 百科標籤：全部不要圓點 */
 [class$="-detail"][class$="-detail"] [class*="-tag"]::before,
 .app-data-card .card-tag::before,
@@ -947,9 +1090,12 @@
   display: none;
 }
 
+
 [class$="-detail"][class$="-detail"] [class*="-tag"] {
   padding-left: 15px;
 }
+
+
 /* ===== 2D 模式：移除玻璃效果 ===== */
 :root[data-app-ui='2d'] *,
 :root[data-app-ui='2d'] *::before,
@@ -958,21 +1104,25 @@
   backdrop-filter: none !important;
 }
 
+
 :root[data-app-ui='2d'] ::backdrop {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
   background: rgb(40 44 42 / 55%) !important;
 }
 
+
 /* 後台 */
 :root[data-app-ui='2d'] .admin-page {
   background: var(--admin-bg) !important;
 }
 
+
 :root[data-app-ui='2d'] .admin-header {
   background: var(--admin-surface) !important;
   border-bottom: 1px solid var(--admin-border) !important;
 }
+
 
 :root[data-app-ui='2d'] .admin-dashboard,
 :root[data-app-ui='2d'] .admin-toolbar,
@@ -982,22 +1132,26 @@
   box-shadow: none !important;
 }
 
+
 :root[data-app-ui='2d'] .admin-stat-card {
   background: var(--admin-soft) !important;
   border: 0 !important;
   box-shadow: none !important;
 }
 
+
 :root[data-app-ui='2d'] .admin-search {
   background: var(--admin-input) !important;
   border-color: transparent !important;
 }
+
 
 :root[data-app-ui='2d']
   .admin-button:not(.admin-button-primary):not(.admin-button-selected):not(.admin-button-edit):not(.admin-button-danger) {
   background: var(--admin-surface) !important;
   border-color: var(--admin-border) !important;
 }
+
 
 /* 圖卡（列表與預覽） */
 :root[data-app-ui='2d'] .app-data-card {
@@ -1007,20 +1161,24 @@
   opacity: 1 !important;
 }
 
+
 /* 前台首頁 */
 :root[data-app-ui='2d'] .home {
   background: var(--home-bg) !important;
 }
+
 
 :root[data-app-ui='2d'] .home .home-nav-wrap .home-nav {
   background: var(--home-surface) !important;
   box-shadow: none !important;
 }
 
-/* 詳細頁 */
+
+/* 名詞材料詳細頁 */
 :root[data-app-ui='2d'] .other-detail {
   background: var(--other-bg) !important;
 }
+
 
 :root[data-app-ui='2d'] .other-detail .other-header,
 :root[data-app-ui='2d'] .other-detail .other-back {
@@ -1028,12 +1186,14 @@
   border-color: var(--other-border) !important;
 }
 
+
 :root[data-app-ui='2d'] .other-detail .other-panel,
 :root[data-app-ui='2d'] .other-detail .other-toc {
   background: var(--other-surface) !important;
   border: 1px solid var(--other-border) !important;
   box-shadow: none !important;
 }
+
 
 /* 取消懸停位移與反光 */
 :root[data-app-ui='2d'] .admin-button:hover,
@@ -1044,9 +1204,12 @@
   transform: none !important;
 }
 
+
 :root[data-app-ui='2d'] .other-back::after {
   display: none !important;
 }
+
+
 /* ===== 2D 模式：百科詳細頁（精油／穴位／中藥／方劑／書籍） ===== */
 :root[data-app-ui='2d'] .oil-detail {
   --f-bg: var(--oil-bg);
@@ -1054,11 +1217,13 @@
   --f-border: var(--oil-border);
 }
 
+
 :root[data-app-ui='2d'] .acu-detail {
   --f-bg: var(--acu-bg);
   --f-surface: var(--acu-surface);
   --f-border: var(--acu-border);
 }
+
 
 :root[data-app-ui='2d'] .herb-detail {
   --f-bg: var(--herb-bg);
@@ -1066,11 +1231,13 @@
   --f-border: var(--herb-border);
 }
 
+
 :root[data-app-ui='2d'] .formula-detail {
   --f-bg: var(--formula-bg);
   --f-surface: var(--formula-surface);
   --f-border: var(--formula-border);
 }
+
 
 :root[data-app-ui='2d'] .book-detail {
   --f-bg: var(--book-bg);
@@ -1078,40 +1245,55 @@
   --f-border: var(--book-border);
 }
 
-:root[data-app-ui='2d'] :is(.oil-detail, .acu-detail, .herb-detail, .formula-detail, .book-detail) {
+
+:root[data-app-ui='2d']
+  :is(.oil-detail, .acu-detail, .herb-detail, .formula-detail, .book-detail) {
   background: var(--f-bg) !important;
   animation: none !important;
 }
 
+
 :root[data-app-ui='2d']
   :is(.oil-detail, .acu-detail, .herb-detail, .formula-detail, .book-detail)
-  header {
+  :is(.oil-header, .acu-header, .herb-header, .formula-header, .book-header) {
   background: var(--f-surface) !important;
   border-bottom: 1px solid var(--f-border) !important;
   box-shadow: none !important;
 }
 
+
 :root[data-app-ui='2d']
   :is(.oil-detail, .acu-detail, .herb-detail, .formula-detail, .book-detail)
-  :is([class*='-panel'], [class*='-hero'], nav) {
+  :is(
+    .oil-panel, .acu-panel, .herb-panel, .formula-panel, .book-panel,
+    .oil-hero, .acu-hero, .herb-hero, .formula-hero, .book-hero,
+    .oil-nav, .acu-nav, .herb-nav, .formula-nav, .book-nav
+  ) {
   background: var(--f-surface) !important;
   border: 1px solid var(--f-border) !important;
   box-shadow: none !important;
 }
 
+
 :root[data-app-ui='2d']
   :is(.oil-detail, .acu-detail, .herb-detail, .formula-detail, .book-detail)
-  [class$='-back'] {
+  :is(.oil-back, .acu-back, .herb-back, .formula-back, .book-back) {
   background: var(--f-surface) !important;
   border-color: var(--f-border) !important;
   box-shadow: none !important;
 }
 
+
 :root[data-app-ui='2d']
-  :is(.oil-detail, .acu-detail, .herb-detail, .formula-detail, .book-detail)
-  :is([class*='-hero']::before, [class*='-hero']::after, [class$='-back']::after) {
+  :is(.oil-hero, .acu-hero, .herb-hero, .formula-hero, .book-hero)::before,
+:root[data-app-ui='2d']
+  :is(.oil-hero, .acu-hero, .herb-hero, .formula-hero, .book-hero)::after,
+:root[data-app-ui='2d']
+  :is(.oil-back, .acu-back, .herb-back, .formula-back, .book-back)::after {
   display: none !important;
 }
+
+
 /* ===== 2D 模式：移除動畫 ===== */
 :root[data-app-ui='2d'] *:not([class*='spin']),
 :root[data-app-ui='2d'] *:not([class*='spin'])::before,
