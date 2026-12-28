@@ -1,4 +1,5 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Papa from 'papaparse';
 import {
   collection,
@@ -143,6 +144,8 @@ const CONFIG = {
   },
 };
 
+const MODE_LABEL = { add: '新增模式', fill: '補空格模式' };
+
 const normalizeName = (value) =>
   String(value || '')
     .trim()
@@ -201,18 +204,246 @@ function downloadCsv(rows, filename) {
   URL.revokeObjectURL(link.href);
 }
 
+const STYLES = `
+  .csvi-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: rgb(30 36 33 / 55%);
+  }
+
+  .csvi-overlay.csvi-confirm-layer {
+    z-index: 1100;
+    background: rgb(20 24 22 / 45%);
+  }
+
+  .csvi-panel {
+    display: flex;
+    flex-direction: column;
+    width: min(920px, 100%);
+    max-height: calc(100dvh - 32px);
+    border: 1px solid var(--admin-border, #ddd7cf);
+    border-radius: 24px;
+    background: var(--admin-surface, #faf8f5);
+    color: var(--admin-text, #3f4642);
+    box-shadow: 0 24px 80px rgb(0 0 0 / 30%);
+    overflow: hidden;
+  }
+
+  .csvi-confirm {
+    width: min(460px, 100%);
+    border: 1px solid var(--admin-border, #ddd7cf);
+    border-radius: 22px;
+    padding: 24px;
+    background: var(--admin-surface, #faf8f5);
+    color: var(--admin-text, #3f4642);
+    box-shadow: 0 24px 80px rgb(0 0 0 / 35%);
+  }
+
+  .csvi-head,
+  .csvi-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 22px;
+  }
+
+  .csvi-head {
+    border-bottom: 1px solid var(--admin-border, #ddd7cf);
+  }
+
+  .csvi-foot {
+    border-top: 1px solid var(--admin-border, #ddd7cf);
+    flex-wrap: wrap;
+  }
+
+  .csvi-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .csvi-body {
+    display: grid;
+    gap: 14px;
+    padding: 18px 22px;
+    overflow-y: auto;
+  }
+
+  .csvi-box {
+    border: 1px solid var(--admin-border, #ddd7cf);
+    border-radius: 18px;
+    padding: 14px 16px;
+    background: var(--admin-input, #f4f1ed);
+  }
+
+  .csvi-box-title {
+    margin: 0 0 10px;
+    color: var(--admin-muted, #7d827c);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+  }
+
+  .csvi-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .csvi-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .csvi-label {
+    min-width: 52px;
+    color: var(--admin-muted, #7d827c);
+    font-size: 13px;
+  }
+
+  .csvi-textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 96px;
+    resize: vertical;
+    border: 1px solid var(--admin-border, #ddd7cf);
+    border-radius: 12px;
+    padding: 10px 12px;
+    background: var(--admin-surface, #faf8f5);
+    color: var(--admin-text, #3f4642);
+    font: 13px/1.6 ui-monospace, Consolas, monospace;
+  }
+
+  .csvi-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .csvi-stat {
+    border-radius: 999px;
+    padding: 4px 12px;
+    background: var(--admin-soft, #ebe6e0);
+    font-size: 13px;
+  }
+
+  .csvi-stat.ok {
+    background: var(--admin-selected, #e0e5dc);
+    color: var(--admin-selected-text, #4a5a4f);
+  }
+
+  .csvi-stat.skip {
+    background: var(--admin-danger-bg, #f1e6df);
+    color: var(--admin-danger-text, #9a5f58);
+  }
+
+  .csvi-table-wrap {
+    max-height: 260px;
+    overflow: auto;
+    border-radius: 12px;
+  }
+
+  .csvi-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  .csvi-table th,
+  .csvi-table td {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--admin-border, #ddd7cf);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .csvi-table th {
+    position: sticky;
+    top: 0;
+    background: var(--admin-input, #f4f1ed);
+  }
+
+  .csvi-status-ok {
+    color: var(--admin-accent, #66786c);
+  }
+
+  .csvi-status-skip {
+    color: var(--admin-danger-text, #9a5f58);
+  }
+
+  .csvi-result {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+  }
+
+  .csvi-confirm h3 {
+    margin: 0 0 10px;
+    font-size: 18px;
+  }
+
+  .csvi-confirm p {
+    margin: 0 0 18px;
+    font-size: 15px;
+    line-height: 1.8;
+  }
+
+  .csvi-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+`;
+
 export default function ImportEntryCsv({
   existingItems = [],
   onImported,
 }) {
   const inputRef = useRef(null);
+  const [open, setOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [portalTarget, setPortalTarget] = useState(null);
   const [category, setCategory] = useState('精油');
   const [mode, setMode] = useState('add');
   const [rawRows, setRawRows] = useState([]);
-  const [message, setMessage] = useState('');
+  const [pasteText, setPasteText] = useState('');
+  const [fileName, setFileName] = useState('');
+  const [result, setResult] = useState('');
   const [busy, setBusy] = useState(false);
 
   const config = CONFIG[category];
+
+  useEffect(() => {
+    if (open) {
+      setPortalTarget(
+        document.querySelector('.admin-page') || document.body
+      );
+    }
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const onKey = (event) => {
+      if (event.key !== 'Escape' || busy) return;
+
+      if (confirmOpen) setConfirmOpen(false);
+      else setOpen(false);
+    };
+
+    window.addEventListener('keydown', onKey);
+
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, confirmOpen, busy]);
 
   const existingMap = useMemo(() => {
     const map = new Map();
@@ -224,10 +455,66 @@ export default function ImportEntryCsv({
     return map;
   }, [existingItems, category]);
 
-  const changeCategory = (next) => {
-    setCategory(next);
+  const resetInput = () => {
     setRawRows([]);
-    setMessage('');
+    setPasteText('');
+    setFileName('');
+    setResult('');
+  };
+
+  const changeCategory = (next) => {
+    if (busy) return;
+
+    setCategory(next);
+    resetInput();
+  };
+
+  const changeMode = (next) => {
+    if (busy) return;
+
+    setMode(next);
+    setResult('');
+  };
+
+  const parseText = (text) => {
+    const parsed = Papa.parse(text, {
+      header: true,
+      skipEmptyLines: true,
+      transformHeader: (header) => header.replace(/^\uFEFF/, '').trim(),
+    });
+
+    setRawRows(parsed.data);
+    setResult(
+      parsed.data.length === 0 ? '沒有讀到任何資料列，請確認第一列是欄位名稱。' : ''
+    );
+  };
+
+  const handleFile = async (event) => {
+    const file = event.target.files?.[0];
+
+    event.target.value = '';
+
+    if (!file) return;
+
+    try {
+      const text = await file.text();
+
+      setFileName(file.name);
+      setPasteText('');
+      parseText(text);
+    } catch (error) {
+      setResult(`讀取失敗：${error?.message || error}`);
+    }
+  };
+
+  const handleParsePaste = () => {
+    if (!pasteText.trim()) {
+      setResult('請先貼上 CSV 內容。');
+      return;
+    }
+
+    setFileName('貼上的內容');
+    parseText(pasteText);
   };
 
   const handleTemplate = () => {
@@ -250,25 +537,6 @@ export default function ImportEntryCsv({
     );
 
     downloadCsv([headers, ...body], `現有${config.label}資料.csv`);
-  };
-
-  const handleFile = (event) => {
-    const file = event.target.files?.[0];
-
-    if (!file) return;
-
-    Papa.parse(file, {
-      header: true,
-      skipEmptyLines: true,
-      transformHeader: (header) => header.replace(/^\uFEFF/, '').trim(),
-      complete: (result) => {
-        setRawRows(result.data);
-        setMessage('');
-      },
-      error: (error) => setMessage(`讀取失敗：${error.message}`),
-    });
-
-    event.target.value = '';
   };
 
   const rows = useMemo(() => {
@@ -355,12 +623,15 @@ export default function ImportEntryCsv({
   }, [rawRows, mode, category, config, existingMap]);
 
   const validRows = rows.filter((row) => !row.error);
+  const skippedCount = rows.length - validRows.length;
 
-  const handleImport = async () => {
+  const runImport = async () => {
+    setConfirmOpen(false);
+
     if (validRows.length === 0 || busy) return;
 
     setBusy(true);
-    setMessage('');
+    setResult('開始處理…');
 
     let done = 0;
 
@@ -384,114 +655,280 @@ export default function ImportEntryCsv({
 
         await batch.commit();
         done += Math.min(BATCH_SIZE, validRows.length - i);
-        setMessage(`已處理 ${done} / ${validRows.length} 筆…`);
+        setResult(`處理中：${done} / ${validRows.length} 筆…`);
       }
 
-      setMessage(`完成，共處理 ${done} 筆，請按 Ctrl+Shift+R 重新整理。`);
       setRawRows([]);
+      setPasteText('');
+      setFileName('');
+      setResult(
+        `完成：${config.label}${mode === 'add' ? '新增' : '補入'} ${done} 筆，略過 ${skippedCount} 筆。`
+      );
       onImported?.();
     } catch (error) {
       console.error(error);
-      setMessage(`中斷，已成功 ${done} 筆。錯誤：${error?.message || error}`);
+      setResult(`中斷：已成功 ${done} 筆。\n錯誤：${error?.message || error}`);
     } finally {
       setBusy(false);
     }
   };
 
-  const buttonClass = (active) =>
+  const closePanel = () => {
+    if (busy) return;
+
+    setOpen(false);
+    setConfirmOpen(false);
+  };
+
+  const chip = (active) =>
     `admin-button ${active ? 'admin-button-selected' : ''}`;
 
-  return (
-    <section style={{ display: 'grid', gap: 12, padding: 16 }}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-        {Object.entries(CONFIG).map(([key, value]) => (
-          <button
-            key={key}
-            type="button"
-            className={buttonClass(category === key)}
-            onClick={() => changeCategory(key)}
+  const modal = (
+    <>
+      <div className="csvi-overlay" role="presentation">
+        <div
+          className="csvi-panel"
+          role="dialog"
+          aria-modal="true"
+          aria-label="CSV 批次匯入"
+        >
+          <div className="csvi-head">
+            <h2 className="csvi-title">CSV 批次匯入</h2>
+
+            <button
+              type="button"
+              className="admin-button"
+              onClick={closePanel}
+              disabled={busy}
+            >
+              關閉
+            </button>
+          </div>
+
+          <div className="csvi-body">
+            <section className="csvi-box">
+              <h3 className="csvi-box-title">輸入</h3>
+
+              <div className="csvi-row">
+                <span className="csvi-label">分類</span>
+
+                {Object.entries(CONFIG).map(([key, value]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className={chip(category === key)}
+                    onClick={() => changeCategory(key)}
+                  >
+                    {value.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="csvi-row">
+                <span className="csvi-label">模式</span>
+
+                {Object.entries(MODE_LABEL).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className={chip(mode === key)}
+                    onClick={() => changeMode(key)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="csvi-row">
+                <span className="csvi-label">檔案</span>
+
+                <button type="button" className="admin-button" onClick={handleTemplate}>
+                  下載範本
+                </button>
+
+                <button type="button" className="admin-button" onClick={handleExport}>
+                  匯出現有資料
+                </button>
+
+                <button
+                  type="button"
+                  className="admin-button"
+                  onClick={() => inputRef.current?.click()}
+                  disabled={busy}
+                >
+                  選擇 CSV 檔
+                </button>
+
+                <input
+                  ref={inputRef}
+                  type="file"
+                  accept=".csv,text/csv"
+                  onChange={handleFile}
+                  style={{ display: 'none' }}
+                />
+
+                {fileName && <span className="csvi-label">已讀取：{fileName}</span>}
+              </div>
+
+              <textarea
+                className="csvi-textarea"
+                value={pasteText}
+                onChange={(event) => setPasteText(event.target.value)}
+                placeholder="也可以直接貼上 CSV 內容（第一列為欄位名稱），再按「解析貼上內容」"
+                disabled={busy}
+              />
+
+              <div className="csvi-row" style={{ marginTop: 10 }}>
+                <button
+                  type="button"
+                  className="admin-button"
+                  onClick={handleParsePaste}
+                  disabled={busy}
+                >
+                  解析貼上內容
+                </button>
+
+                <button
+                  type="button"
+                  className="admin-button"
+                  onClick={resetInput}
+                  disabled={busy}
+                >
+                  清除
+                </button>
+              </div>
+            </section>
+
+            <section className="csvi-box">
+              <h3 className="csvi-box-title">預覽結果</h3>
+
+              {rows.length === 0 ? (
+                <p className="csvi-result">尚未讀取資料。</p>
+              ) : (
+                <>
+                  <div className="csvi-stats">
+                    <span className="csvi-stat">共 {rows.length} 列</span>
+                    <span className="csvi-stat ok">
+                      可{mode === 'add' ? '新增' : '補入'} {validRows.length} 筆
+                    </span>
+                    <span className="csvi-stat skip">略過 {skippedCount} 筆</span>
+                  </div>
+
+                  <div className="csvi-table-wrap">
+                    <table className="csvi-table">
+                      <thead>
+                        <tr>
+                          <th>列</th>
+                          <th>名稱</th>
+                          <th>狀態</th>
+                        </tr>
+                      </thead>
+
+                      <tbody>
+                        {rows.map((row) => (
+                          <tr key={row.line}>
+                            <td>{row.line}</td>
+                            <td>{row.name || '—'}</td>
+                            <td
+                              className={
+                                row.error ? 'csvi-status-skip' : 'csvi-status-ok'
+                              }
+                            >
+                              {row.status}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+            </section>
+
+            {result && (
+              <section className="csvi-box">
+                <h3 className="csvi-box-title">處理結果</h3>
+                <p className="csvi-result">{result}</p>
+              </section>
+            )}
+          </div>
+
+          <div className="csvi-foot">
+            <span className="csvi-label">
+              {config.label}・{MODE_LABEL[mode]}
+            </span>
+
+            <button
+              type="button"
+              className="admin-button admin-button-primary"
+              onClick={() => setConfirmOpen(true)}
+              disabled={busy || validRows.length === 0}
+            >
+              {busy
+                ? '處理中…'
+                : `確認${mode === 'add' ? '匯入' : '補入'} ${validRows.length} 筆`}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {confirmOpen && (
+        <div className="csvi-overlay csvi-confirm-layer" role="presentation">
+          <div
+            className="csvi-confirm"
+            role="alertdialog"
+            aria-modal="true"
+            aria-label="確認寫入資料庫"
           >
-            {value.label}
-          </button>
-        ))}
-      </div>
+            <h3>確認寫入資料庫？</h3>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-        <button
-          type="button"
-          className={buttonClass(mode === 'add')}
-          onClick={() => { setMode('add'); setMessage(''); }}
-        >
-          新增模式
-        </button>
+            <p>
+              分類：{config.label}
+              <br />
+              模式：{MODE_LABEL[mode]}
+              <br />
+              {mode === 'add' ? '將新增' : '將補入空格於'} {validRows.length} 筆資料，
+              略過 {skippedCount} 筆。
+              <br />
+              此動作會直接修改 Firestore，無法一鍵還原。
+            </p>
 
-        <button
-          type="button"
-          className={buttonClass(mode === 'fill')}
-          onClick={() => { setMode('fill'); setMessage(''); }}
-        >
-          補空格模式
-        </button>
+            <div className="csvi-actions">
+              <button
+                type="button"
+                className="admin-button"
+                onClick={() => setConfirmOpen(false)}
+              >
+                取消
+              </button>
 
-        <button type="button" className="admin-button" onClick={handleTemplate}>
-          下載範本
-        </button>
-
-        <button type="button" className="admin-button" onClick={handleExport}>
-          匯出現有資料
-        </button>
-
-        <button
-          type="button"
-          className="admin-button"
-          onClick={() => inputRef.current?.click()}
-        >
-          選擇 CSV
-        </button>
-
-        <input
-          ref={inputRef}
-          type="file"
-          accept=".csv,text/csv"
-          onChange={handleFile}
-          style={{ display: 'none' }}
-        />
-
-        <button
-          type="button"
-          className="admin-button admin-button-primary"
-          onClick={handleImport}
-          disabled={busy || validRows.length === 0}
-        >
-          {busy ? '處理中…' : `${mode === 'add' ? '匯入' : '補入'} ${validRows.length} 筆`}
-        </button>
-      </div>
-
-      {message && <p>{message}</p>}
-
-      {rows.length > 0 && (
-        <div style={{ maxHeight: 320, overflow: 'auto' }}>
-          <table style={{ width: '100%', fontSize: 14 }}>
-            <thead>
-              <tr>
-                <th align="left">列</th>
-                <th align="left">名稱</th>
-                <th align="left">狀態</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.line}>
-                  <td>{row.line}</td>
-                  <td>{row.name || '—'}</td>
-                  <td>{row.status}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+              <button
+                type="button"
+                className="admin-button admin-button-primary"
+                onClick={runImport}
+              >
+                確定寫入
+              </button>
+            </div>
+          </div>
         </div>
       )}
-    </section>
+    </>
+  );
+
+  return (
+    <>
+      <style>{STYLES}</style>
+
+      <button
+        type="button"
+        className="admin-button"
+        onClick={() => setOpen(true)}
+      >
+        CSV 批次匯入
+      </button>
+
+      {open && portalTarget && createPortal(modal, portalTarget)}
+    </>
   );
 }

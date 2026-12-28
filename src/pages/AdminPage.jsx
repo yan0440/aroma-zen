@@ -1376,6 +1376,7 @@ export default function AdminPage({
           </div>
 
           <div className="admin-header-actions">
+            <ImportEntryCsv existingItems={allData} onImported={onRefresh} />
             <button
               type="button"
               onClick={onBack}
@@ -1413,7 +1414,7 @@ export default function AdminPage({
       </header>
 
       <main className="admin-wrap admin-main">
-        <ImportEntryCsv existingItems={allData} onImported={onRefresh} />
+        
         <section
           aria-labelledby="admin-dashboard-title"
           className="admin-dashboard"
