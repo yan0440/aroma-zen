@@ -1,5 +1,6 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AppUpdateSettings } from './AppUpdates';
+
 
 const GROUPS = [
   {
@@ -20,6 +21,45 @@ const GROUPS = [
     ],
   },
 ];
+
+const UI_MODE_KEY = 'herbal-encyclopedia-ui-mode';
+
+const UI_MODE_OPTIONS = [
+  { value: 'glass', label: '玻璃' },
+  { value: '2d', label: '2D' },
+];
+
+function detectLowPower() {
+  if (typeof window === 'undefined') return false;
+
+  const query = (text) =>
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia(text).matches;
+
+  const cores = window.navigator.hardwareConcurrency;
+  const memory = window.navigator.deviceMemory;
+
+  return Boolean(
+    query('(prefers-reduced-motion: reduce)') ||
+      query('(prefers-reduced-transparency: reduce)') ||
+      (cores && cores <= 4) ||
+      (memory && memory <= 4)
+  );
+}
+
+function readUiMode() {
+  try {
+    const saved = window.localStorage.getItem(UI_MODE_KEY);
+
+    if (saved === '2d' || saved === 'glass') {
+      return saved;
+    }
+  } catch {
+    // 讀不到時改用自動判斷
+  }
+
+  return detectLowPower() ? '2d' : 'glass';
+}
 
 const SETTINGS_STYLES = `
   dialog.settings-dialog {
@@ -282,7 +322,21 @@ export default function AppearanceSettings({
   onChange,
 }) {
   const dialogRef = useRef(null);
+  const [uiMode, setUiMode] = useState(readUiMode);
 
+    useEffect(() => {
+    document.documentElement.dataset.appUi = uiMode;
+  }, [uiMode]);
+
+  const handleUiModeChange = (value) => {
+    setUiMode(value);
+
+    try {
+      window.localStorage.setItem(UI_MODE_KEY, value);
+    } catch {
+      // 忽略無法寫入的情況
+    }
+  };
   useEffect(() => {
     const dialog = dialogRef.current;
 
@@ -399,6 +453,26 @@ export default function AppearanceSettings({
           </fieldset>
         ))}
       </div>
+
+        <fieldset className="settings-group">
+          <legend className="settings-legend">介面質感</legend>
+
+          <div className="settings-options">
+            {UI_MODE_OPTIONS.map((option) => (
+              <label key={option.value} className="settings-choice">
+                <input
+                  type="radio"
+                  name="appearance-ui"
+                  value={option.value}
+                  checked={uiMode === option.value}
+                  onChange={() => handleUiModeChange(option.value)}
+                />
+
+                <span>{option.label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
       <div className="settings-extra">
         <AppUpdateSettings />

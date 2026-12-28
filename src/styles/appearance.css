@@ -950,3 +950,173 @@
 [class$="-detail"][class$="-detail"] [class*="-tag"] {
   padding-left: 15px;
 }
+/* ===== 2D 模式：移除玻璃效果 ===== */
+:root[data-app-ui='2d'] *,
+:root[data-app-ui='2d'] *::before,
+:root[data-app-ui='2d'] *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+:root[data-app-ui='2d'] ::backdrop {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: rgb(40 44 42 / 55%) !important;
+}
+
+/* 後台 */
+:root[data-app-ui='2d'] .admin-page {
+  background: var(--admin-bg) !important;
+}
+
+:root[data-app-ui='2d'] .admin-header {
+  background: var(--admin-surface) !important;
+  border-bottom: 1px solid var(--admin-border) !important;
+}
+
+:root[data-app-ui='2d'] .admin-dashboard,
+:root[data-app-ui='2d'] .admin-toolbar,
+:root[data-app-ui='2d'] .admin-entry {
+  background: var(--admin-surface) !important;
+  border: 1px solid var(--admin-border) !important;
+  box-shadow: none !important;
+}
+
+:root[data-app-ui='2d'] .admin-stat-card {
+  background: var(--admin-soft) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+:root[data-app-ui='2d'] .admin-search {
+  background: var(--admin-input) !important;
+  border-color: transparent !important;
+}
+
+:root[data-app-ui='2d']
+  .admin-button:not(.admin-button-primary):not(.admin-button-selected):not(.admin-button-edit):not(.admin-button-danger) {
+  background: var(--admin-surface) !important;
+  border-color: var(--admin-border) !important;
+}
+
+/* 圖卡（列表與預覽） */
+:root[data-app-ui='2d'] .app-data-card {
+  background: var(--dc-surface, #faf8f5) !important;
+  border: 1px solid var(--dc-border, #ddd7cf) !important;
+  box-shadow: 0 14px 36px -30px rgb(20 33 28 / 0.25) !important;
+  opacity: 1 !important;
+}
+
+/* 前台首頁 */
+:root[data-app-ui='2d'] .home {
+  background: var(--home-bg) !important;
+}
+
+:root[data-app-ui='2d'] .home .home-nav-wrap .home-nav {
+  background: var(--home-surface) !important;
+  box-shadow: none !important;
+}
+
+/* 詳細頁 */
+:root[data-app-ui='2d'] .other-detail {
+  background: var(--other-bg) !important;
+}
+
+:root[data-app-ui='2d'] .other-detail .other-header,
+:root[data-app-ui='2d'] .other-detail .other-back {
+  background: var(--other-surface) !important;
+  border-color: var(--other-border) !important;
+}
+
+:root[data-app-ui='2d'] .other-detail .other-panel,
+:root[data-app-ui='2d'] .other-detail .other-toc {
+  background: var(--other-surface) !important;
+  border: 1px solid var(--other-border) !important;
+  box-shadow: none !important;
+}
+
+/* 取消懸停位移與反光 */
+:root[data-app-ui='2d'] .admin-button:hover,
+:root[data-app-ui='2d'] .admin-entry:hover,
+:root[data-app-ui='2d'] .admin-stat-card:hover,
+:root[data-app-ui='2d'] .other-back:hover,
+:root[data-app-ui='2d'] .other-toc-link:hover {
+  transform: none !important;
+}
+
+:root[data-app-ui='2d'] .other-back::after {
+  display: none !important;
+}
+/* ===== 2D 模式：百科詳細頁（精油／穴位／中藥／方劑／書籍） ===== */
+:root[data-app-ui='2d'] .oil-detail {
+  --f-bg: var(--oil-bg);
+  --f-surface: var(--oil-surface);
+  --f-border: var(--oil-border);
+}
+
+:root[data-app-ui='2d'] .acu-detail {
+  --f-bg: var(--acu-bg);
+  --f-surface: var(--acu-surface);
+  --f-border: var(--acu-border);
+}
+
+:root[data-app-ui='2d'] .herb-detail {
+  --f-bg: var(--herb-bg);
+  --f-surface: var(--herb-surface);
+  --f-border: var(--herb-border);
+}
+
+:root[data-app-ui='2d'] .formula-detail {
+  --f-bg: var(--formula-bg);
+  --f-surface: var(--formula-surface);
+  --f-border: var(--formula-border);
+}
+
+:root[data-app-ui='2d'] .book-detail {
+  --f-bg: var(--book-bg);
+  --f-surface: var(--book-surface);
+  --f-border: var(--book-border);
+}
+
+:root[data-app-ui='2d'] :is(.oil-detail, .acu-detail, .herb-detail, .formula-detail, .book-detail) {
+  background: var(--f-bg) !important;
+  animation: none !important;
+}
+
+:root[data-app-ui='2d']
+  :is(.oil-detail, .acu-detail, .herb-detail, .formula-detail, .book-detail)
+  header {
+  background: var(--f-surface) !important;
+  border-bottom: 1px solid var(--f-border) !important;
+  box-shadow: none !important;
+}
+
+:root[data-app-ui='2d']
+  :is(.oil-detail, .acu-detail, .herb-detail, .formula-detail, .book-detail)
+  :is([class*='-panel'], [class*='-hero'], nav) {
+  background: var(--f-surface) !important;
+  border: 1px solid var(--f-border) !important;
+  box-shadow: none !important;
+}
+
+:root[data-app-ui='2d']
+  :is(.oil-detail, .acu-detail, .herb-detail, .formula-detail, .book-detail)
+  [class$='-back'] {
+  background: var(--f-surface) !important;
+  border-color: var(--f-border) !important;
+  box-shadow: none !important;
+}
+
+:root[data-app-ui='2d']
+  :is(.oil-detail, .acu-detail, .herb-detail, .formula-detail, .book-detail)
+  :is([class*='-hero']::before, [class*='-hero']::after, [class$='-back']::after) {
+  display: none !important;
+}
+/* ===== 2D 模式：移除動畫 ===== */
+:root[data-app-ui='2d'] *:not([class*='spin']),
+:root[data-app-ui='2d'] *:not([class*='spin'])::before,
+:root[data-app-ui='2d'] *:not([class*='spin'])::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}

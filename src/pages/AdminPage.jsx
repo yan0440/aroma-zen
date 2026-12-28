@@ -6,7 +6,7 @@ import React, {
 } from 'react';
 
 import DataCard from '../components/DataCard';
-
+import ImportEntryCsv from '../components/ImportEntryCsv';
 const NAV_ITEMS = [
   { key: 'all', label: '全部' },
   { key: '書籍', label: '書籍' },
@@ -1116,13 +1116,14 @@ function StatCard({ label, value }) {
 
 export default function AdminPage({
   allData = [],
+  onRefresh,
   onBack,
   onAdd,
   onView,
   onCard,
   onEdit,
   onDelete,
-    onPrint,
+  onPrint,
   onLogout,
   onSettings,
 }) {
@@ -1412,6 +1413,7 @@ export default function AdminPage({
       </header>
 
       <main className="admin-wrap admin-main">
+        <ImportEntryCsv existingItems={allData} onImported={onRefresh} />
         <section
           aria-labelledby="admin-dashboard-title"
           className="admin-dashboard"

@@ -1,7 +1,5 @@
-import React, { memo, useCallback, useEffect, useMemo } from 'react';
+import React, { memo, useCallback, useMemo } from 'react';
 import { getCardContent } from '../utils/cardContent';
-
-const STYLE_ID = 'data-card-styles';
 
 const DATA_CARD_STYLES = `
   .app-data-card {
@@ -104,8 +102,6 @@ const DATA_CARD_STYLES = `
     overflow-wrap: anywhere;
   }
 
-  
-
   .app-data-card .card-code {
     padding: 3px 13px;
     background: color-mix(in srgb, var(--dc-accent) 14%, transparent);
@@ -114,16 +110,55 @@ const DATA_CARD_STYLES = `
     letter-spacing: 0.1em;
   }
 
-  
+  .app-data-card .card-top-right {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 10px;
+  }
 
   .app-data-card .card-category {
     flex-shrink: 0;
-    padding-top: 4px;
+    padding-top: 0;
     color: var(--dc-accent);
     font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.24em;
     text-transform: uppercase;
+  }
+
+  .app-data-card .card-close {
+    display: inline-flex;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--dc-border);
+    border-radius: 50%;
+    background: var(--dc-soft);
+    color: var(--dc-muted);
+    font-size: 13px;
+    cursor: pointer;
+    transition:
+      background-color 180ms ease,
+      color 180ms ease,
+      transform 220ms var(--dc-ease);
+  }
+
+  .app-data-card .card-close:hover {
+    background: var(--dc-accent);
+    color: var(--dc-on-accent);
+    transform: rotate(90deg);
+  }
+
+  .app-data-card .card-close:active {
+    transform: scale(0.9);
+  }
+
+  .app-data-card .card-close:focus-visible {
+    outline: 2px solid var(--dc-accent);
+    outline-offset: 3px;
   }
 
   .app-data-card .card-title {
@@ -262,155 +297,12 @@ const DATA_CARD_STYLES = `
     .app-data-card,
     .app-data-card .card-arrow,
     .app-data-card .card-arrow svg,
-    .app-data-card .card-action {
+    .app-data-card .card-action,
+    .app-data-card .card-close {
       transition: none;
     }
 
-        .app-data-card:hover {
-      transform: none;
-    }
-  }
-
-  /* ===== 玻璃質感 ===== */
-  .app-data-card.app-data-card {
-    border: 1px solid rgb(255 255 255 / 0.55);
-    background: color-mix(in srgb, var(--dc-surface) 70%, transparent);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.7),
-      var(--dc-shadow);
-    animation: dc-rise 480ms var(--dc-ease) backwards;
-    transition:
-      border-color 180ms ease,
-      box-shadow 220ms ease,
-      transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .app-data-card.app-data-card:hover {
-    border-color: color-mix(in srgb, var(--dc-accent) 55%, white);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.8),
-      0 28px 56px -34px rgb(70 62 55 / 0.45);
-    transform: translateY(-3px);
-  }
-
-  .app-data-card.app-data-card:active {
-    transform: scale(0.985);
-  }
-
-  .app-data-card .card-decoration {
-    display: none;
-  }
-
-  .app-data-card .card-tag {
-    background: color-mix(in srgb, var(--dc-soft) 60%, transparent);
-    border: 1px solid rgb(255 255 255 / 0.4);
-  }
-
-  .app-data-card .card-code {
-    background: color-mix(in srgb, var(--dc-accent) 14%, transparent);
-  }
-
-  .app-data-card .card-arrow {
-    background: color-mix(in srgb, var(--dc-soft) 60%, transparent);
-    border: 1px solid rgb(255 255 255 / 0.4);
-  }
-
-  :root[data-app-theme='dark'] .app-data-card.app-data-card {
-    border-color: rgb(255 255 255 / 0.1);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.12),
-      var(--dc-shadow);
-  }
-
-  :root[data-app-theme='dark'] .app-data-card.app-data-card:hover {
-    border-color: color-mix(in srgb, var(--dc-accent) 60%, transparent);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.16),
-      0 28px 56px -30px rgb(0 0 0 / 0.8);
-  }
-
-  :root[data-app-theme='dark'] .app-data-card .card-tag,
-  :root[data-app-theme='dark'] .app-data-card .card-arrow {
-    border-color: rgb(255 255 255 / 0.08);
-  }
-
-  @keyframes dc-rise {
-    from {
-      opacity: 0;
-      transform: translateY(14px);
-    }
-
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .app-data-card.app-data-card {
-      animation: none;
-    }
-
-    .app-data-card.app-data-card:hover,
-    .app-data-card.app-data-card:active {
-      transform: none;
-    }
-  }
-      .app-data-card .card-top-right {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .app-data-card .card-category {
-    padding-top: 0;
-  }
-
-  .app-data-card .card-close {
-    display: inline-flex;
-    width: 32px;
-    height: 32px;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid rgb(255 255 255 / 0.55);
-    border-radius: 50%;
-    background: rgb(255 255 255 / 0.4);
-    color: var(--dc-muted);
-    font-size: 13px;
-    cursor: pointer;
-    transition:
-      background-color 180ms ease,
-      color 180ms ease,
-      transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .app-data-card .card-close:hover {
-    background: rgb(255 255 255 / 0.7);
-    color: var(--dc-text);
-    transform: rotate(90deg);
-  }
-
-  .app-data-card .card-close:active {
-    transform: scale(0.9);
-  }
-
-  .app-data-card .card-close:focus-visible {
-    outline: 2px solid var(--dc-accent);
-    outline-offset: 3px;
-  }
-
-  :root[data-app-theme='dark'] .app-data-card .card-close {
-    border-color: rgb(255 255 255 / 0.12);
-    background: rgb(255 255 255 / 0.08);
-  }
-
-  :root[data-app-theme='dark'] .app-data-card .card-close:hover {
-    background: rgb(255 255 255 / 0.16);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
+    .app-data-card:hover,
     .app-data-card .card-close:hover,
     .app-data-card .card-close:active {
       transform: none;
@@ -418,30 +310,15 @@ const DATA_CARD_STYLES = `
   }
 `;
 
-function useDataCardStyles() {
-  useEffect(() => {
-    if (document.getElementById(STYLE_ID)) return;
-
-    const style = document.createElement('style');
-
-    style.id = STYLE_ID;
-    style.textContent = DATA_CARD_STYLES;
-
-    document.head.appendChild(style);
-  }, []);
-}
-
 const DataCard = memo(function DataCard({
   item = {},
   onSelectItem,
   actions = null,
   onClose = null,
 }) {
-  useDataCardStyles();
-
   const hasActions = Boolean(actions);
 
-    const content = useMemo(() => {
+  const content = useMemo(() => {
     const base = getCardContent(item);
 
     if (item?.category !== '精油') {
@@ -450,9 +327,7 @@ const DataCard = memo(function DataCard({
 
     return {
       ...base,
-      tags: base.tags.filter(
-        (tag) => tag.text !== '精油'
-      ),
+      tags: base.tags.filter((tag) => tag.text !== '精油'),
     };
   }, [item]);
 
@@ -462,10 +337,7 @@ const DataCard = memo(function DataCard({
 
   const handleKeyDown = useCallback(
     (event) => {
-      if (
-        event.key === 'Enter' ||
-        event.key === ' '
-      ) {
+      if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
         onSelectItem?.(item);
       }
@@ -480,16 +352,13 @@ const DataCard = memo(function DataCard({
       tabIndex={hasActions ? undefined : 0}
       onKeyDown={hasActions ? undefined : handleKeyDown}
       aria-label={
-        hasActions
-          ? undefined
-          : `查看${content.name}的詳細內容`
+        hasActions ? undefined : `查看${content.name}的詳細內容`
       }
       className="app-data-card"
     >
-      <div
-        aria-hidden="true"
-        className="card-decoration"
-      />
+      <style>{DATA_CARD_STYLES}</style>
+
+      <div aria-hidden="true" className="card-decoration" />
 
       <div className="card-content">
         <div className="card-top">
@@ -505,22 +374,19 @@ const DataCard = memo(function DataCard({
                   {tag.text}
                 </span>
               ) : (
-                <span
-                  key={`tag-${tag.text}`}
-                  className="card-tag"
-                >
+                <span key={`tag-${tag.text}`} className="card-tag">
                   {tag.text}
                 </span>
               )
             )}
 
-                        {content.tags.length === 0 &&
+            {content.tags.length === 0 &&
               item?.category !== '精油' && (
                 <span className="card-tag">本草與芳香</span>
               )}
           </div>
 
-                    <div className="card-top-right">
+          <div className="card-top-right">
             {content.categoryLabel && (
               <span className="card-category">
                 {content.categoryLabel}
@@ -579,35 +445,35 @@ const DataCard = memo(function DataCard({
           })}
         </div>
 
-                {(hasActions || !onClose) && (
-        <div className="card-footer">
-          {hasActions ? (
-            <div
-              className="card-footer-actions"
-              onClick={(event) => event.stopPropagation()}
-              onKeyDown={(event) => event.stopPropagation()}
-            >
-              {actions}
-            </div>
-          ) : (
-            <div className="card-footer-inner">
-              <span className="card-action">查看詳情</span>
+        {(hasActions || !onClose) && (
+          <div className="card-footer">
+            {hasActions ? (
+              <div
+                className="card-footer-actions"
+                onClick={(event) => event.stopPropagation()}
+                onKeyDown={(event) => event.stopPropagation()}
+              >
+                {actions}
+              </div>
+            ) : (
+              <div className="card-footer-inner">
+                <span className="card-action">查看詳情</span>
 
-              <span aria-hidden="true" className="card-arrow">
-                <svg
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M4 10h12M11 5l5 5-5 5" />
-                </svg>
-              </span>
-                        </div>
-          )}
-        </div>
+                <span aria-hidden="true" className="card-arrow">
+                  <svg
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M4 10h12M11 5l5 5-5 5" />
+                  </svg>
+                </span>
+              </div>
+            )}
+          </div>
         )}
       </div>
     </div>
