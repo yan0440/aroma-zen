@@ -9,7 +9,7 @@ import React, {
 } from 'react';
 
 
-import { patternEntries } from './data/patternData.js';
+
 
 import SlidingNav from './components/SlidingNav';
 import './styles/appearance.css';
@@ -79,8 +79,8 @@ const OilModal = lazy(
   () => import('./components/OilModal')
 );
 const TcmLibrary = lazy(() => import('./library/TcmLibrary.jsx'));
-const PatternDetailPage = lazy(() => import('./components/PatternDetailPage.jsx'));
-const FormulaLibraryPage = lazy(() => import('./components/FormulaLibraryPage.jsx'));
+
+
 const AcuModal = lazy(
   () => import('./components/AcuModal')
 );
@@ -89,10 +89,7 @@ const HerbModal = lazy(
   () => import('./components/HerbModal')
 );
 
-const VIEWERS = {
-  pattern: PatternDetailPage,
-  formula: FormulaLibraryPage,
-};
+
 
 const FormulaModal = lazy(
   () => import('./components/FormulaModal')
