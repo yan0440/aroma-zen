@@ -18,6 +18,7 @@ export const LOCATION_RULES = [
       '頭部',
       '頭頂',
       '項部',
+      '眼外',
      
     ],
   },

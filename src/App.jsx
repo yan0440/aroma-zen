@@ -9,6 +9,7 @@ import React, {
 } from 'react';
 
 
+import { patternEntries } from './data/patternData.js';
 
 import SlidingNav from './components/SlidingNav';
 import './styles/appearance.css';
@@ -77,7 +78,9 @@ const CardViewer = lazy(
 const OilModal = lazy(
   () => import('./components/OilModal')
 );
-
+const TcmLibrary = lazy(() => import('./library/TcmLibrary.jsx'));
+const PatternDetailPage = lazy(() => import('./components/PatternDetailPage.jsx'));
+const FormulaLibraryPage = lazy(() => import('./components/FormulaLibraryPage.jsx'));
 const AcuModal = lazy(
   () => import('./components/AcuModal')
 );
@@ -85,6 +88,11 @@ const AcuModal = lazy(
 const HerbModal = lazy(
   () => import('./components/HerbModal')
 );
+
+const VIEWERS = {
+  pattern: PatternDetailPage,
+  formula: FormulaLibraryPage,
+};
 
 const FormulaModal = lazy(
   () => import('./components/FormulaModal')
@@ -825,6 +833,7 @@ export default function App() {
   const [printOptions, setPrintOptions] = useState(null);
   const [printRequest, setPrintRequest] = useState(0);
   const [atlasOpen, setAtlasOpen] = useState(null);
+  const [libraryOpen, setLibraryOpen] = useState(false);
   const [isAdminMode, setIsAdminMode] = useState(false);
   const [adminAction, setAdminAction] = useState(null);
   const printNameRef = useRef('');
@@ -885,6 +894,7 @@ export default function App() {
       ...(herbData || []),
       ...(formulaData || []),
       ...(bookData || []),
+      
     ],
     []
   );
@@ -1260,6 +1270,14 @@ export default function App() {
     );
   };
 
+if (libraryOpen) {
+  return (
+    <Suspense fallback={<PageLoading />}>
+      <TcmLibrary onClose={() => setLibraryOpen(false)} />
+    </Suspense>
+  );
+}
+
   if (atlasOpen) {
     return (
       <Suspense fallback={<PageLoading />}>
@@ -1279,7 +1297,10 @@ export default function App() {
       viewItem?.category
     );
 
-    const ViewComponent = MODAL_COMPONENTS[viewCategory];
+    const ViewComponent =
+  viewItem?.viewer === 'pattern'
+    ? PatternDetailPage
+    : MODAL_COMPONENTS[viewCategory];
 
     if (ViewComponent) {
       return (
@@ -1414,7 +1435,10 @@ export default function App() {
       activeItem.category
     );
 
-    const ModalComponent = MODAL_COMPONENTS[activeCategory];
+    const ModalComponent =
+  activeItem?.viewer === 'pattern'
+    ? PatternDetailPage
+    : MODAL_COMPONENTS[activeCategory];
 
     if (ModalComponent) {
       return (
@@ -1533,6 +1557,14 @@ export default function App() {
               >
                 開發者專區
               </button>
+
+              <button
+  type="button"
+  onClick={() => setLibraryOpen(true)}
+  className="home-pill"
+>
+  中醫庫
+</button>
             </div>
           </div>
 
