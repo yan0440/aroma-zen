@@ -1386,7 +1386,8 @@ export default function App() {
 
         <AdminPage
           allData={allData}
-          onBack={handleLeaveAdmin}
+  onRefresh={loadEntries}
+  onBack={handleLeaveAdmin}
           onAdd={handleAdminAdd}
           onView={handleAdminView}
           onCard={handleAdminCard}

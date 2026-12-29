@@ -23,19 +23,19 @@ const CONFIG = {
       f('簡介', 'description'),
       f('體質標籤', 'constitutionTag'),
       f('化學標籤', 'chemicalTag'),
-      f('別名', 'oilDetails.alias'),
-      f('植物種類／萃取部位', 'oilDetails.typePart'),
-      f('萃取方法', 'oilDetails.method'),
-      f('學名', 'oilDetails.latin'),
-      f('科名', 'oilDetails.family'),
-      f('性味', 'oilDetails.nature'),
-      f('五行', 'oilDetails.property'),
-      f('歸經', 'oilDetails.meridian'),
-      f('脈輪', 'oilDetails.chakra'),
-      f('主治', 'oilDetails.indications'),
-      f('音符', 'oilDetails.noteAnalogy'),
-      f('星球', 'oilDetails.planet'),
-      f('產地', 'oilDetails.origin'),
+      f('別名', 'alias'),
+      f('植物種類／萃取部位', 'typePart'),
+      f('萃取方法', 'method'),
+      f('學名', 'latin'),
+      f('科名', 'family'),
+      f('性味', 'nature'),
+      f('五行', 'property'),
+      f('歸經', 'meridian'),
+      f('脈輪', 'chakra'),
+      f('主治', 'indications'),
+      f('音符', 'noteAnalogy'),
+      f('星球', 'planet'),
+      f('產地', 'origin'),
       f('氣味', 'oilDetails.scent'),
       f('外觀', 'oilDetails.appearance'),
       f('歷史神話', 'oilDetails.historyMyth'),
@@ -46,8 +46,8 @@ const CONFIG = {
       f('身體療效', 'oilDetails.bodyEffect'),
       f('皮膚療效', 'oilDetails.skinEffect'),
       f('體質適用', 'oilDetails.constitution'),
-      f('西醫角度', 'oilDetails.WesternMedicine'),
-      f('中醫角度', 'oilDetails.ChineseMedicine'),
+      f('西醫角度', 'WesternMedicine'),
+      f('中醫角度', 'ChineseMedicine'),
       f('適合調和的精油', 'oilDetails.blendingOils'),
       f('精油配方', 'oilDetails.formulas'),
       f('按摩基底油', 'oilDetails.carrierOils'),
@@ -97,6 +97,7 @@ const CONFIG = {
       f('炮製', 'preparation'),
       f('服法', 'directions'),
       f('備註', 'note'),
+      f('標籤', 'tag'),
     ],
   },
   方劑: {
@@ -118,6 +119,7 @@ const CONFIG = {
       f('禁忌', 'contraindication'),
       f('現代應用', 'modernApp'),
       f('現代藥理', 'modernPharmacology'),
+      f('標籤', 'tag'),
     ],
   },
   書籍: {
@@ -127,6 +129,7 @@ const CONFIG = {
       f('作者', 'bookDetails.author'),
       f('英文名稱', 'englishName'),
       f('簡介', 'description'),
+      f('標籤', 'tag'),
     ],
   },
   其他: {
@@ -140,11 +143,18 @@ const CONFIG = {
       f('導言', 'knowledgeDetails.introduction'),
       f('備註', 'note'),
       f('注意', 'caution'),
+      f('標籤', 'tag'),
     ],
   },
 };
 
-const MODE_LABEL = { add: '新增模式', fill: '補空格模式' };
+const MODE_LABEL = {
+  add: '新增模式',
+  fill: '補空格模式',
+  overwrite: '覆蓋模式',
+};
+
+const MODE_VERB = { add: '匯入', fill: '補入', overwrite: '覆蓋' };
 
 const normalizeName = (value) =>
   String(value || '')
@@ -183,8 +193,18 @@ const readValue = (item, path) => {
     return item?.[last] ?? item?.[keys[0]]?.[last];
   }
 
-  return direct;
+  return (
+    item?.oilDetails?.[last] ??
+    item?.acuDetails?.[last] ??
+    item?.acuTable?.[last] ??
+    direct
+  );
 };
+
+const getExact = (item, path) => getPath(item, path);
+
+const toText = (value) =>
+  Array.isArray(value) ? value.join('、') : String(value ?? '').trim();
 
 const belongsTo = (item, category) =>
   category === '其他'
@@ -308,6 +328,16 @@ const STYLES = `
     font-size: 13px;
   }
 
+  .csvi-warn {
+    margin: 0 0 10px;
+    border-radius: 12px;
+    padding: 10px 14px;
+    background: var(--admin-danger-bg, #f1e6df);
+    color: var(--admin-danger-text, #9a5f58);
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
   .csvi-textarea {
     box-sizing: border-box;
     width: 100%;
@@ -421,6 +451,7 @@ export default function ImportEntryCsv({
   const [busy, setBusy] = useState(false);
 
   const config = CONFIG[category];
+  const verb = MODE_VERB[mode];
 
   useEffect(() => {
     if (open) {
@@ -529,11 +560,7 @@ export default function ImportEntryCsv({
   const handleExport = () => {
     const headers = config.fields.map((field) => field.header);
     const body = [...existingMap.values()].map((item) =>
-      config.fields.map((field) => {
-        const value = readValue(item, field.path);
-
-        return Array.isArray(value) ? value.join('、') : value ?? '';
-      })
+      config.fields.map((field) => toText(readValue(item, field.path)))
     );
 
     downloadCsv([headers, ...body], `現有${config.label}資料.csv`);
@@ -589,33 +616,46 @@ export default function ImportEntryCsv({
         return {
           line,
           name,
-          status: '內建資料，無法補（需先轉入資料庫）',
+          status: '內建資料，無法修改（需先轉入資料庫）',
           error: true,
         };
       }
 
       const patch = {};
-      const filled = [];
+      const changed = [];
 
       config.fields.forEach((field) => {
         if (field.path === 'name') return;
 
         const value = values[field.path];
 
-        if (!value || !isBlank(readValue(existing, field.path))) return;
+        if (!value) return;
+
+        if (mode === 'fill') {
+          if (!isBlank(getExact(existing, field.path))) return;
+        } else {
+          const current = toText(readValue(existing, field.path));
+
+          if (current === value) return;
+        }
 
         patch[field.path] = value;
-        filled.push(field.header);
+        changed.push(field.header);
       });
 
-      if (filled.length === 0) {
-        return { line, name, status: '沒有需要補的空格', error: true };
+      if (changed.length === 0) {
+        return {
+          line,
+          name,
+          status: mode === 'fill' ? '沒有需要補的空格' : '內容相同，無需覆蓋',
+          error: true,
+        };
       }
 
       return {
         line,
         name,
-        status: `補：${filled.join('、')}`,
+        status: `${mode === 'fill' ? '補' : '覆蓋'}：${changed.join('、')}`,
         documentId,
         patch,
       };
@@ -624,6 +664,21 @@ export default function ImportEntryCsv({
 
   const validRows = rows.filter((row) => !row.error);
   const skippedCount = rows.length - validRows.length;
+
+  const downloadBackup = () => {
+    const headers = config.fields.map((field) => field.header);
+    const body = validRows
+      .map((row) => existingMap.get(normalizeName(row.name)))
+      .filter(Boolean)
+      .map((item) =>
+        config.fields.map((field) => toText(readValue(item, field.path)))
+      );
+
+    downloadCsv(
+      [headers, ...body],
+      `覆蓋前備份_${config.label}_${Date.now()}.csv`
+    );
+  };
 
   const runImport = async () => {
     setConfirmOpen(false);
@@ -636,6 +691,8 @@ export default function ImportEntryCsv({
     let done = 0;
 
     try {
+      if (mode === 'overwrite') downloadBackup();
+
       for (let i = 0; i < validRows.length; i += BATCH_SIZE) {
         const batch = writeBatch(db);
 
@@ -662,9 +719,15 @@ export default function ImportEntryCsv({
       setPasteText('');
       setFileName('');
       setResult(
-        `完成：${config.label}${mode === 'add' ? '新增' : '補入'} ${done} 筆，略過 ${skippedCount} 筆。`
+        `完成：${config.label}${verb} ${done} 筆，略過 ${skippedCount} 筆。` +
+          (mode === 'overwrite' ? '\n覆蓋前的備份 CSV 已自動下載。' : '')
       );
-      onImported?.();
+
+      if (onImported) {
+        onImported();
+      } else {
+        window.setTimeout(() => window.location.reload(), 1200);
+      }
     } catch (error) {
       console.error(error);
       setResult(`中斷：已成功 ${done} 筆。\n錯誤：${error?.message || error}`);
@@ -739,6 +802,13 @@ export default function ImportEntryCsv({
                 ))}
               </div>
 
+              {mode === 'overwrite' && (
+                <p className="csvi-warn">
+                  覆蓋模式會用 CSV 內有填的格子取代資料庫的舊內容；CSV 留空的格子不會動。
+                  不想覆蓋的欄位，請直接把那一欄從 CSV 刪掉。寫入前會自動下載一份備份 CSV。
+                </p>
+              )}
+
               <div className="csvi-row">
                 <span className="csvi-label">檔案</span>
 
@@ -809,7 +879,7 @@ export default function ImportEntryCsv({
                   <div className="csvi-stats">
                     <span className="csvi-stat">共 {rows.length} 列</span>
                     <span className="csvi-stat ok">
-                      可{mode === 'add' ? '新增' : '補入'} {validRows.length} 筆
+                      可{verb} {validRows.length} 筆
                     </span>
                     <span className="csvi-stat skip">略過 {skippedCount} 筆</span>
                   </div>
@@ -864,9 +934,7 @@ export default function ImportEntryCsv({
               onClick={() => setConfirmOpen(true)}
               disabled={busy || validRows.length === 0}
             >
-              {busy
-                ? '處理中…'
-                : `確認${mode === 'add' ? '匯入' : '補入'} ${validRows.length} 筆`}
+              {busy ? '處理中…' : `確認${verb} ${validRows.length} 筆`}
             </button>
           </div>
         </div>
@@ -887,10 +955,11 @@ export default function ImportEntryCsv({
               <br />
               模式：{MODE_LABEL[mode]}
               <br />
-              {mode === 'add' ? '將新增' : '將補入空格於'} {validRows.length} 筆資料，
-              略過 {skippedCount} 筆。
+              將{verb} {validRows.length} 筆資料，略過 {skippedCount} 筆。
               <br />
-              此動作會直接修改 Firestore，無法一鍵還原。
+              {mode === 'overwrite'
+                ? '舊內容會被取代；系統會先自動下載一份覆蓋前備份。'
+                : '此動作會直接修改 Firestore，無法一鍵還原。'}
             </p>
 
             <div className="csvi-actions">
@@ -904,7 +973,11 @@ export default function ImportEntryCsv({
 
               <button
                 type="button"
-                className="admin-button admin-button-primary"
+                className={`admin-button ${
+                  mode === 'overwrite'
+                    ? 'admin-button-danger'
+                    : 'admin-button-primary'
+                }`}
                 onClick={runImport}
               >
                 確定寫入
